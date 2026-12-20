@@ -57,6 +57,7 @@
     <Compile Include="StringNodeTests.fs" />
     <Compile Include="ModalNodeTests.fs" />
     <Compile Include="PickupNodeTests.fs" />
+    <Compile Include="ExcitationNodeTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />

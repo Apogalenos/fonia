@@ -12,6 +12,7 @@
     <ProjectReference Include="../Fonia.Device.Windows/Fonia.Device.Windows.fsproj" />
     <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
     <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Interface/Fonia.Interface.fsproj" />
     <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
     <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
     <ProjectReference Include="../Fonia.Resample/Fonia.Resample.fsproj" />

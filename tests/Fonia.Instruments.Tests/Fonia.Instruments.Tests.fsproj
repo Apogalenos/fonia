@@ -19,6 +19,13 @@
     <Compile Include="SineDropTests.fs" />
     <Compile Include="Fm2Tests.fs" />
     <Compile Include="DrawbarTests.fs" />
+    <Compile Include="AdditivePluckTests.fs" />
+    <Compile Include="CrystalAddTests.fs" />
+    <Compile Include="PitchDropTests.fs" />
+    <Compile Include="Fm4Tests.fs" />
+    <Compile Include="OneOscTests.fs" />
+    <Compile Include="SineChorusTests.fs" />
+    <Compile Include="HeterodynePairTests.fs" />
     <Compile Include="LibraryRulesTests.fs" />
   </ItemGroup>
   <ItemGroup>

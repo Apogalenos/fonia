@@ -262,6 +262,13 @@ module Build =
             |> Result.mapError (fun faults -> [ StringRefused(index, faults) ])
             |> Result.map (fun (setting, capacity) ->
                 Some(fun a -> Step.StringLoop(setting, capacity, a.Cell, source 0 a, source 1 a, a.Output)))
+        | Prim.ShapedString(_, read, Real32.Real32 loss, Real32.Real32 decay, Real32.Real32 lowest, Real32.Real32 drive) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            StringLoop.shapedSetting (float32 hertz) read loss decay lowest drive
+            |> Result.mapError (fun faults -> [ StringRefused(index, faults) ])
+            |> Result.map (fun (setting, capacity) ->
+                Some(fun a -> Step.StringLoop(setting, capacity, a.Cell, source 0 a, source 1 a, a.Output)))
         | Prim.Pickup(_, read, Real32.Real32 position, response, Real32.Real32 lowest) ->
             let (SampleRate.Hertz hertz) = rate
 

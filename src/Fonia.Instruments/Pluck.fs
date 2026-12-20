@@ -77,10 +77,28 @@ module Pluck =
           Release = 0.05<s>
           Level = 0.197 }
 
+    let glimmer =
+        { Partials = 10
+          Rolloff = 0.8
+          Damping = 0.85
+          Attack = 0.003<s>
+          Decay = 0.9<s>
+          Level = 0.104 }
+
+    let shine =
+        { Partials = 16
+          Rolloff = 0.88
+          Damping = 0.92
+          Attack = 0.003<s>
+          Decay = 1.3<s>
+          Level = 0.081 }
+
     let entries =
         [ Fm2.entry Category.Pluck "plink" range plink
           Fm2.entry Category.Pluck "plunk" range plunk
           Fm2.entry Category.Pluck "thorn" range thorn
           Fm2.entry Category.Pluck "spike" high spike
           Fm2.entry Category.Pluck "icicle" high icicle
-          Fm2.entry Category.Pluck "shard" mid shard ]
+          Fm2.entry Category.Pluck "shard" mid shard
+          AdditivePluck.entry Category.Pluck "glimmer" range glimmer
+          AdditivePluck.entry Category.Pluck "shine" range shine ]

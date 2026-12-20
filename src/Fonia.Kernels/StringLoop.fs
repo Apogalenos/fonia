@@ -10,6 +10,13 @@ type StringRead =
     | ReadCubic
 
 /// <summary>
+/// What the loop does to the filtered read before it is fed back.
+/// </summary>
+type StringShape =
+    | Unshaped
+    | Saturating of drive: float32
+
+/// <summary>
 /// What a call of the string kernel is told besides its blocks.
 /// </summary>
 type StringSetting =
@@ -22,6 +29,8 @@ type StringSetting =
         Loss: float32
         /// <summary>What the loop's output is multiplied by before it is fed back, at most one.</summary>
         Decay: float32
+        /// <summary>What is done to the filtered read before the decay.</summary>
+        Shape: StringShape
     }
 
 /// <summary>
@@ -39,6 +48,7 @@ type StringSettingFault =
     | LossOutsideRange of loss: float32
     | DecayOutsideRange of decay: float32
     | LowestPitchOutsideRange of lowest: float32 * least: float32 * greatest: float32
+    | DriveOutsideRange of drive: float32 * least: float32 * greatest: float32
 
 /// <summary>
 /// The state of one string: its delay line and the two last values read from it.
@@ -106,10 +116,38 @@ module StringLoop =
                 { Rate = rate
                   Read = read
                   Loss = loss
-                  Decay = decay },
+                  Decay = decay
+                  Shape = Unshaped },
                 int (ceil (rate / lowest)) + 4
             )
         | found -> Error found
+
+    /// <summary>
+    /// The setting of a string whose loop saturates, and the samples its line needs.
+    /// </summary>
+    /// <param name="rate">The sample rate in hertz.</param>
+    /// <param name="read">The read of the delay line.</param>
+    /// <param name="loss">The side tap of the loss filter, from nought to a quarter.</param>
+    /// <param name="decay">The decay, from nought to one.</param>
+    /// <param name="lowest">The lowest pitch in hertz the string will be asked for.</param>
+    /// <param name="drive">The drive of the saturation, from one sixteenth to 1024.</param>
+    /// <returns>The setting and the capacity, or every reason it is refused.</returns>
+    /// <remarks>
+    /// A drive that is not a number is outside the range. Where the filtered read is small the saturation is the identity to the third order, so the string sounds as the unshaped one does; where it is large the loop's feed is held below the reciprocal of the drive.
+    /// </remarks>
+    let shapedSetting rate read loss decay lowest drive =
+        let least = 0.0625f
+        let greatest = 1024.0f
+
+        let driveFaults =
+            match drive >= least && drive <= greatest with
+            | true -> []
+            | false -> [ DriveOutsideRange(drive, least, greatest) ]
+
+        match setting rate read loss decay lowest, driveFaults with
+        | Ok(plain, capacity), [] -> Ok({ plain with Shape = Saturating drive }, capacity)
+        | Ok _, found -> Error found
+        | Error found, more -> Error(found @ more)
 
     /// <summary>
     /// What a string carries, so that a host that keeps its state in numbers can store it.
@@ -256,7 +294,12 @@ module StringLoop =
 
             let middle = 1.0f - 2.0f * setting.Loss
             let filtered = (setting.Loss * read + middle * last) + setting.Loss * beforeLast
-            let output = CutOff.scalar (Array.item index excitation + setting.Decay * filtered)
+            let fed =
+                match setting.Shape with
+                | Unshaped -> filtered
+                | Saturating drive -> HyperbolicTangent.number (drive * filtered) / drive
+
+            let output = CutOff.scalar (Array.item index excitation + setting.Decay * fed)
             Array.set line (int (written % int64 capacity)) output
             Array.set block index output
             fillLoop setting capacity excitation pitches line block excitationLength (index + 1) (written + 1L) read last
@@ -406,7 +449,12 @@ module StringLoop =
                     (Array.item index (Array.item 2 excitations))
                     (Array.item index (Array.item 3 excitations))
 
-            let output = CutOff.vector (carried + decay * filtered)
+            let fed =
+                match setting.Shape with
+                | Unshaped -> filtered
+                | Saturating drive -> HyperbolicTangent.lanes (inLanes drive * filtered) / inLanes drive
+
+            let output = CutOff.vector (carried + decay * fed)
             let output0 = Vector128.GetElement(output, 0)
             let output1 = Vector128.GetElement(output, 1)
             let output2 = Vector128.GetElement(output, 2)

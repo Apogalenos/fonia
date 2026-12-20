@@ -178,3 +178,26 @@ let tunedHertz tuned expected start samples =
         match whole >= 8.0 with
         | true -> Some(carrierHertz expected start (int (round (whole * period))) flat)
         | false -> None
+
+/// <summary>
+/// The frequency of a sine near a time, from the distance between the first two rising zero crossings after it, each placed by a straight line between its two samples.
+/// </summary>
+/// <param name="time">The seconds from the strike.</param>
+/// <param name="samples">The samples of a single sine.</param>
+/// <returns>The hertz found and the second at the middle of the two crossings, where it is the frequency.</returns>
+let localHertz time samples =
+    let first = int (time * float NoteRender.rate)
+
+    let crossing index =
+        float index + Array.get samples index / (Array.get samples index - Array.get samples (index + 1))
+
+    let rising =
+        [ first .. first + 4000 ]
+        |> List.filter (fun index -> Array.get samples index <= 0.0 && Array.get samples (index + 1) > 0.0)
+
+    let earlier, later =
+        match rising with
+        | one :: other :: _ -> crossing one, crossing other
+        | _ -> failwith "the stretch holds fewer than two rising crossings"
+
+    float NoteRender.rate / (later - earlier), (earlier + later) / 2.0 / float NoteRender.rate

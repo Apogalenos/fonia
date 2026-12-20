@@ -197,8 +197,10 @@ let optionalDataLines relative =
 /// <param name="program">The program to run.</param>
 /// <param name="arguments">The program's arguments.</param>
 /// <returns>The program's exit code.</returns>
+/// <remarks>Every command carries AVALONIA_TELEMETRY_OPTOUT=1: a build of an Avalonia project sends no usage data.</remarks>
 let run program arguments =
     let info = ProcessStartInfo(FileName = program, Arguments = arguments, WorkingDirectory = root, UseShellExecute = false)
+    info.Environment["AVALONIA_TELEMETRY_OPTOUT"] <- "1"
 
     for fields in optionalDataLines "guard/run-environment.txt" |> Array.map (fun line -> Regex.Split(line, @"\s+")) do
         if String.IsNullOrEmpty(Environment.GetEnvironmentVariable fields[0]) then
@@ -696,7 +698,7 @@ let skippedTest = Regex(@"\bSkip\s*=")
 /// </summary>
 /// <returns>The findings.</returns>
 /// <remarks>
-/// Tests are never removed or skipped (CONTRIBUTING.md "Never").
+/// Tests are never removed or skipped (CONTRIBUTING.md "Never"). A file that is gone from its path but stands at another under tests with the same name and no fewer tests was moved, not deleted (the rename of a test folder).
 /// </remarks>
 let weakenedTests () =
     let testFiles =
@@ -715,11 +717,25 @@ let weakenedTests () =
           | 0 -> ()
           | count -> finding "Tests" path $"{count} skipped tests" ])
     |> fun found ->
-        let removedFiles =
+        let gone =
             snd (git "ls-tree -r --name-only HEAD tests")
             |> lines
             |> Array.filter (fun path -> withExtension [ ".fs"; ".cs" ] path && not (File.Exists(fullPath path)))
             |> Array.toList
+
+        let goneTexts = atHeadAll gone
+
+        let movedTo path =
+            let before = Map.find path goneTexts |> Option.map (fun text -> testAttribute.Matches(text).Count) |> Option.defaultValue 0
+
+            testFiles
+            |> List.exists (fun other ->
+                Path.GetFileName other = Path.GetFileName path
+                && testAttribute.Matches(readText other).Count >= before)
+
+        let removedFiles =
+            gone
+            |> List.filter (movedTo >> not)
             |> List.map (fun path -> finding "Tests" path "test file deleted")
         found @ removedFiles
 

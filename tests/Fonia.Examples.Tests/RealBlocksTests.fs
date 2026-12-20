@@ -192,7 +192,7 @@ let ``the blocks of the README together use every definition and keep the layout
 /// </summary>
 /// <returns>The text of the project file.</returns>
 let private csharpProject () =
-    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-alpha.2\" />"
+    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-alpha.3\" />"
 
     let shown =
         fencesIn "xml" (repositoryText "README.md")
@@ -367,3 +367,35 @@ let ``the system sound lines of the README in C# play over a simulated device`` 
 
     ranCleanly code output
     same true (output.Contains "played: True")
+
+/// <summary>
+/// The application lines of the README in F# run in order over a simulated device: the output opens, a sound is fired, a sound is fired from a control, the place and the pitch of the control are read.
+/// </summary>
+[<Fact>]
+let ``the application lines of the README in F# run over a simulated device`` () =
+    let blocks =
+        fencesIn "fsharp" (repositoryText "README.md")
+        |> List.filter (fun fence -> fence.Kind = Untagged "fsharp app")
+
+    same 2 (List.length blocks)
+    let lines = blocks |> List.collect (fun fence -> Regex.Split(fence.Text, "\n") |> Array.toList)
+    let _, code, output = interpret "application-lines" (lines @ [ "printfn \"place %A cents %A\" place cents" ])
+    ranCleanly code output
+    same true (output.Contains "cents -34.0")
+
+/// <summary>
+/// The application lines of the README in C# compile and run as one program over a simulated device.
+/// </summary>
+[<Fact>]
+let ``the application lines of the README in C# run over a simulated device`` () =
+    let blocks =
+        fencesIn "csharp" (repositoryText "README.md")
+        |> List.filter (fun fence -> fence.Kind = Untagged "csharp app")
+        |> List.filter (fun fence -> not (fence.Text.Contains "AppBuilder"))
+
+    same 2 (List.length blocks)
+
+    let program = (blocks |> List.map _.Text |> String.concat "\n\n") + "\nConsole.WriteLine(\"ran\");\n"
+    let _, code, output = runCsharp "application-lines-csharp" program
+    ranCleanly code output
+    same true (output.Contains "ran")

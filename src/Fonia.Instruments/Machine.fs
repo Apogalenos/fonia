@@ -61,10 +61,23 @@ module Machine =
           Snap = 0.0
           Level = 0.162 }
 
+    let zap =
+        { Fall = 3600.0<cent>
+          Drop = 0.1<s>
+          Overtone = 0.0
+          Attack = 0.003<s>
+          Decay = 0.35<s>
+          Sustain = 0.0
+          Release = 0.05<s>
+          Level = 0.185 }
+
+    let zapRange = { Lowest = C3; Home = C4; Highest = C6 }
+
     let entries =
         [ SineDrop.entry Category.Machine "sine" range sine
           SineDrop.entry Category.Machine "click" clickRange click
           SineDrop.entry Category.Machine "boom" range boom
           SineDrop.entry Category.Machine "gated" gatedRange gated
           SineDrop.entry Category.Machine "blip" blipRange blip
+          PitchDrop.entry Category.Machine "zap" zapRange zap
           SineDrop.entry Category.Machine "sub" range sub ]

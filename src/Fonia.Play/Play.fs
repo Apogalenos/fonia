@@ -33,12 +33,13 @@ module Audio =
     /// </code>
     /// </example>
     let play sound = Playing.sound (Backends.forThisSystem 1.0f) PlaySettings.standard sound
+
     /// <summary>
     /// Opens the default output device of the running system once and keeps it open, so that sounds can be fired onto it, overlapping, from any thread.
     /// </summary>
     /// <returns>The output, or why no device was opened.</returns>
     /// <remarks>
-    /// Provisional name. The ring is small (1024 frames, 21 milliseconds at 48 000 hertz) and the output has 32 voices. With the environment variable FONIA_DEVICE set to simulated: and a rate, nothing is heard.
+    /// Provisional name. The output plays on the device's own channels where it has a standard layout, and on headphones only when the program states them with `openOutputWith Headphones`; a device of a count with no standard layout falls back to the one-channel output. The ring is small (1024 frames, 21 milliseconds at 48 000 hertz) and the output has 32 voices. With the environment variable FONIA_DEVICE set to simulated: and a rate, nothing is heard.
     /// </remarks>
     /// <example>
     /// <code>
@@ -46,7 +47,23 @@ module Audio =
     /// </code>
     /// </example>
     let openOutput () =
-        Firing.openWith OutputSettings.standard (Backends.forThisSystem 1.0f)
+        match Firing.openPlacedWith OutputSettings.standard None (Backends.placedForThisSystem ()) with
+        | Error(NoStandardLayout _) -> Firing.openWith OutputSettings.standard (Backends.forThisSystem 1.0f)
+        | Ok output -> Ok output
+        | Error fault -> Error fault
+
+    /// <summary>
+    /// Opens the default output device of the running system once in a stated layout and keeps it open, so that sounds can be placed and fired onto it, overlapping, from any thread.
+    /// </summary>
+    /// <param name="layout">The layout the program states: the device's own channels, or headphones.</param>
+    /// <returns>The output, or why no device was opened.</returns>
+    /// <example>
+    /// <code>
+    /// let output = Audio.openOutputWith Headphones |> Result.defaultWith (fun fault -> failwith $"%A{fault}")
+    /// </code>
+    /// </example>
+    let openOutputWith layout =
+        Firing.openPlacedWith OutputSettings.standard (Some layout) (Backends.placedForThisSystem ())
 
     /// <summary>
     /// Makes a sound ready on an output, so that the first time it is fired nothing is compiled.
@@ -73,6 +90,34 @@ module Audio =
     /// </code>
     /// </example>
     let fire output sound = Firing.fire sound output
+
+    /// <summary>
+    /// Fires a sound onto an output at a stated point, without waiting for it to be heard.
+    /// </summary>
+    /// <param name="place">The point.</param>
+    /// <param name="output">The output.</param>
+    /// <param name="sound">The sound.</param>
+    /// <returns>Unit when the sound was handed to the output, or why not.</returns>
+    /// <example>
+    /// <code>
+    /// let fired = SystemSound.tap |> Audio.fireAt place output
+    /// </code>
+    /// </example>
+    let fireAt place output sound = Firing.firePlaced place sound output
+
+    /// <summary>
+    /// Fires a sound onto an output placed where a control is and pitched by its size, without waiting for it to be heard.
+    /// </summary>
+    /// <param name="control">The control in its window.</param>
+    /// <param name="output">The output.</param>
+    /// <param name="sound">The sound.</param>
+    /// <returns>Unit when the sound was handed to the output, or why not.</returns>
+    /// <example>
+    /// <code>
+    /// let fired = SystemSound.tap |> Audio.fireFrom control output
+    /// </code>
+    /// </example>
+    let fireFrom control output sound = Firing.fireFrom control sound output
 
     /// <summary>
     /// Closes an output and releases its device.

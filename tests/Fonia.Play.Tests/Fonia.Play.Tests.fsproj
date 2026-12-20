@@ -1,4 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
   <PropertyGroup>
     <TieredCompilation>false</TieredCompilation>
     <Description>Checks that what the surface plays is what it renders: a phrase and a sound played through the real player, ring and a paced test device at a rate the device chose give the offline render bit for bit, and that every way of not playing is a typed fault. No test here opens a real device.</Description>
@@ -17,6 +18,9 @@
     <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
     <ProjectReference Include="../../src/Fonia.Device.Linux/Fonia.Device.Linux.fsproj" />
     <ProjectReference Include="../../src/Fonia.Device.Windows/Fonia.Device.Windows.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Interface/Fonia.Interface.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Tests/Fonia.Device.Tests.fsproj" />
     <ProjectReference Include="../Fonia.Device.Linux.Tests/Fonia.Device.Linux.Tests.fsproj" />
     <ProjectReference Include="../Fonia.Device.Windows.Tests/Fonia.Device.Windows.Tests.fsproj" />
   </ItemGroup>
@@ -26,6 +30,8 @@
     <Compile Include="PlayTests.fs" />
     <Compile Include="OutputSupport.fs" />
     <Compile Include="OutputTests.fs" />
+    <Compile Include="PlacedOutputSupport.fs" />
+    <Compile Include="PlacedOutputTests.fs" />
     <Compile Include="FaultTests.fs" />
     <Compile Include="LinuxBackendTests.fs" />
     <Compile Include="WindowsBackendTests.fs" />

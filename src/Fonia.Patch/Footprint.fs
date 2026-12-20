@@ -17,6 +17,7 @@ module Footprint =
         | Prim.StateVariableFilter _ -> List.replicate 2 Phase.zero
         | Prim.Hold _ -> List.replicate 2 Phase.zero
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _ -> []
         | Prim.ModalBank(_, modes) -> List.replicate (2 * List.length modes) Phase.zero
         | Prim.LevelFollower(_, FollowerForm.Decoupled, _, _) -> List.replicate 2 Phase.zero
@@ -60,6 +61,12 @@ module Footprint =
             let (SampleRate.Hertz hertz) = rate
 
             match StringLoop.setting (float32 hertz) read loss decay lowest with
+            | Ok(_, capacity) -> capacity
+            | Error _ -> 0
+        | Prim.ShapedString(_, read, Real32.Real32 loss, Real32.Real32 decay, Real32.Real32 lowest, Real32.Real32 drive) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            match StringLoop.shapedSetting (float32 hertz) read loss decay lowest drive with
             | Ok(_, capacity) -> capacity
             | Error _ -> 0
         | Prim.Input _
@@ -138,6 +145,7 @@ module Footprint =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
@@ -204,6 +212,7 @@ module Footprint =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -233,6 +242,7 @@ module Footprint =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

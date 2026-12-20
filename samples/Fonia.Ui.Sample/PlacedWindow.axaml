@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fonia="clr-namespace:Fonia.Ui;assembly=Fonia.Ui"
+        x:Class="Sample.PlacedWindow"
+        Width="800" Height="600">
+  <Canvas>
+    <Button x:Name="Left" Canvas.Left="36" Canvas.Top="268" Width="64" Height="64" fonia:Sound.OnClick="Tap" />
+    <Button x:Name="Right" Canvas.Left="700" Canvas.Top="268" Width="64" Height="64" fonia:Sound.OnClick="Tap" />
+    <Button x:Name="Large" Canvas.Left="336" Canvas.Top="236" Width="128" Height="128" fonia:Sound.OnClick="Tap" />
+    <Button x:Name="Small" Canvas.Left="368" Canvas.Top="268" Width="64" Height="64" fonia:Sound.OnClick="Tap" />
+  </Canvas>
+</Window>

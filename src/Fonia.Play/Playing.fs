@@ -23,6 +23,7 @@ type PlayFault =
     | PlayerNotStopped of fault: PlayerFault
     | RecordingRefused of fault: ReplayFault
     | DeviceRefused of fault: DeviceFault
+    | NoStandardLayout of channels: int
 
 /// <summary>
 /// What playing is done with: the ring, the largest block, the seconds a sound is held, and the patience.

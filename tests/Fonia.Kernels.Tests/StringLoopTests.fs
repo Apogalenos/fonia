@@ -42,7 +42,8 @@ let private settingOf read loss decay =
     { Rate = rate
       Read = read
       Loss = loss
-      Decay = decay }
+      Decay = decay
+      Shape = Unshaped }
 
 /// <summary>
 /// A silent string, or a failure of the test.
@@ -126,7 +127,13 @@ let private naiveStep setting capacity previous excitation pitch =
 
     let middle = 1.0f - 2.0f * setting.Loss
     let filtered = (setting.Loss * read + middle * previous.Last) + setting.Loss * previous.BeforeLast
-    let output = CutOff.scalar (excitation + setting.Decay * filtered)
+
+    let fed =
+        match setting.Shape with
+        | Unshaped -> filtered
+        | Saturating drive -> HyperbolicTangent.number (drive * filtered) / drive
+
+    let output = CutOff.scalar (excitation + setting.Decay * fed)
 
     output,
     { History = output :: previous.History
@@ -453,3 +460,196 @@ let ``a pitch that is not a pitch is held at the nearest the loop can make in bo
                 let alone, _ = filled setting excitations[lane] pitches[lane] (silent capacity)
                 same true (Array.forall Single.IsFinite alone)
                 same (patterns alone) (patterns blocks[lane])
+
+/// <summary>
+/// A setting of a saturating string at the rate of the tests.
+/// </summary>
+/// <param name="read">The read.</param>
+/// <param name="loss">The loss.</param>
+/// <param name="decay">The decay.</param>
+/// <param name="drive">The drive.</param>
+/// <returns>The setting.</returns>
+let private saturatingOf read loss decay drive =
+    { settingOf read loss decay with Shape = Saturating drive }
+
+/// <summary>
+/// A burst of sixty-four samples of noise and then silence.
+/// </summary>
+/// <param name="seed">The seed.</param>
+/// <param name="count">The length.</param>
+/// <returns>The block.</returns>
+let private burstOf seed count =
+    noise seed count |> Array.mapi (fun index sample -> if index < 64 then sample else 0.0f)
+
+/// <summary>
+/// A pitch that jumps at random from sample to sample between 150 and 5000 hertz.
+/// </summary>
+/// <param name="seed">The seed.</param>
+/// <param name="count">The length.</param>
+/// <returns>The pitches.</returns>
+let private wildPitches seed count =
+    let generator = Random(seed)
+    Array.init count (fun _ -> float32 (150.0 + generator.NextDouble() * 4850.0))
+
+/// <summary>
+/// After the burst no sample is above the reciprocal of the drive, in either read, at every decay up to one, every loss and every drive tried, with a pitch that jumps at every sample.
+/// </summary>
+[<Fact>]
+let ``a saturating loop never exceeds the reciprocal of its drive after the excitation`` () =
+    for read in [ ReadCubic; ReadLinear ] do
+        for drive in [ 0.5f; 1.0f; 4.0f; 16.0f; 100.0f; 1024.0f ] do
+            for decay in [ 0.5f; 0.95f; 1.0f ] do
+                for loss in [ 0.0f; 0.25f ] do
+                    let count = 12000
+                    let block, _ = filled (saturatingOf read loss decay drive) (burstOf 5 count) (wildPitches 9 count) (silent capacity)
+                    let bound = 1.0f / drive
+                    let peak = Array.sub block 64 (count - 64) |> Array.map abs |> Array.max
+                    Assert.True(peak <= bound, $"{read} drive {drive} decay {decay} loss {loss}: {peak} is above {bound}")
+
+/// <summary>
+/// During the burst a sample is within the excitation's magnitude plus the reciprocal of the drive.
+/// </summary>
+[<Fact>]
+let ``a saturating loop is within the excitation plus the reciprocal of its drive at every sample`` () =
+    for drive in [ 1.0f; 8.0f ] do
+        let count = 2000
+        let excitation = noise 3 count
+        let block, _ = filled (saturatingOf ReadCubic 0.1f 1.0f drive) excitation (wildPitches 4 count) (silent capacity)
+        Array.iteri (fun index sample -> Assert.True(abs sample <= abs excitation[index] + 1.0f / drive, $"sample {index} is {sample}")) block
+
+/// <summary>
+/// With a large burst the saturating loop is held where the linear loop is not, so that the bound is the shaper's and not the loop's own.
+/// </summary>
+[<Fact>]
+let ``a loud burst makes a linear loop ring above the bound that the saturating loop keeps`` () =
+    let count = 6000
+    let excitation = burstOf 7 count
+    let pitches = held count 220.0f
+    let linear, _ = filled (settingOf ReadCubic 0.1f 0.999f) excitation pitches (silent capacity)
+    let saturated, _ = filled (saturatingOf ReadCubic 0.1f 0.999f 8.0f) excitation pitches (silent capacity)
+    let after block = Array.sub block 64 (count - 64) |> Array.map abs |> Array.max
+    same true (after linear > 0.25f)
+    same true (after saturated <= 0.125f)
+
+/// <summary>
+/// The saturating loop is the naive transcription of the specification, bit for bit, in both reads and with a pitch that glides.
+/// </summary>
+[<Fact>]
+let ``a saturating loop equals the naive transcription bit for bit`` () =
+    for read in [ ReadCubic; ReadLinear ] do
+        for drive in [ 0.25f; 3.0f; 40.0f ] do
+            let setting = saturatingOf read 0.1f 0.998f drive
+            let count = 1500
+            let excitation = noise 11 count
+            let pitches = gliding count
+            let block, _ = filled setting excitation pitches (silent capacity)
+            same (patterns (naive setting capacity excitation pitches)) (patterns block)
+
+/// <summary>
+/// An excitation of the opposite sign gives the opposite block, exactly, since every operation of the loop and the curve is odd.
+/// </summary>
+[<Fact>]
+let ``a saturating loop is odd`` () =
+    let count = 3000
+    let excitation = noise 13 count
+    let setting = saturatingOf ReadCubic 0.1f 0.999f 6.0f
+    let positive, _ = filled setting excitation (gliding count) (silent capacity)
+    let negative, _ = filled setting (Array.map (fun sample -> -sample) excitation) (gliding count) (silent capacity)
+    same (Array.map (fun sample -> -sample) positive |> Array.map (fun sample -> sample + 0.0f)) (Array.map (fun sample -> sample + 0.0f) negative)
+
+/// <summary>
+/// For a signal small against the reciprocal of the drive the saturating loop is the unshaped loop to within a hundred-thousandth of the burst's peak.
+/// </summary>
+[<Fact>]
+let ``a quiet saturating loop sounds as the unshaped loop`` () =
+    let count = 4000
+    let excitation = burstOf 17 count |> Array.map (fun sample -> sample * 1.0e-3f)
+    let pitches = held count 330.0f
+    let linear, _ = filled (settingOf ReadCubic 0.1f 0.999f) excitation pitches (silent capacity)
+    let saturated, _ = filled (saturatingOf ReadCubic 0.1f 0.999f 1.0f) excitation pitches (silent capacity)
+    let worst = Array.map2 (fun left right -> abs (left - right)) linear saturated |> Array.max
+    Assert.True(worst <= 1.0e-8f, $"the two loops differ by {worst}")
+
+/// <summary>
+/// A saturating loop in pieces of every length from one to a hundred and thirty equals the loop in one piece, in its blocks and its string.
+/// </summary>
+[<Fact>]
+let ``a saturating loop in any cut equals the loop in one piece`` () =
+    let setting = saturatingOf ReadCubic 0.1f 0.999f 5.0f
+    let count = 520
+    let excitation = noise 19 count
+    let pitches = gliding count
+    let whole, wholeState = filled setting excitation pitches (silent capacity)
+
+    for piece in 1..130 do
+        let starts = [ 0..piece..count - 1 ]
+
+        let blocks, last =
+            starts
+            |> List.fold
+                (fun (collected, carried) start ->
+                    let length = min piece (count - start)
+                    let block, next = filled setting (Array.sub excitation start length) (Array.sub pitches start length) carried
+                    block :: collected, next)
+                ([], silent capacity)
+
+        same (patterns whole) (patterns (blocks |> List.rev |> Array.concat))
+        same true (StringLoop.equal wholeState last)
+
+/// <summary>
+/// Four saturating strings in the lanes equal four strings one at a time, bit for bit, at every length around the width, with a drive that is no power of two.
+/// </summary>
+[<Fact>]
+let ``four saturating strings equal four strings one at a time bit for bit`` () =
+    let pitchesOf count lane =
+        match lane with
+        | 0 -> held count 110.0f
+        | 1 -> held count 331.0f
+        | 2 -> gliding count
+        | _ -> wildPitches 23 count
+
+    for read in [ ReadCubic; ReadLinear ] do
+        for count in [ 0; 1; 3; 4; 5; 7; 8; 9; 127; 128; 129; 1000 ] do
+            let setting = saturatingOf read 0.1f 0.997f 7.3f
+            let excitations = Array.init 4 (fun lane -> noise (lane + 1) count)
+            let pitches = Array.init 4 (pitchesOf count)
+            let starts = Array.init 4 (fun _ -> silent capacity)
+            let singles = Array.init 4 (fun lane -> filled setting excitations[lane] pitches[lane] starts[lane])
+
+            match StringLoop.fillFour setting excitations pitches starts with
+            | Error fault -> Assert.Fail $"four strings are refused: %A{fault}"
+            | Ok(blocks, states) ->
+                for lane in 0..3 do
+                    let alone, after = singles[lane]
+                    same (patterns alone) (patterns blocks[lane])
+                    same true (StringLoop.equal after states[lane])
+
+/// <summary>
+/// A drive outside one sixteenth to 1024, or not a number, is refused with the range, beside every other fault, and the edges are accepted.
+/// </summary>
+[<Fact>]
+let ``a drive outside its range is refused and the edges are accepted`` () =
+    let made loss drive = StringLoop.shapedSetting rate ReadCubic loss 0.99f 55.0f drive
+
+    for drive in [ 0.0625f; 1.0f; 1024.0f ] do
+        match made 0.1f drive with
+        | Ok(setting, _) -> same (Saturating drive) setting.Shape
+        | Error found -> Assert.Fail $"drive {drive} was refused: %A{found}"
+
+    for drive in [ 0.06f; 0.0f; -1.0f; 1025.0f; Single.PositiveInfinity ] do
+        same (Error [ DriveOutsideRange(drive, 0.0625f, 1024.0f) ]) (made 0.1f drive)
+
+    match made 0.1f Single.NaN with
+    | Error [ DriveOutsideRange(found, _, _) ] -> same true (Single.IsNaN found)
+    | other -> Assert.Fail $"a drive that is not a number was expected refused: %A{other}"
+
+    same (Error [ LossOutsideRange 0.3f; DriveOutsideRange(0.0f, 0.0625f, 1024.0f) ]) (made 0.3f 0.0f)
+
+/// <summary>
+/// The plain setting is unshaped, so that the loop it makes is the loop of before.
+/// </summary>
+[<Fact>]
+let ``the plain setting leaves the loop unshaped`` () =
+    match StringLoop.setting rate ReadCubic 0.1f 0.99f 55.0f with
+    | Ok(setting, _) -> same Unshaped setting.Shape
+    | Error found -> Assert.Fail $"refused: %A{found}"

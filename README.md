@@ -267,22 +267,24 @@ var hall = Audio.play(Reverb.hall(Reverb.small, Strength.strong(SystemSound.alar
 ## Instruments
 
 `Fonia.Instruments` is a growing library of ready-made instruments, every one synthesised: basses, leads, pads,
-plucks, keys, organs, bells and drum machines. An instrument is a typed value named `Category.instrument`. Pick one,
+plucks, keys, organs, bells, drum machines and theremins. An instrument is a typed value named `Category.instrument`. Pick one,
 give it a note, and you have an ordinary sound to play, place or send through any effect.
 
 | Category | Instruments |
 |---|---|
-| Bass | digi, growl, sampler |
-| Lead | whistle, glass |
-| Pad | glass, plasma |
-| Pluck | plink, plunk, thorn, spike, icicle, shard |
-| Arp | carillon, spangle |
-| Chip | kick, bell, ting |
-| Ensemble | peal |
+| Bass | digi, growl, sampler, sub, driveSub, mist, drone, droneDark, glide |
+| Lead | whistle, glass, crystal, brassy, drop, slide |
+| Pad | glass, plasma, copper, polar, glacier, lull |
+| Pluck | plink, plunk, thorn, spike, icicle, shard, glimmer, shine |
+| Arp | carillon, spangle, sparkle, cascade, tracer |
+| Chip | kick, bell, ting, zip |
+| Ensemble | peal, suspire |
 | Key | fm, fmBell, fmFull, fmSoft, fmBright |
 | Organ | drawbar, gospel, jazz, blues, perc |
 | Bell | iceBell, arc, digitalChime, doorChime |
-| Machine | sine, click, boom, gated, blip, sub |
+| Machine | sine, click, boom, gated, blip, sub, zap |
+| Early | theremin, thereminDeep |
+| Transition | laser |
 
 <details open>
 <summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>

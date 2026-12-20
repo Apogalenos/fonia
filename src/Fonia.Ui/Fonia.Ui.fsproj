@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.Ui</PackageId>
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+    <Description>Fonia for Avalonia applications: give any control a sound in one XAML attribute. The sound is placed where the control sits in its window and pitched by its size, and the XAML compiler checks every sound name.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../Fonia.Interface/Fonia.Interface.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Play/Fonia.Play.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SystemSoundName.fs" />
+    <Compile Include="Placement.fs" />
+    <Compile Include="Sound.fs" />
+  </ItemGroup>
+</Project>

@@ -32,6 +32,7 @@
     <Compile Include="NoisePropertyTests.fs" />
     <Compile Include="NoiseFaultTests.fs" />
     <Compile Include="NoiseHashTests.fs" />
+    <Compile Include="ExcitationTests.fs" />
     <Compile Include="ProductHashTests.fs" />
     <Compile Include="SumHashTests.fs" />
     <Compile Include="EnvelopeHashTests.fs" />

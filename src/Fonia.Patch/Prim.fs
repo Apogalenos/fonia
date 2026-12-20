@@ -409,6 +409,7 @@ type Prim =
     | Bank of key: NodeKey * partials: PartialSpec list
     | Delay of key: NodeKey * seconds: Real64
     | StringLoop of key: NodeKey * read: StringRead * loss: Real32 * decay: Real32 * lowest: Real32
+    | ShapedString of key: NodeKey * read: StringRead * loss: Real32 * decay: Real32 * lowest: Real32 * drive: Real32
     | ModalBank of key: NodeKey * modes: ModeSetting list
     | Pickup of key: NodeKey * read: StringRead * position: Real32 * response: PickupResponse * lowest: Real32
     | ModulatedDelay of key: NodeKey * least: Real64 * greatest: Real64
@@ -447,6 +448,7 @@ module Prim =
         | Prim.DecibelGain -> 1
         | Prim.ModulatedDelay _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.StateVariableFilter _ -> 2
         | Prim.Input _
@@ -488,6 +490,7 @@ module Prim =
         | Prim.OnePole _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _ -> true
@@ -528,6 +531,7 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -579,6 +583,7 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -625,6 +630,7 @@ module Prim =
         | Prim.Hold(key, _)
         | Prim.LevelFollower(key, _, _, _)
         | Prim.StringLoop(key, _, _, _, _)
+        | Prim.ShapedString(key, _, _, _, _, _)
         | Prim.ModalBank(key, _)
         | Prim.Pickup(key, _, _, _, _) -> Some key
         | Prim.Sine(key, _)
@@ -662,6 +668,7 @@ module Prim =
         | Prim.StateVariableFilter(_, output, quality) -> Prim.StateVariableFilter(newKey, output, quality)
         | Prim.Hold(_, period) -> Prim.Hold(newKey, period)
         | Prim.StringLoop(_, read, loss, decay, lowest) -> Prim.StringLoop(newKey, read, loss, decay, lowest)
+        | Prim.ShapedString(_, read, loss, decay, lowest, drive) -> Prim.ShapedString(newKey, read, loss, decay, lowest, drive)
         | Prim.ModalBank(_, modes) -> Prim.ModalBank(newKey, modes)
         | Prim.Pickup(_, read, position, response, lowest) -> Prim.Pickup(newKey, read, position, response, lowest)
         | Prim.LevelFollower(_, form, attack, release) -> Prim.LevelFollower(newKey, form, attack, release)
@@ -706,6 +713,7 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

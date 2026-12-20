@@ -24,6 +24,13 @@
     <Compile Include="SineDrop.fs" />
     <Compile Include="Fm2.fs" />
     <Compile Include="Drawbar.fs" />
+    <Compile Include="AdditivePluck.fs" />
+    <Compile Include="CrystalAdd.fs" />
+    <Compile Include="PitchDrop.fs" />
+    <Compile Include="Fm4.fs" />
+    <Compile Include="OneOsc.fs" />
+    <Compile Include="SineChorus.fs" />
+    <Compile Include="HeterodynePair.fs" />
     <Compile Include="Bass.fs" />
     <Compile Include="Lead.fs" />
     <Compile Include="Pad.fs" />
@@ -35,6 +42,8 @@
     <Compile Include="Organ.fs" />
     <Compile Include="Bell.fs" />
     <Compile Include="Machine.fs" />
+    <Compile Include="Early.fs" />
+    <Compile Include="Transition.fs" />
     <Compile Include="Instruments.fs" />
     <Compile Include="Audition.fs" />
   </ItemGroup>

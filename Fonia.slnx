@@ -25,6 +25,8 @@
     <Project Path="src/Fonia.Render/Fonia.Render.fsproj" />
     <Project Path="src/Fonia.Surface/Fonia.Surface.fsproj" />
     <Project Path="src/Fonia.Interface/Fonia.Interface.fsproj" />
+    <Project Path="src/Fonia.Ui/Fonia.Ui.fsproj" />
+    <Project Path="src/Fonia.Ui.FuncUI/Fonia.Ui.FuncUI.fsproj" />
     <Project Path="src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
     <Project Path="src/Fonia.Instruments/Fonia.Instruments.fsproj" />
     <Project Path="src/Fonia.Synth/Fonia.Synth.fsproj" />
@@ -59,6 +61,7 @@
     <Project Path="tests/Fonia.Render.Tests/Fonia.Render.Tests.fsproj" />
     <Project Path="tests/Fonia.Surface.Tests/Fonia.Surface.Tests.fsproj" />
     <Project Path="tests/Fonia.Interface.Tests/Fonia.Interface.Tests.fsproj" />
+    <Project Path="tests/Fonia.Ui.Tests/Fonia.Ui.Tests.fsproj" />
     <Project Path="tests/Fonia.SystemSounds.Tests/Fonia.SystemSounds.Tests.fsproj" />
     <Project Path="tests/Fonia.Instruments.Tests/Fonia.Instruments.Tests.fsproj" />
     <Project Path="tests/Fonia.Synth.Tests/Fonia.Synth.Tests.fsproj" />
@@ -66,5 +69,8 @@
     <Project Path="tests/Fonia.Vectors/Fonia.Vectors.fsproj" />
     <Project Path="tests/Fonia.Vectors.Tests/Fonia.Vectors.Tests.fsproj" />
     <Project Path="tests/Fonia.Wav.Tests/Fonia.Wav.Tests.fsproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Fonia.Ui.Sample/Fonia.Ui.Sample.csproj" />
   </Folder>
 </Solution>

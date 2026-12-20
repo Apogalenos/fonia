@@ -16,6 +16,7 @@ module Liveness =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -63,6 +64,7 @@ module Liveness =
         | Prim.DecibelGain -> [ 0 ]
         | Prim.ModulatedDelay _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _ -> []
         | Prim.Gain _

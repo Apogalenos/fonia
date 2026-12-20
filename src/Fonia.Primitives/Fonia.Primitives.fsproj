@@ -27,6 +27,7 @@
     <Compile Include="Pulse.fs" />
     <Compile Include="Triangle.fs" />
     <Compile Include="FractionalRead.fs" />
+    <Compile Include="Excitation.fs" />
     <Compile Include="Shaper.fs" />
     <Compile Include="Quantiser.fs" />
     <Compile Include="Hold.fs" />

@@ -346,3 +346,110 @@ let ``two strings in a patch hold two strings in the state`` () =
     let other, secondString = kernel ReadLinear 0.2f 0.99f 110.0f (burst count) (still count 330.0)
     same (cellsOfString firstString @ cellsOfString secondString) (patternsOfCells final)
     same (Array.map2 (+) one other |> Array.map bitsOf) (Array.map bitsOf block)
+
+/// <summary>
+/// A saturating string excited by a burst and a pitch, each a patch of one output.
+/// </summary>
+/// <param name="read">The read.</param>
+/// <param name="loss">The loss.</param>
+/// <param name="decay">The decay.</param>
+/// <param name="lowest">The lowest pitch.</param>
+/// <param name="drive">The drive.</param>
+/// <param name="excitation">The patch that excites the string.</param>
+/// <param name="pitch">The patch that gives its pitch.</param>
+/// <returns>The patch with no input and one output.</returns>
+let private saturatingOf read loss decay lowest drive excitation pitch =
+    Operators.sequence (Operators.alongside excitation pitch) (Patch.shapedString (key "string") read loss decay lowest drive)
+
+/// <summary>
+/// A call of the kernel over a fresh saturating string, which must be accepted.
+/// </summary>
+/// <param name="read">The read.</param>
+/// <param name="loss">The loss.</param>
+/// <param name="decay">The decay.</param>
+/// <param name="lowest">The lowest pitch.</param>
+/// <param name="drive">The drive.</param>
+/// <param name="excitation">The excitation.</param>
+/// <param name="pitches">The pitches.</param>
+/// <returns>The block and the string after it.</returns>
+let private saturatingKernel read loss decay lowest drive excitation pitches =
+    match StringLoop.shapedSetting rate read loss decay lowest drive with
+    | Error faults -> failwith $"a setting of the test is refused: %A{faults}"
+    | Ok(setting, capacity) ->
+        match StringLoop.create capacity with
+        | Error fault -> failwith $"a string of the test is refused: %A{fault}"
+        | Ok fresh ->
+            match StringLoop.fill setting excitation pitches fresh with
+            | Ok result -> result
+            | Error fault -> failwith $"a call of the test is refused: %A{fault}"
+
+/// <summary>
+/// The patch of a saturating string renders as its kernel's own block and leaves the kernel's own string, whatever the cuts of the render, for each read, a held pitch, a glide, and a pitch that jumps.
+/// </summary>
+[<Fact>]
+let ``a saturating string node renders as its kernel's own block and leaves the kernel's own string`` () =
+    let generator = Random(31)
+    let jumping = Array.init count (fun _ -> float32 (150.0 + generator.NextDouble() * 4850.0))
+
+    for read, loss, decay, lowest, drive, pitches in
+        [ ReadCubic, 0.1f, 0.999f, 55.0f, 4.0f, still count 220.0
+          ReadLinear, 0.05f, 1.0f, 100.0f, 0.3f, still count 440.5
+          ReadCubic, 0.1f, 0.9995f, 110.0f, 20.0f, glide count 220.0 880.0 500 4500
+          ReadLinear, 0.25f, 1.0f, 30.0f, 1000.0f, jumping ] do
+        let expected, expectedString = saturatingKernel read loss decay lowest drive (burst count) pitches
+        let plan = planFor count (saturatingOf read loss decay lowest drive (played (burst count)) (played pitches))
+
+        for cuts in cutsToTry do
+            let block, final = rendered plan count cuts
+            same (Array.map bitsOf expected) (Array.map bitsOf block)
+            same (cellsOfString expectedString) (patternsOfCells final)
+
+/// <summary>
+/// Through the patch, after the burst no sample is above the reciprocal of the drive at the settings that let the unshaped string grow, a decay of one and a pitch that jumps at every sample.
+/// </summary>
+[<Fact>]
+let ``a saturating string node never rings above the reciprocal of its drive`` () =
+    for read in [ ReadCubic; ReadLinear ] do
+        for drive in [ 0.5f; 8.0f; 200.0f ] do
+            for seed in 1..4 do
+                let generator = Random(seed)
+                let length = 6000
+                let pitches = Array.init length (fun _ -> float32 (150.0 + generator.NextDouble() * 4850.0))
+                let plan = planFor length (saturatingOf read 0.0f 1.0f 55.0f drive (played (burst length)) (played pitches))
+                let block, _ = rendered plan length [ 128 ]
+                let peakAfter = Array.sub block burstLength (length - burstLength) |> Array.map abs |> Array.max
+                Assert.True(peakAfter <= 1.0f / drive, $"{read} drive {drive} seed {seed}: {peakAfter}")
+
+/// <summary>
+/// A drive outside its range is refused by compile with a typed refusal that names the node, a setting of the string beside it is named in the same list, and the edges are accepted.
+/// </summary>
+[<Fact>]
+let ``a drive the node does not allow is refused and the edges are accepted`` () =
+    let compiledWith loss drive =
+        Compile.compile (specificationOf (draftFor (saturatingOf ReadCubic loss 0.99f 55.0f drive (played (burst 10)) (played (still 10 220.0)))))
+
+    for drive in [ 0.0625f; 1024.0f ] do
+        Assert.True(Result.isOk (compiledWith 0.1f drive), $"drive {drive} was refused")
+
+    let refusals result =
+        match result with
+        | Ok _ -> []
+        | Error faults -> faults |> List.choose (fun each -> match each with | StringRefused(_, found) -> Some found | _ -> None)
+
+    same [ [ DriveOutsideRange(0.06f, 0.0625f, 1024.0f) ] ] (refusals (compiledWith 0.1f 0.06f))
+    same [ [ DriveOutsideRange(2000.0f, 0.0625f, 1024.0f) ] ] (refusals (compiledWith 0.1f 2000.0f))
+    same [ [ LossOutsideRange 0.3f; DriveOutsideRange(0.0f, 0.0625f, 1024.0f) ] ] (refusals (compiledWith 0.3f 0.0f))
+    Assert.True(Result.isError (compiledWith 0.1f Single.NaN), "a drive that is not a number was accepted")
+
+/// <summary>
+/// The saturating string has a hash tag of its own, 35, where the unshaped string has 32: the encodings of the two differ first at the tag, and two drives differ.
+/// </summary>
+[<Fact>]
+let ``a saturating string is encoded under tag thirty-five and its drive is part of the hash`` () =
+    let plain = PatchHash.encode (Patch.stringLoop (key "string") ReadCubic 0.1f 0.99f 55.0f)
+    let shaped drive = PatchHash.encode (Patch.shapedString (key "string") ReadCubic 0.1f 0.99f 55.0f drive)
+    let first = shaped 2.0f
+    let at = plain |> Array.mapi (fun index each -> index, each) |> Array.find (fun (index, each) -> each <> first[index]) |> fst
+    same (32uy, 35uy) (plain[at], first[at])
+    same (Array.length plain + 4) (Array.length first)
+    Assert.True(PatchHash.hash (Patch.shapedString (key "string") ReadCubic 0.1f 0.99f 55.0f 2.0f) <> PatchHash.hash (Patch.shapedString (key "string") ReadCubic 0.1f 0.99f 55.0f 3.0f))

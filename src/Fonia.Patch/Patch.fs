@@ -542,6 +542,22 @@ module Patch =
         ofPrim (Prim.StringLoop(key, read, Real32.ofNumber loss, Real32.ofNumber decay, Real32.ofNumber lowest))
 
     /// <summary>
+    /// A string whose loop saturates: a plucked-string loop that rings the burst it is given and cannot ring louder than the reciprocal of its drive.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="read">How the delay line is read between two samples.</param>
+    /// <param name="loss">The side tap of the loss filter, from nought to a quarter; a brighter string has less.</param>
+    /// <param name="decay">What the loop's output is multiplied by before it is fed back, from nought to one.</param>
+    /// <param name="lowest">The lowest pitch in hertz the string will be asked for, from 8 hertz to a quarter of the rate; it sets how long the line is.</param>
+    /// <param name="drive">How hard the loop is driven, from one sixteenth to 1024: the hyperbolic tangent of the drive times the filtered read, divided by the drive, is what the decay multiplies.</param>
+    /// <returns>The patch with two inputs, the burst that excites it and the pitch in hertz for each sample, and one output.</returns>
+    /// <remarks>
+    /// The string of `stringLoop` with the engine's hyperbolic tangent kernel inside the loop, on the filtered read and before the decay (Sullivan 1990), so that the harmonics of the string interact. A sample after the burst has stopped is never above the reciprocal of the drive, for any read, loss, pitch signal and decay up to one: the curve's magnitude is at most one, and the decay at most one cannot raise it. A sample during the burst is within the burst's magnitude plus the reciprocal of the drive. Where the signal is small against the reciprocal of the drive the loop sounds as the unshaped string does. A drive outside its range is carried in the patch and refused by `compile`.
+    /// </remarks>
+    let shapedString key read loss decay lowest drive =
+        ofPrim (Prim.ShapedString(key, read, Real32.ofNumber loss, Real32.ofNumber decay, Real32.ofNumber lowest, Real32.ofNumber drive))
+
+    /// <summary>
     /// A pick-up: what a string gives at a place along it.
     /// </summary>
     /// <param name="key">The name of the node.</param>

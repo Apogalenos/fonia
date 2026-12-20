@@ -76,3 +76,9 @@ tests/Fonia.Interface.Tests/PitchingTests.fs 3 the parameter of an xunit theory,
 tests/Fonia.Interface.Tests/PositionTests.fs 4 the parameters of two xunit theories, which only their attribute data settle
 tests/Fonia.Interface.Tests/SizingTests.fs 3 the parameters of an xunit theory, which only its attribute data settle
 tests/Fonia.Play.Tests/OutputSupport.fs 3 the two sample arrays whose bits are read by index, and the source whose Fill is called before anything settles its type
+tests/Fonia.Play.Tests/PlacedOutputSupport.fs 3 the source whose Fill is called before anything settles its type, and the two sample arrays whose pairs are read
+src/Fonia.Ui/Sound.fs 18 the parameters of the static members Avalonia's XAML compiler and C# read as the getters, setters and extension methods of an attached property, which only the annotation settles
+tests/Fonia.Ui.Tests/HeadlessTests.fs 1 the button a click is raised on, which the caller's lambda does not settle
+src/Fonia.Ui.FuncUI/Attributes.fs 5 the sound parameters of the attribute function and of the four static extension members, which only the annotation settles
+tests/Fonia.Ui.Tests/FuncUITests.fs 1 the folder walked upwards, which Path.Combine's overloads do not settle
+tests/Fonia.Ui.Tests/SampleTests.fs 3 the folder walked upwards, the folder and the name of the project builder, which Path.Combine and String overloads do not settle

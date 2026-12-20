@@ -14,4 +14,6 @@ module Instruments =
               Key.entries
               Organ.entries
               Bell.entries
-              Machine.entries ]
+              Machine.entries
+              Early.entries
+              Transition.entries ]

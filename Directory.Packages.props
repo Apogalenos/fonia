@@ -3,6 +3,10 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Avalonia" Version="11.3.13" />
+    <PackageVersion Include="Avalonia.FuncUI" Version="1.6.0" />
+    <PackageVersion Include="Avalonia.Headless" Version="11.3.13" />
+    <PackageVersion Include="Avalonia.Headless.XUnit" Version="11.3.13" />
     <PackageVersion Include="FSharp.Core" Version="10.1.400" />
     <PackageVersion Include="FsCheck" Version="3.4.0" />
     <PackageVersion Include="FsCheck.Xunit" Version="3.4.0" />

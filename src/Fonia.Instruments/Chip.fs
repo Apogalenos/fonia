@@ -41,7 +41,20 @@ module Chip =
           Snap = 0.0
           Level = 0.249 }
 
+    let zip =
+        { Fall = -1200.0<cent>
+          Drop = 0.05<s>
+          Overtone = 0.5
+          Attack = 0.003<s>
+          Decay = 0.18<s>
+          Sustain = 0.0
+          Release = 0.05<s>
+          Level = 0.193 }
+
+    let zipRange = { Lowest = C4; Home = C4; Highest = C6 }
+
     let entries =
         [ SineDrop.entry Category.Chip "kick" range kick
+          PitchDrop.entry Category.Chip "zip" zipRange zip
           Fm2.entry Category.Chip "bell" bellRange bell
           Fm2.entry Category.Chip "ting" tingRange ting ]

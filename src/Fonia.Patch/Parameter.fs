@@ -315,6 +315,7 @@ module Parameter =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -364,6 +365,7 @@ module Parameter =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

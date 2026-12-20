@@ -196,6 +196,13 @@ module Print =
                 | ReadCubic -> "cubic"
 
             $"string {formatKey key} {reading} loss {formatReal32 loss} decay {formatReal32 decay} lowest {formatReal32 lowest} hertz"
+        | Prim.ShapedString(key, read, loss, decay, lowest, drive) ->
+            let reading =
+                match read with
+                | ReadLinear -> "linear"
+                | ReadCubic -> "cubic"
+
+            $"saturating string {formatKey key} {reading} loss {formatReal32 loss} decay {formatReal32 decay} lowest {formatReal32 lowest} hertz drive {formatReal32 drive}"
         | Prim.Pickup(key, read, position, response, lowest) ->
             let reading =
                 match read with

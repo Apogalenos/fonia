@@ -15,6 +15,7 @@ type FireFault =
     | DefinitionNotMade of fault: OfflineFault
     | NotAdmitted of fault: PlayerFault
     | NotDelivered of fault: PlayerFault
+    | NotPitched of fault: PitchFault
 
 /// <summary>
 /// What an application output is made with.
@@ -60,6 +61,14 @@ type private Table =
     }
 
 /// <summary>
+/// Whether an output places a sound: the mix alone, across only, or across and up.
+/// </summary>
+type private Placing =
+    | Unplaced
+    | AcrossOnly
+    | AcrossAndUp
+
+/// <summary>
 /// An output kept open: one player on one device, onto which sounds are fired from any thread.
 /// </summary>
 [<NoEquality; NoComparison>]
@@ -76,10 +85,11 @@ type AudioOutput =
             Table: LatestValue<Table>
             /// <summary>What releases the device when the output is closed.</summary>
             Release: unit -> unit
+            /// <summary>Whether the output places a sound, and how.</summary>
+            Placing: Placing
         }
 
 module Firing =
-
     /// <summary>
     /// The number of the definition of a sound, preparing and admitting it when the output does not hold it yet.
     /// </summary>
@@ -155,6 +165,32 @@ module Firing =
         | None -> admitted ()
 
     /// <summary>
+    /// The scheduled events of one start: its start event and, for a sound that holds, its release after the hold.
+    /// </summary>
+    /// <param name="frame">The sample it starts at.</param>
+    /// <param name="rate">The rate in hertz.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="instance">The number of the firing, from one.</param>
+    /// <param name="start">The start event.</param>
+    /// <returns>The scheduled events, whose sequence number is the instance's.</returns>
+    let private startAndRelease frame rate settings sound instance start =
+        let scheduled =
+            { At = frame * 1L<sample>
+              Sequence = instance
+              Event = start }
+
+        match Sound.length sound with
+        | SoundLength.Lasts _ -> [ scheduled ]
+        | SoundLength.Holds ->
+            let hold = int64 (ceil (settings.HoldSeconds / 1.0<s> * float rate))
+
+            [ scheduled
+              { At = (frame + hold) * 1L<sample>
+                Sequence = instance
+                Event = ReleaseInstance(InstanceId instance) } ]
+
+    /// <summary>
     /// The scheduled events of one firing of a prepared sound: its start and, for a sound that holds, its release after the hold.
     /// </summary>
     /// <param name="definition">The number of the sound's definition.</param>
@@ -165,20 +201,79 @@ module Firing =
     /// <param name="sound">The sound.</param>
     /// <returns>The scheduled events, whose sequence number is the instance's.</returns>
     let private scheduledOf definition instance frame rate settings sound =
-        let start =
-            { At = frame * 1L<sample>
-              Sequence = instance
-              Event = StartInstance(DefinitionId definition, InstanceId instance, Map.empty) }
+        startAndRelease frame rate settings sound instance (StartInstance(DefinitionId definition, InstanceId instance, Map.empty))
 
-        match Sound.length sound with
-        | SoundLength.Lasts _ -> [ start ]
-        | SoundLength.Holds ->
-            let hold = int64 (ceil (settings.HoldSeconds / 1.0<s> * float rate))
+    /// <summary>
+    /// Fires a sound whose start events are a function of its definition and instance numbers, numbering the instance once.
+    /// </summary>
+    /// <param name="eventsOf">The start events of a firing, for its definition and instance numbers.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let private fireEvents eventsOf sound output =
+        definitionFor sound output
+        |> Result.bind (fun definition ->
+            LatestValue.update output.Table (fun table -> Ok { table with NextInstance = table.NextInstance + 1L })
+            |> Result.map (fun after -> after.NextInstance - 1L)
+            |> Result.bind (fun instance ->
+                Player.send (eventsOf definition instance) output.Player
+                |> Result.mapError NotDelivered))
 
-            [ start
-              { At = (frame + hold) * 1L<sample>
-                Sequence = instance
-                Event = ReleaseInstance(InstanceId instance) } ]
+    /// <summary>
+    /// Where the sound of a control is on an output.
+    /// </summary>
+    /// <param name="output">The output.</param>
+    /// <param name="control">The control in its window.</param>
+    /// <returns>The point, or the origin on an output that does not place.</returns>
+    let private placeOf output control =
+        match output.Placing with
+        | Unplaced -> Point.saturated 0.0 0.0 0.0
+        | AcrossOnly -> Position.across control
+        | AcrossAndUp -> Position.acrossAndUp control
+
+    /// <summary>
+    /// Fires a sound at a sample, started with arguments and placed as the output's channels decide.
+    /// </summary>
+    /// <param name="frame">The sample.</param>
+    /// <param name="place">The point, used on an output with more than one channel.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="arguments">The arguments the instance starts with.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let private firePlacedEvents frame place sound arguments output =
+        fireEvents
+            (fun definition instance ->
+                let start =
+                    match output.Placing with
+                    | Unplaced -> StartInstance(DefinitionId definition, InstanceId instance, arguments)
+                    | AcrossOnly
+                    | AcrossAndUp -> StartPlaced(DefinitionId definition, InstanceId instance, arguments, place)
+
+                startAndRelease frame output.Rate output.Settings sound instance start)
+            sound
+            output
+
+    /// <summary>
+    /// Whether an output of a layout places a sound across only, or across and up.
+    /// </summary>
+    /// <param name="layout">The layout.</param>
+    /// <returns>The placing: headphones and loudspeakers with height place across and up, other loudspeakers across only.</returns>
+    let private placingOf layout =
+        match layout with
+        | Headphones -> AcrossAndUp
+        | Loudspeakers arrangement ->
+            match Arrangement.faces arrangement with
+            | [] -> AcrossOnly
+            | _ -> AcrossAndUp
+
+    /// <summary>
+    /// The typed fault of a placed output whose late stage was refused.
+    /// </summary>
+    /// <param name="fault">Why the late stage was not made.</param>
+    /// <returns>The fault, as the output's.</returns>
+    let private refusedPlaced fault =
+        OfflineFault.EngineRefused (RenderFault.LateStageFailed fault)
+        |> PlayFault.NotPrepared
 
     /// <summary>
     /// Makes an output over a device already opened.
@@ -207,6 +302,7 @@ module Firing =
                   Rate = rate
                   Settings = settings
                   Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
+                  Placing = Unplaced
                   Release = release }))
 
     /// <summary>
@@ -241,13 +337,7 @@ module Firing =
     /// <param name="output">The output.</param>
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
     let fireAtFrame frame sound output =
-        definitionFor sound output
-        |> Result.bind (fun definition ->
-            LatestValue.update output.Table (fun table -> Ok { table with NextInstance = table.NextInstance + 1L })
-            |> Result.map (fun after -> after.NextInstance - 1L)
-            |> Result.bind (fun instance ->
-                Player.send (scheduledOf definition instance frame output.Rate output.Settings sound) output.Player
-                |> Result.mapError NotDelivered))
+        fireEvents (fun definition instance -> scheduledOf definition instance frame output.Rate output.Settings sound) sound output
 
     /// <summary>
     /// Fires a sound now.
@@ -271,3 +361,185 @@ module Firing =
         match stopped with
         | Ok(_, journal) -> Ok journal
         | Error fault -> Error(PlayerNotStopped fault)
+
+    /// <summary>
+    /// The layout a device of some channels is assumed to have.
+    /// </summary>
+    /// <param name="channels">The channels the device was granted.</param>
+    /// <returns>The standard layout of that count: one, two, four, six or eight channels; nothing for another count.</returns>
+    let standardLayoutOf channels =
+        match channels with
+        | 1 -> StandardLayout.mono |> Result.toOption
+        | 2 -> StandardLayout.stereo |> Result.toOption
+        | 4 -> StandardLayout.quadraphonic |> Result.toOption
+        | 6 -> StandardLayout.fivePointOne |> Result.toOption
+        | 8 -> StandardLayout.sevenPointOneCoreAudio |> Result.toOption
+        | _ -> None
+
+    /// <summary>
+    /// Makes an output over a device of its own channels, laid out as stated.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="layout">The layout of the device's channels, whose count is the device's.</param>
+    /// <param name="release">What releases the device when the output is closed.</param>
+    /// <param name="device">The device.</param>
+    /// <returns>The output, or why not.</returns>
+    let overPlaced settings layout release device =
+        match Layout.channelCount layout with
+        | 1 -> over settings release device
+        | _ ->
+            let rate = device.Granted.GrantedRate
+
+            let model =
+                InverseAttenuation.create 1.0f<metre> 1.0f
+                |> Result.map InverseModel
+                |> Result.mapError (LateStageFault.DistanceRefused >> refusedPlaced)
+
+            let head model =
+                Player.standardHead (float rate) model
+                |> Result.mapError (function
+                    | StandardHeadFault.HeadOutsideRange fault -> LateStageFault.HeadModelRefused fault
+                    | StandardHeadFault.EarsOutsideRange fault -> LateStageFault.EarFilterRefused fault)
+                |> Result.mapError refusedPlaced
+
+            let listener =
+                TrackerClock.create "fonia-samples" (int64 rate)
+                |> Result.mapError (LateStageFault.ListenerClockRefused >> refusedPlaced)
+                |> Result.bind (fun clock ->
+                    ClockAnchor.create 0L 0L
+                    |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
+                    |> Result.bind (fun first ->
+                        ClockAnchor.create (int64 rate) (int64 rate)
+                        |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
+                        |> Result.map (fun second ->
+                            { ListenerClock = clock
+                              ListenerSpan = MapSpan.standard
+                              ListenerHorizonSeconds = 0.05
+                              ListenerPoses =
+                                [ { SamplePose = Pose.upright (Point.saturated 0.0 0.0 0.0)
+                                    SampleClock = clock
+                                    SampleTicks = 0L
+                                    SampleKind = Measured
+                                    SampleLinear = None
+                                    SampleAngular = None } ]
+                              ListenerAnchors = [ first; second ]
+                              ListenerKeep = 64
+                              ListenerKeepVersions = 1024
+                              ListenerRecord = 1024 })))
+
+            Engine.createDelivering WithVoices rate settings.Voices settings.StealSeconds Definitions.empty
+            |> Result.mapError (EngineNotMade >> OfflineFault.EngineRefused >> PlayFault.NotPrepared)
+            |> Result.bind (fun engine ->
+                model
+                |> Result.bind (fun madeModel ->
+                    head madeModel
+                    |> Result.bind (fun madeHead ->
+                        listener
+                        |> Result.bind (fun madeListener ->
+                            Player.startPlaced
+                                { PlacedLayout = layout
+                                  QueueBlocks = max 2 (settings.RingFrames / settings.LargestBlock)
+                                  PlacedLargest = settings.LargestBlock
+                                  TurnBlocks = 8
+                                  PlacedModel = madeModel
+                                  PlacedHead = madeHead
+                                  PlacedListener = madeListener
+                                  PlacedAdmissible = settings.Admissible }
+                                engine
+                                device
+                            |> Result.mapError PlayerRefused
+                            |> Result.map (fun player ->
+                                { Player = player
+                                  Rate = rate
+                                  Settings = settings
+                                  Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
+                                  Placing = placingOf layout
+                                  Release = release })))))
+
+    /// <summary>
+    /// Opens the device of a placed backend and makes an output over its own channels.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="layout">The layout the program states, or nothing for the standard layout of the device's channel count.</param>
+    /// <param name="backend">How the device is opened.</param>
+    /// <returns>The output, or why not.</returns>
+    let openPlacedWith settings layout backend =
+        match backend.OpenPlaced (Request.automatic 7UL) with
+        | Error fault -> Error(NoDevice fault)
+        | Ok opened ->
+            let channels = opened.Channels.Granted.GrantedChannels
+
+            let chosen =
+                match layout with
+                | Some stated -> Ok stated
+                | None ->
+                    match opened.Stated with
+                    | Some stated -> Ok stated
+                    | None ->
+                        match standardLayoutOf channels with
+                        | Some standard -> Ok standard
+                        | None -> Error(NoStandardLayout channels)
+
+            match chosen with
+            | Error fault ->
+                opened.Free()
+                Error fault
+            | Ok resolved ->
+                match overPlaced settings resolved opened.Free opened.Channels with
+                | Error fault ->
+                    opened.Free()
+                    Error fault
+                | Ok output -> Ok output
+
+    /// <summary>
+    /// Fires a sound at a stated sample and at a stated point.
+    /// </summary>
+    /// <param name="frame">The sample.</param>
+    /// <param name="place">The point.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let firePlacedAtFrame frame place sound output =
+        firePlacedEvents frame place sound Map.empty output
+
+    /// <summary>
+    /// Fires a sound now at a stated point.
+    /// </summary>
+    /// <param name="place">The point.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let firePlaced place sound output =
+        let clock = Player.clock output.Player
+        firePlacedAtFrame (int64 clock.ClockRendered) place sound output
+
+    /// <summary>
+    /// Fires a sound at a stated sample, placed where a control is and pitched by its size.
+    /// </summary>
+    /// <param name="frame">The sample.</param>
+    /// <param name="control">The control in its window.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let fireFromAtFrame frame control sound output =
+        let cents = Sizing.cents control.Bounds
+
+        match cents = 0.0<cent> with
+        | true -> firePlacedEvents frame (placeOf output control) sound Map.empty output
+        | false ->
+            match Pitching.steerable sound with
+            | Error fault -> Error(NotPitched fault)
+            | Ok steerable ->
+                let name, value = Pitching.argument cents steerable
+                firePlacedEvents frame (placeOf output control) steerable.SteeredSound (Map [ ParameterName name, float32 value ]) output
+
+    /// <summary>
+    /// Fires a sound now, placed where a control is and pitched by its size.
+    /// </summary>
+    /// <param name="control">The control in its window.</param>
+    /// <param name="sound">The sound.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    let fireFrom control sound output =
+        let clock = Player.clock output.Player
+        fireFromAtFrame (int64 clock.ClockRendered) control sound output

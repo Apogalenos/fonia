@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.Ui.FuncUI</PackageId>
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+    <Description>Fonia for Avalonia.FuncUI: one attribute, onClickSound, gives a button its sound, placed where the control sits in its window and pitched by its size.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Ui/Fonia.Ui.fsproj" />
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Play/Fonia.Play.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.FuncUI" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Attributes.fs" />
+  </ItemGroup>
+</Project>

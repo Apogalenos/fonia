@@ -18,5 +18,18 @@ module Ensemble =
           Release = 0.05<s>
           Level = 0.162 }
 
+    let suspire =
+        { Spread = 3.0<Hz>
+          Voices = 5
+          Side = 0.2
+          Upper = 0.35
+          Twelfth = 0.35
+          Sway = 0.2<Hz>
+          SwayDepth = 0.9
+          Attack = 0.5<s>
+          Release = 1.2<s>
+          Level = 0.104 }
+
     let entries =
-        [ Fm2.entry Category.Ensemble "peal" range peal ]
+        [ Fm2.entry Category.Ensemble "peal" range peal
+          SineChorus.entry Category.Ensemble "suspire" range suspire ]

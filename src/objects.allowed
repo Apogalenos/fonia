@@ -1,1 +1,2 @@
 # Files under src/ that may define a class or inherit, because .NET or a library demands it. One path per line, then the reason.
+src/Fonia.Ui/Sound.fs the static class of Avalonia's attached properties and the extension class of UseFonia, which Avalonia's XAML compiler and C# extension syntax read as classes: they hold no state of their own

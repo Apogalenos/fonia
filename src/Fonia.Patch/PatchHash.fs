@@ -260,6 +260,20 @@ module PatchHash =
                 | ReadCubic -> 1uy
 
             Array.concat [ [| 32uy |]; keyBytes key; [| readByte |]; real32Bytes loss; real32Bytes decay; real32Bytes lowest ]
+        | Prim.ShapedString(key, read, loss, decay, lowest, drive) ->
+            let readByte =
+                match read with
+                | ReadLinear -> 0uy
+                | ReadCubic -> 1uy
+
+            Array.concat
+                [ [| 35uy |]
+                  keyBytes key
+                  [| readByte |]
+                  real32Bytes loss
+                  real32Bytes decay
+                  real32Bytes lowest
+                  real32Bytes drive ]
         | Prim.Pickup(key, read, position, response, lowest) ->
             let readByte =
                 match read with

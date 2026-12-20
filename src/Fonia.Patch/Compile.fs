@@ -24,6 +24,7 @@ module Compile =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -68,6 +69,7 @@ module Compile =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.ShapedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

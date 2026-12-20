@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+    <Description>Checks that a click on a control of a headless window fires its sound onto the application's output, placed where the control is in its window and pitched by its size, and that the XAML names are the system sounds.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Ui/Fonia.Ui.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Ui.FuncUI/Fonia.Ui.FuncUI.fsproj" />
+    <ProjectReference Include="../../samples/Fonia.Ui.Sample/Fonia.Ui.Sample.csproj" />
+    <ProjectReference Include="../../src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../Fonia.Play.Tests/Fonia.Play.Tests.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="NamesTests.fs" />
+    <Compile Include="HeadlessTests.fs" />
+    <Compile Include="FuncUITests.fs" />
+    <Compile Include="SampleTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Headless.XUnit" />
+  </ItemGroup>
+</Project>

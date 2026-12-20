@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);NU1603</NoWarn>
+    <RootNamespace>Sample</RootNamespace>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Description>A small Avalonia application that uses Fonia: a window of buttons that play a sound when clicked, placed where the button is and pitched by its size. A sample, not library code.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Ui/Fonia.Ui.fsproj" />
+    <ProjectReference Include="../../src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../../src/Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Headless" />
+  </ItemGroup>
+</Project>
