@@ -1,27 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 368" width="880" height="368" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 380" width="880" height="380" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
 <title id="t">Where Fonia plays</title>
 <desc id="d">macOS through Core Audio, Linux through PulseAudio or ALSA, Windows through WASAPI, the browser through Web Audio, Android through AAudio and iOS through AudioToolbox; </desc>
-<clipPath id="c"><rect width="880" height="368" rx="18"/></clipPath>
-<g clip-path="url(#c)"><rect width="880" height="368" fill="#1c1c1e"/>
+<clipPath id="c"><rect width="880" height="380" rx="18"/></clipPath>
+<defs><linearGradient id="gr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C77AF4"/><stop offset="1" stop-color="#50D5FF"/></linearGradient>
+<linearGradient id="t0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4DA3FF"/><stop offset="1" stop-color="#0875EE"/></linearGradient>
+<linearGradient id="t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F2A33A"/><stop offset="1" stop-color="#C96A00"/></linearGradient>
+<linearGradient id="t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#35C3D6"/><stop offset="1" stop-color="#0A8CA0"/></linearGradient>
+<linearGradient id="t3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F06595"/><stop offset="1" stop-color="#C2255C"/></linearGradient>
+<linearGradient id="t4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#51CF7E"/><stop offset="1" stop-color="#2B8A4E"/></linearGradient>
+<linearGradient id="t5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B172F0"/><stop offset="1" stop-color="#7228B9"/></linearGradient>
+</defs>
+<g clip-path="url(#c)"><rect width="880" height="380" fill="#1c1c1e"/>
 <rect width="880" height="44" fill="#2c2c2e"/>
-<text x="24" y="28" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start" letter-spacing="0.6">WHERE IT PLAYS</text>
-<text x="190" y="28" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start" letter-spacing="0.6">THE SYSTEM'S OWN AUDIO INTERFACE, CALLED FROM MANAGED CODE</text>
-<text x="24" y="78" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">macOS</text>
-<text x="190" y="78" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">Core Audio</text>
-<rect x="0" y="98" width="880" height="1" fill="#3a3a3c"/>
-<text x="24" y="132" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">Linux</text>
-<text x="190" y="132" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">PulseAudio (and PipeWire through it), ALSA as the fallback</text>
-<rect x="0" y="152" width="880" height="1" fill="#3a3a3c"/>
-<text x="24" y="186" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">Windows</text>
-<text x="190" y="186" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">WASAPI</text>
-<rect x="0" y="206" width="880" height="1" fill="#3a3a3c"/>
-<text x="24" y="240" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">Browser</text>
-<text x="190" y="240" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">Web Audio, through WebAssembly and one small JavaScript file</text>
-<rect x="0" y="260" width="880" height="1" fill="#3a3a3c"/>
-<text x="24" y="294" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">Android</text>
-<text x="190" y="294" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">AAudio, with AudioTrack as the fallback</text>
-<rect x="0" y="314" width="880" height="1" fill="#3a3a3c"/>
-<text x="24" y="348" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">iOS</text>
-<text x="190" y="348" font-size="14" font-weight="400" fill="#f5f5f7" text-anchor="start">AudioToolbox, the RemoteIO output unit</text>
+<rect width="880" height="4" fill="url(#gr)"/>
+<text x="24" y="29" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start" letter-spacing="0.6">WHERE IT PLAYS</text>
+<text x="190" y="29" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start" letter-spacing="0.6">THE SYSTEM'S OWN AUDIO INTERFACE, CALLED FROM MANAGED CODE</text>
+<rect x="24" y="60" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="24" y="60" width="266" height="140" rx="16" fill="#0875EE" fill-opacity="0.17" stroke="#0875EE" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="24" y="61" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(44 80)"><rect width="44" height="44" rx="12" fill="url(#t0)"/><rect x="9" y="11" width="26" height="18" rx="3.5" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 29v5M15 35h14" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20q6 -5 12 0" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="100" y="109" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">macOS</text>
+<text x="44" y="152" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">Core Audio</text>
+<rect x="307" y="60" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="307" y="60" width="266" height="140" rx="16" fill="#C96A00" fill-opacity="0.17" stroke="#C96A00" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="307" y="61" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(327 80)"><rect width="44" height="44" rx="12" fill="url(#t1)"/><path d="M12 14l10 8l-10 8" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 31h9" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="383" y="109" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">Linux</text>
+<text x="327" y="152" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">PulseAudio (and PipeWire through</text>
+<text x="327" y="171" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">it), ALSA as the fallback</text>
+<rect x="590" y="60" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="590" y="60" width="266" height="140" rx="16" fill="#0A8CA0" fill-opacity="0.17" stroke="#0A8CA0" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="590" y="61" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(610 80)"><rect width="44" height="44" rx="12" fill="url(#t2)"/><rect x="10" y="10" width="11" height="11" rx="2.5" fill="#ffffff"/><rect x="10" y="23" width="11" height="11" rx="2.5" fill="#ffffff"/><rect x="23" y="10" width="11" height="11" rx="2.5" fill="#ffffff"/><rect x="23" y="23" width="11" height="11" rx="2.5" fill="#ffffff"/></g>
+<text x="666" y="109" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">Windows</text>
+<text x="610" y="152" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">WASAPI</text>
+<rect x="24" y="216" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="24" y="216" width="266" height="140" rx="16" fill="#C2255C" fill-opacity="0.17" stroke="#C2255C" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="24" y="217" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(44 236)"><rect width="44" height="44" rx="12" fill="url(#t3)"/><circle cx="22" cy="22" r="13" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="22" cy="22" rx="5.5" ry="13" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 22h26M11.5 15h21M11.5 29h21" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="100" y="265" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">Browser</text>
+<text x="44" y="308" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">Web Audio, through WebAssembly</text>
+<text x="44" y="327" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">and one small JavaScript file</text>
+<rect x="307" y="216" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="307" y="216" width="266" height="140" rx="16" fill="#2B8A4E" fill-opacity="0.17" stroke="#2B8A4E" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="307" y="217" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(327 236)"><rect width="44" height="44" rx="12" fill="url(#t4)"/><rect x="12" y="8" width="16" height="28" rx="4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 31h4" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 17q3 5 0 10M36 14q5 8 0 16" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="383" y="265" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">Android</text>
+<text x="327" y="308" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">AAudio, with AudioTrack as the</text>
+<text x="327" y="327" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">fallback</text>
+<rect x="590" y="216" width="266" height="140" rx="16" fill="#262628"/>
+<rect x="590" y="216" width="266" height="140" rx="16" fill="#7228B9" fill-opacity="0.17" stroke="#7228B9" stroke-opacity="0.55" stroke-width="1.5"/>
+<rect x="590" y="217" width="266" height="4" rx="2" fill="url(#gr)" opacity="0.0"/>
+<g transform="translate(610 236)"><rect width="44" height="44" rx="12" fill="url(#t5)"/><rect x="12" y="8" width="20" height="28" rx="5" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 12.5h6M18 31.5h8" stroke="#ffffff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="666" y="265" font-size="17" font-weight="700" fill="#f5f5f7" text-anchor="start">iOS</text>
+<text x="610" y="308" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">AudioToolbox, the RemoteIO</text>
+<text x="610" y="327" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">output unit</text>
 </g>
 </svg>

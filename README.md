@@ -6,21 +6,23 @@
   on headphones. In F# or C#.
 </p>
 
+## Where it plays
+
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/chain-dark.svg">
-    <img src="assets/readme/chain-light.svg" width="880" alt="A sound is an immutable value. Score.compile checks it once and returns every fault of the phrase together. Score.render is a pure function from a sound, its controls and its state to a block of samples and the next state. Effects happen at the edge, where samples leave for a device or a file.">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/where-it-plays-dark.svg">
+    <img src="assets/readme/where-it-plays-light.svg" width="880" alt="macOS through Core Audio, Linux through PulseAudio or ALSA, Windows through WASAPI, the browser through Web Audio, Android through AAudio and iOS through AudioToolbox.">
   </picture>
 </p>
 
-<p align="center"><sub>A sound is a value, rendering is a pure function, and samples leave at one edge, for a device or a file.</sub></p>
-
-> [!NOTE]
-> **Pre-release, 1.0.0-alpha.2.** Fonia plays on macOS, Linux, Windows and in the browser, with Android and iOS alongside.
+On macOS, Linux and Windows, `Audio.play` and `Score.play` play straight away. In the browser and on Android and iOS,
+a small host program of yours plays through `Fonia.Device.Browser`, `Fonia.Device.Android` or `Fonia.Device.Ios`.
 
 ## Introduction
 
 Fonia is a sound engine for .NET that runs wherever .NET runs. Synthesise a tone, shape it with filters and effects, place it in space, write it to a WAV file or play it on your speakers. You work in F# or C#, and a sound is a plain value you can print, compare and reuse. Fonia is also a showcase of what purely functional F# does for real-time signal processing.
+
+If you build with [Avalonia®](https://avaloniaui.net), Fonia gives your interface a voice: one XAML attribute puts a sound on a control, placed where the control sits in its window and pitched by its size. It works the same from C# and from F# with [Avalonia.FuncUI](https://github.com/fsprojects/Avalonia.FuncUI).
 
 ### Why Fonia
 
@@ -42,32 +44,22 @@ Fonia is a sound engine for .NET that runs wherever .NET runs. Synthesise a tone
 dotnet add package Fonia --prerelease
 dotnet add package Fonia.SystemSounds --prerelease
 dotnet add package Fonia.Instruments --prerelease
-dotnet add package Fonia.Avalonia --prerelease
+dotnet add package Fonia.Ui --prerelease
+dotnet add package Fonia.Ui.FuncUI --prerelease
 ```
 
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-alpha.2" />
+<PackageReference Include="Fonia" Version="1.0.0-alpha.3" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
 Windows), each with its XML documentation, and builds on `FSharp.Core`. The browser, Android and iOS backends come as
 `Fonia.Device.Browser`, `Fonia.Device.Android` and `Fonia.Device.Ios`, for the host program you write; each builds on
 `Fonia`. `Fonia.SystemSounds` adds the built-in system sounds, `Fonia.Instruments` the built-in instruments, and
-`Fonia.Avalonia` brings Fonia to Avalonia applications; each builds on `Fonia`.
-
-## Where it plays
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/where-it-plays-dark.svg">
-    <img src="assets/readme/where-it-plays-light.svg" width="880" alt="macOS through Core Audio, Linux through PulseAudio or ALSA, Windows through WASAPI, the browser through Web Audio, Android through AAudio and iOS through AudioToolbox.">
-  </picture>
-</p>
-
-On macOS, Linux and Windows, `Audio.play` and `Score.play` play straight away. In the browser and on Android and iOS,
-a small host program of yours plays through `Fonia.Device.Browser`, `Fonia.Device.Android` or `Fonia.Device.Ios`.
+`Fonia.Ui` brings Fonia to Avalonia applications, with `Fonia.Ui.FuncUI` for FuncUI; each builds on
+`Fonia`.
 
 ## Play a simple sound
 
@@ -101,7 +93,7 @@ var played = Audio.play(Synth.sawNote(NoteNames.A4));
 
 ## In an Avalonia application
 
-Give every button its own sound. Your application opens one output for its whole life, and each click fires a short sound onto it. `Audio.openOutput` opens the default device once. `Audio.fire` sends a sound from any thread, the interface thread included, and returns at once, so sounds overlap and mix. `Audio.closeOutput` ends it. A sound is prepared when it is first used, or earlier with `Audio.prepare`, so the first click is as quick as the rest. `Audio.fire` returns a `Result`, so any fault arrives as a value you can match on.
+[Avalonia](https://avaloniaui.net) draws the same interface on Windows, macOS, Linux, iOS, Android and in the browser, and Fonia plays on all of them. Give every button its own sound. Your application opens one output for its whole life, and each click fires a short sound onto it. `Audio.openOutput` opens the default device once. `Audio.fire` sends a sound from any thread, the interface thread included, and returns at once, so sounds overlap and mix. `Audio.closeOutput` ends it. A sound is prepared when it is first used, or earlier with `Audio.prepare`, so the first click is as quick as the rest. `Audio.fire` returns a `Result`, so any fault arrives as a value you can match on.
 
 <details open>
 <summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
@@ -120,24 +112,34 @@ SystemSound.tap |> Audio.fire output
 <summary><img src="assets/readme/tab-csharp.svg" height="30" alt="C#"></summary>
 
 ```csharp app
-var output = Audio.openOutput(Unit.Default).ResultValue;
+using Fonia;
+
+var output = Audio.openOutput().ResultValue;
 
 Audio.fire(output, SystemSound.tap);
 ```
 
 </details>
 
-`Fonia.Avalonia` puts this behind the controls of a window. It keeps one output for your application and plays a sound when a control is clicked.
+`Fonia.Ui` puts this behind the controls of a window. It keeps one output for your application and plays a sound when a control is clicked.
 
-In XAML with C#, the sound is an attached property of the control. Its values are the system sounds, and the XAML compiler checks every name. `Sound.Strength` makes a sound softer, and `x:Static` names a sound of your own. Call `UseFonia` once, where the application is built.
+In XAML with C#, the sound is an attached property of the control. Its values are the system sounds, and the XAML compiler checks every name. `Sound.Strength` makes a sound softer, and `Sound.OnClickOf` names a sound of your own with `x:Static`. Call `UseFonia` once, where the application is built.
 
 <details open>
 <summary><img src="assets/readme/tab-csharp.svg" height="30" alt="C#"></summary>
 
 ```xml app
-<Button Content="Save" fonia:Sound.OnClick="Save" />
-<Button Content="Delete" fonia:Sound.OnClick="Remove" fonia:Sound.Strength="Soft" />
-<Button Content="Mine" fonia:Sound.OnClick="{x:Static local:Sounds.Mine}" />
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:fonia="clr-namespace:Fonia.Ui;assembly=Fonia.Ui"
+        xmlns:local="clr-namespace:Sample"
+        x:Class="Sample.MainWindow">
+  <StackPanel>
+    <Button Content="Save" fonia:Sound.OnClick="Save" />
+    <Button Content="Delete" fonia:Sound.OnClick="Remove" fonia:Sound.Strength="Soft" />
+    <Button Content="Mine" fonia:Sound.OnClickOf="{x:Static local:Sounds.Mine}" />
+  </StackPanel>
+</Window>
 ```
 
 ```csharp app
@@ -151,7 +153,7 @@ In FuncUI with F#, the sound is an attribute of the button, like its content.
 <details open>
 <summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
 
-```fsharp app
+```fsharp funcui
 Button.create [ Button.content "Save"; Button.onClickSound SystemSound.save ]
 ```
 
@@ -201,7 +203,9 @@ let cents = control.Bounds |> Sizing.cents
 <summary><img src="assets/readme/tab-csharp.svg" height="30" alt="C#"></summary>
 
 ```csharp app
-Audio.fireFrom(output, control, SystemSound.tap);
+var control = new Control(new Region(0.0, 0.0, 800.0, 600.0), new Region(620.0, 300.0, 120.0, 40.0));
+
+Audio.fireFrom(control, output, SystemSound.tap);
 ```
 
 </details>
@@ -299,6 +303,17 @@ Organ.jazz |> Drawbar.at G3 |> Audio.play
 
 Every control of an instrument is a named, typed field, so shaping your own is one record copy, and
 `Instruments.all` lists every instrument with its category and range for programs that browse them.
+
+## What a sound goes through
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/chain-dark.svg">
+    <img src="assets/readme/chain-light.svg" width="880" alt="A sound is an immutable value. Score.compile checks it once and returns every fault of the phrase together. Score.render is a pure function from a sound, its controls and its state to a block of samples and the next state. Effects happen at the edge, where samples leave for a device or a file.">
+  </picture>
+</p>
+
+<p align="center"><sub>A sound is a value, rendering is a pure function, and samples leave at one edge, for a device or a file.</sub></p>
 
 ## Examples
 
@@ -763,7 +778,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-alpha.2" />
+    <PackageReference Include="Fonia" Version="1.0.0-alpha.3" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />
@@ -1215,6 +1230,13 @@ F# reference: [Records](https://learn.microsoft.com/dotnet/fsharp/language-refer
 
 </details>
 
-## Licence
+## Licence and credits
 
-Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+Fonia is licensed under Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Copyright 2026 The Fonia Authors.
+
+Fonia is an independent project. It is designed for use with [Avalonia](https://avaloniaui.net) and is not affiliated with, sponsored by or endorsed by AvaloniaUI OÜ.
+
+- Avalonia is a registered trademark of AvaloniaUI OÜ. [Avalonia](https://github.com/AvaloniaUI/Avalonia) is distributed under the MIT License, Copyright (c) AvaloniaUI OÜ.
+- [Avalonia.FuncUI](https://github.com/fsprojects/Avalonia.FuncUI) is distributed under the MIT License, Copyright (c) 2019 Josua Jäger.
+
+Fonia's packages for these frameworks reference them as packages and contain none of their code.
