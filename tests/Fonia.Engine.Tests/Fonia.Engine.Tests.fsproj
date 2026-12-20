@@ -70,6 +70,7 @@
     <Compile Include="LevelTests.fs" />
     <Compile Include="BusStoredScoreTests.fs" />
     <Compile Include="BusEqualityTests.fs" />
+    <Compile Include="ModalBodyBusTests.fs" />
     <Compile Include="BusRefusalTests.fs" />
     <Compile Include="BusBranchTests.fs" />
     <Compile Include="BusAllocationTests.fs" />

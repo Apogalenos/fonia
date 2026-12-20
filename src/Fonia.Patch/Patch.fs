@@ -542,6 +542,42 @@ module Patch =
         ofPrim (Prim.StringLoop(key, read, Real32.ofNumber loss, Real32.ofNumber decay, Real32.ofNumber lowest))
 
     /// <summary>
+    /// A pick-up: what a string gives at a place along it.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="read">How the line of past samples is read between two samples.</param>
+    /// <param name="position">The place along the string as a fraction of its length, above nought and below one.</param>
+    /// <param name="response">Whether it gives the displacement or the velocity.</param>
+    /// <param name="lowest">The lowest pitch in hertz the string will be asked for, from 8 hertz to a quarter of the rate; it sets how long the line is.</param>
+    /// <returns>The patch with two inputs, the sound of the string and the pitch of the string in hertz for each sample, and one output.</returns>
+    /// <remarks>
+    /// The displacement is the sound minus the sound one position times a period ago: a comb whose notches are the harmonics that have a node at the place, that is the harmonics whose number times the position is a whole number. The velocity is the displacement minus the displacement one sample before. Two pick-ups at two places mixed with an add are in phase; with a gain of minus one on the second, out of phase, which is the difference of the two bit for bit. The loop owns its line and does not shorten the block of the other nodes. A place or a pitch outside its range is carried in the patch and refused by `compile`.
+    /// </remarks>
+    let pickup key read position response lowest =
+        ofPrim (Prim.Pickup(key, read, Real32.ofNumber position, response, Real32.ofNumber lowest))
+
+    /// <summary>
+    /// A bank of resonators: a body, or a bell, a bar or a drum head's modes when it is struck.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="modes">The resonances, each a frequency in hertz (above zero and below half the rate), the seconds it takes to fall by sixty decibels (a thousandth of a second to twenty seconds) and a gain.</param>
+    /// <returns>The patch with one input and one output.</returns>
+    /// <remarks>
+    /// Each resonance rings when the input drives it and falls at its own rate; the output is the resonances' ringing summed from the first to the last. As a source, feed it a click or a burst; as a body, feed it the sound of a string, or of several voices on a bus. The state is two numbers a resonance, kept in the flat cells. A mode outside its range is carried in the patch and refused by `compile`.
+    /// </remarks>
+    let modalBank key modes =
+        ofPrim (
+            Prim.ModalBank(
+                key,
+                modes
+                |> List.map (fun (each: ModeSpecification) ->
+                    { ModeFrequency = Real32.ofNumber each.ResonanceFrequency
+                      ModeDecaySeconds = Real32.ofNumber each.ResonanceDecaySeconds
+                      ModeGain = Real32.ofNumber each.ResonanceGain })
+            )
+        )
+
+    /// <summary>
     /// A level follower.
     /// </summary>
     /// <param name="key">The name of the node.</param>

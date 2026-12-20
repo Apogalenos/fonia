@@ -196,6 +196,25 @@ module Print =
                 | ReadCubic -> "cubic"
 
             $"string {formatKey key} {reading} loss {formatReal32 loss} decay {formatReal32 decay} lowest {formatReal32 lowest} hertz"
+        | Prim.Pickup(key, read, position, response, lowest) ->
+            let reading =
+                match read with
+                | ReadLinear -> "linear"
+                | ReadCubic -> "cubic"
+
+            let responding =
+                match response with
+                | Displacement -> "displacement"
+                | Velocity -> "velocity"
+
+            $"pickup {formatKey key} {reading} {responding} at {formatReal32 position} lowest {formatReal32 lowest} hertz"
+        | Prim.ModalBank(key, modes) ->
+            let each { ModeSetting.ModeFrequency = frequency; ModeDecaySeconds = decay; ModeGain = gain } =
+                $"{formatReal32 frequency} hertz {formatReal32 decay} seconds gain {formatReal32 gain}"
+
+            let listed = modes |> List.map each |> String.concat "; "
+
+            $"modal-bank {formatKey key} {listed}"
         | Prim.Hold(key, period) ->
             $"hold {formatKey key} every {formatReal64 period} seconds"
         | Prim.LevelFollower(key, form, attack, release) ->

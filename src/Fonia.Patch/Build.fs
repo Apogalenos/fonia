@@ -262,6 +262,28 @@ module Build =
             |> Result.mapError (fun faults -> [ StringRefused(index, faults) ])
             |> Result.map (fun (setting, capacity) ->
                 Some(fun a -> Step.StringLoop(setting, capacity, a.Cell, source 0 a, source 1 a, a.Output)))
+        | Prim.Pickup(_, read, Real32.Real32 position, response, Real32.Real32 lowest) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            Pickup.setting (float32 hertz) read position response lowest
+            |> Result.mapError (fun faults -> [ PickupRefused(index, faults) ])
+            |> Result.map (fun (setting, capacity) ->
+                Some(fun a -> Step.Pickup(setting, capacity, a.Cell, source 0 a, source 1 a, a.Output)))
+        | Prim.ModalBank(_, modes) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            modes
+            |> List.map (fun each ->
+                let (Real32.Real32 frequency) = each.ModeFrequency
+                let (Real32.Real32 decay) = each.ModeDecaySeconds
+                let (Real32.Real32 gain) = each.ModeGain
+
+                { ResonanceFrequency = frequency
+                  ResonanceDecaySeconds = decay
+                  ResonanceGain = gain })
+            |> ModalBank.create (float32 hertz)
+            |> Result.mapError (fun faults -> [ ModalRefused(index, faults) ])
+            |> Result.map (fun bank -> Some(fun a -> Step.ModalBank(bank, a.Cell, source 0 a, a.Output)))
         | Prim.LevelFollower(_, form, Real32.Real32 attack, Real32.Real32 release) ->
             followerSettings rate index attack release
             |> Result.map (fun settings ->

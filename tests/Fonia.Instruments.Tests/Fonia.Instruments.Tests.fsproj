@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks the built-in instruments against the rules of the library: range, level, a clean start and end, pitch, the same bits, length, distinctness, and each model against the closed form of its tone.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Instruments/Fonia.Instruments.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Analysis/Fonia.Analysis.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../SoundRenderSupport/RenderSound.fs" Link="RenderSound.fs" />
+    <Compile Include="../Fonia.SystemSounds.Tests/SetMeasures.fs" Link="SetMeasures.fs" />
+    <Compile Include="NoteRender.fs" />
+    <Compile Include="Measures.fs" />
+    <Compile Include="SineDropTests.fs" />
+    <Compile Include="Fm2Tests.fs" />
+    <Compile Include="DrawbarTests.fs" />
+    <Compile Include="LibraryRulesTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="StoredHashes.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -315,6 +315,8 @@ module Parameter =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
@@ -362,6 +364,8 @@ module Parameter =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel

@@ -26,6 +26,8 @@
     <Compile Include="ArcSineTests.fs" />
     <Compile Include="../StringSupport/StringOracle.fs" Link="StringOracle.fs" />
     <Compile Include="StringLoopTests.fs" />
+    <Compile Include="ModalBankTests.fs" />
+    <Compile Include="PickupTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../vectors/**/*" Link="vectors/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

@@ -16,7 +16,7 @@
 <p align="center"><sub>A sound is a value, rendering is a pure function, and samples leave at one edge, for a device or a file.</sub></p>
 
 > [!NOTE]
-> **Pre-release, 1.0.0-alpha.1.** Fonia plays on macOS, Linux, Windows and in the browser, with Android and iOS alongside.
+> **Pre-release, 1.0.0-alpha.2.** Fonia plays on macOS, Linux, Windows and in the browser, with Android and iOS alongside.
 
 ## Introduction
 
@@ -41,20 +41,21 @@ Fonia is a sound engine for .NET that runs wherever .NET runs. Synthesise a tone
 ```bash
 dotnet add package Fonia --prerelease
 dotnet add package Fonia.SystemSounds --prerelease
+dotnet add package Fonia.Instruments --prerelease
 dotnet add package Fonia.Avalonia --prerelease
 ```
 
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-alpha.1" />
+<PackageReference Include="Fonia" Version="1.0.0-alpha.2" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
 Windows), each with its XML documentation, and builds on `FSharp.Core`. The browser, Android and iOS backends come as
 `Fonia.Device.Browser`, `Fonia.Device.Android` and `Fonia.Device.Ios`, for the host program you write; each builds on
-`Fonia`. `Fonia.SystemSounds` adds the built-in system sounds and `Fonia.Avalonia` brings Fonia to Avalonia
-applications; each builds on `Fonia`.
+`Fonia`. `Fonia.SystemSounds` adds the built-in system sounds, `Fonia.Instruments` the built-in instruments, and
+`Fonia.Avalonia` brings Fonia to Avalonia applications; each builds on `Fonia`.
 
 ## Where it plays
 
@@ -258,6 +259,46 @@ var hall = Audio.play(Reverb.hall(Reverb.small, Strength.strong(SystemSound.alar
 ```
 
 </details>
+
+## Instruments
+
+`Fonia.Instruments` is a growing library of ready-made instruments, every one synthesised: basses, leads, pads,
+plucks, keys, organs, bells and drum machines. An instrument is a typed value named `Category.instrument`. Pick one,
+give it a note, and you have an ordinary sound to play, place or send through any effect.
+
+| Category | Instruments |
+|---|---|
+| Bass | digi, growl, sampler |
+| Lead | whistle, glass |
+| Pad | glass, plasma |
+| Pluck | plink, plunk, thorn, spike, icicle, shard |
+| Arp | carillon, spangle |
+| Chip | kick, bell, ting |
+| Ensemble | peal |
+| Key | fm, fmBell, fmFull, fmSoft, fmBright |
+| Organ | drawbar, gospel, jazz, blues, perc |
+| Bell | iceBell, arc, digitalChime, doorChime |
+| Machine | sine, click, boom, gated, blip, sub |
+
+<details open>
+<summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
+
+```fsharp excerpt
+open Fonia
+open Fonia.Music
+open Fonia.Instruments
+
+Key.fmBell |> Fm2.at C4 |> Audio.play
+
+Organ.jazz |> Drawbar.at G3 |> Audio.play
+
+{ Bass.sampler with Decay = 0.4<s> } |> SineDrop.at A1 |> Audio.play
+```
+
+</details>
+
+Every control of an instrument is a named, typed field, so shaping your own is one record copy, and
+`Instruments.all` lists every instrument with its category and range for programs that browse them.
 
 ## Examples
 
@@ -722,7 +763,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-alpha.1" />
+    <PackageReference Include="Fonia" Version="1.0.0-alpha.2" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />

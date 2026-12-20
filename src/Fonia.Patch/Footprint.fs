@@ -16,7 +16,9 @@ module Footprint =
         | Prim.OnePole _ -> [ Phase.zero ]
         | Prim.StateVariableFilter _ -> List.replicate 2 Phase.zero
         | Prim.Hold _ -> List.replicate 2 Phase.zero
-        | Prim.StringLoop _ -> []
+        | Prim.StringLoop _
+        | Prim.Pickup _ -> []
+        | Prim.ModalBank(_, modes) -> List.replicate (2 * List.length modes) Phase.zero
         | Prim.LevelFollower(_, FollowerForm.Decoupled, _, _) -> List.replicate 2 Phase.zero
         | Prim.LevelFollower(_, FollowerForm.Branching, _, _) -> [ Phase.zero ]
         | Prim.ModulatedDelay _
@@ -87,6 +89,56 @@ module Footprint =
         | Prim.Shaper _
         | Prim.Quantiser _
         | Prim.Hold _
+        | Prim.ModalBank _
+        | Prim.Pickup _
+        | Prim.LevelFollower _
+        | Prim.GainCurve _
+        | Prim.DecibelLevel
+        | Prim.DecibelGain -> 0
+
+    /// <summary>
+    /// The samples a primitive's pick-up line holds.
+    /// </summary>
+    /// <param name="rate">The sample rate of the render.</param>
+    /// <param name="prim">The primitive.</param>
+    /// <returns>The capacity of the line of a pick-up, or zero for any other primitive and for a pick-up whose setting `compile` refuses.</returns>
+    let pickupCapacity rate prim =
+        match prim with
+        | Prim.Pickup(_, read, Real32.Real32 position, response, Real32.Real32 lowest) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            match Pickup.setting (float32 hertz) read position response lowest with
+            | Ok(_, capacity) -> capacity
+            | Error _ -> 0
+        | Prim.Input _
+        | Prim.ParameterPort _
+        | Prim.Flow _
+        | Prim.Constant _
+        | Prim.Ramp _
+        | Prim.Noise _
+        | Prim.SampleSource _
+        | Prim.Envelope _
+        | Prim.Gain _
+        | Prim.RampedGain _
+        | Prim.Multiply
+        | Prim.Add
+        | Prim.AmplitudeModulate _
+        | Prim.Sine _
+        | Prim.Operator _
+        | Prim.Saw _
+        | Prim.Pulse _
+        | Prim.Triangle _
+        | Prim.Bank _
+        | Prim.Delay _
+        | Prim.ModulatedDelay _
+        | Prim.Biquad _
+        | Prim.StateVariableFilter _
+        | Prim.OnePole _
+        | Prim.Shaper _
+        | Prim.Quantiser _
+        | Prim.Hold _
+        | Prim.StringLoop _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
@@ -102,9 +154,10 @@ module Footprint =
     /// A string's state is kept in the flat cells as single-precision patterns, as a biquad's is as double-precision ones, so that the state record, the way a call copies it and what it allocates are the same for every patch.
     /// </remarks>
     let stateCells rate prim =
-        match stringCapacity rate prim with
-        | 0 -> initialCells prim
-        | capacity -> List.replicate (capacity + 4) Phase.zero
+        match stringCapacity rate prim, pickupCapacity rate prim with
+        | 0, 0 -> initialCells prim
+        | capacity, 0 -> List.replicate (capacity + 4) Phase.zero
+        | _, capacity -> List.replicate (capacity + 3) Phase.zero
 
     /// <summary>
     /// The longest inner block a primitive allows: the samples it reads from its own ring that are older than the block.
@@ -151,6 +204,8 @@ module Footprint =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
@@ -178,6 +233,8 @@ module Footprint =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel

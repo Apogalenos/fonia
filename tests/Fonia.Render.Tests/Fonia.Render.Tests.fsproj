@@ -55,6 +55,8 @@
     <Compile Include="FlowStepAllocationTests.fs" />
     <Compile Include="../StringSupport/StringOracle.fs" Link="StringOracle.fs" />
     <Compile Include="StringNodeTests.fs" />
+    <Compile Include="ModalNodeTests.fs" />
+    <Compile Include="PickupNodeTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />

@@ -368,6 +368,19 @@ module RatioSetting =
     let finite ratio = RatioSetting.Finite(Real32.ofNumber ratio)
 
 /// <summary>
+/// One resonance of a modal bank as a patch holds it.
+/// </summary>
+type ModeSetting =
+    {
+        /// The frequency in hertz.
+        ModeFrequency: Real32
+        /// The seconds the resonance takes to fall by sixty decibels.
+        ModeDecaySeconds: Real32
+        /// The gain of the resonance in the sum.
+        ModeGain: Real32
+    }
+
+/// <summary>
 /// The primitives of a patch: one case per primitive of Fonia.Primitives, and the leaves the operators need.
 /// </summary>
 /// <remarks>
@@ -396,6 +409,8 @@ type Prim =
     | Bank of key: NodeKey * partials: PartialSpec list
     | Delay of key: NodeKey * seconds: Real64
     | StringLoop of key: NodeKey * read: StringRead * loss: Real32 * decay: Real32 * lowest: Real32
+    | ModalBank of key: NodeKey * modes: ModeSetting list
+    | Pickup of key: NodeKey * read: StringRead * position: Real32 * response: PickupResponse * lowest: Real32
     | ModulatedDelay of key: NodeKey * least: Real64 * greatest: Real64
     | Biquad of key: NodeKey * response: BiquadResponse
     | OnePole of key: NodeKey * hertz: Real32
@@ -425,12 +440,14 @@ module Prim =
         | Prim.Shaper _
         | Prim.Quantiser _
         | Prim.Hold _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
         | Prim.DecibelGain -> 1
         | Prim.ModulatedDelay _
         | Prim.StringLoop _
+        | Prim.Pickup _
         | Prim.StateVariableFilter _ -> 2
         | Prim.Input _
         | Prim.ParameterPort _
@@ -471,6 +488,8 @@ module Prim =
         | Prim.OnePole _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _ -> true
         | Prim.Input _
         | Prim.ParameterPort _
@@ -509,6 +528,8 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
@@ -558,6 +579,8 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel
@@ -601,7 +624,9 @@ module Prim =
         | Prim.StateVariableFilter(key, _, _)
         | Prim.Hold(key, _)
         | Prim.LevelFollower(key, _, _, _)
-        | Prim.StringLoop(key, _, _, _, _) -> Some key
+        | Prim.StringLoop(key, _, _, _, _)
+        | Prim.ModalBank(key, _)
+        | Prim.Pickup(key, _, _, _, _) -> Some key
         | Prim.Sine(key, _)
         | Prim.Operator(key, _, _)
         | Prim.Saw(key, _)
@@ -637,6 +662,8 @@ module Prim =
         | Prim.StateVariableFilter(_, output, quality) -> Prim.StateVariableFilter(newKey, output, quality)
         | Prim.Hold(_, period) -> Prim.Hold(newKey, period)
         | Prim.StringLoop(_, read, loss, decay, lowest) -> Prim.StringLoop(newKey, read, loss, decay, lowest)
+        | Prim.ModalBank(_, modes) -> Prim.ModalBank(newKey, modes)
+        | Prim.Pickup(_, read, position, response, lowest) -> Prim.Pickup(newKey, read, position, response, lowest)
         | Prim.LevelFollower(_, form, attack, release) -> Prim.LevelFollower(newKey, form, attack, release)
         | Prim.Shaper _
         | Prim.Quantiser _
@@ -679,6 +706,8 @@ module Prim =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel

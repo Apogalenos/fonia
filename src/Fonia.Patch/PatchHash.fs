@@ -260,6 +260,23 @@ module PatchHash =
                 | ReadCubic -> 1uy
 
             Array.concat [ [| 32uy |]; keyBytes key; [| readByte |]; real32Bytes loss; real32Bytes decay; real32Bytes lowest ]
+        | Prim.Pickup(key, read, position, response, lowest) ->
+            let readByte =
+                match read with
+                | ReadLinear -> 0uy
+                | ReadCubic -> 1uy
+
+            let responseByte =
+                match response with
+                | Displacement -> 0uy
+                | Velocity -> 1uy
+
+            Array.concat [ [| 34uy |]; keyBytes key; [| readByte; responseByte |]; real32Bytes position; real32Bytes lowest ]
+        | Prim.ModalBank(key, modes) ->
+            let each { ModeSetting.ModeFrequency = frequency; ModeDecaySeconds = decay; ModeGain = gain } =
+                Array.concat [ real32Bytes frequency; real32Bytes decay; real32Bytes gain ]
+
+            Array.concat [ [| 33uy |]; keyBytes key; whole (List.length modes); modes |> List.map each |> Array.concat ]
         | Prim.Hold(key, period) -> Array.concat [ [| 22uy |]; keyBytes key; real64Bytes period ]
         | Prim.LevelFollower(key, form, attack, release) ->
             Array.concat [ [| 23uy |]; keyBytes key; formBytes form; real32Bytes attack; real32Bytes release ]

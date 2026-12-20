@@ -57,6 +57,8 @@ type CompileError =
     | FlowFromNowRefused of node: int
     | FlowPlanRefused of node: int * fault: Fonia.Flow.PlanError
     | StringRefused of node: int * faults: StringSettingFault list
+    | ModalRefused of node: int * faults: ModalFault list
+    | PickupRefused of node: int * faults: PickupFault list
 
 module Validation =
 
@@ -198,6 +200,8 @@ module Validation =
             | Prim.Quantiser _
             | Prim.Hold _
             | Prim.StringLoop _
+            | Prim.Pickup _
+            | Prim.ModalBank _
             | Prim.LevelFollower _
             | Prim.GainCurve _
             | Prim.DecibelLevel
@@ -281,6 +285,8 @@ module Validation =
             | Prim.Quantiser _
             | Prim.Hold _
             | Prim.StringLoop _
+            | Prim.Pickup _
+            | Prim.ModalBank _
             | Prim.LevelFollower _
             | Prim.GainCurve _
             | Prim.DecibelLevel
@@ -332,6 +338,8 @@ module Validation =
         | Prim.Quantiser _
         | Prim.Hold _
         | Prim.StringLoop _
+        | Prim.Pickup _
+        | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
         | Prim.DecibelLevel

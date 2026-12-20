@@ -45,6 +45,8 @@ type Step =
     | Shaper of curve: ShaperCurve * source: int * output: int
     | Quantiser of quantiser: Quantiser * source: int * output: int
     | Hold of period: HoldPeriod * firstCell: int * source: int * output: int
+    | Pickup of setting: PickupSetting * capacity: int * firstCell: int * signal: int * pitch: int * output: int
+    | ModalBank of bank: ModalBank * firstCell: int * source: int * output: int
     | StringLoop of setting: StringSetting * capacity: int * firstCell: int * excitation: int * pitch: int * output: int
     | DecoupledFollower of settings: FollowerSettings * firstCell: int * source: int * output: int
     | BranchingFollower of settings: FollowerSettings * cell: int * source: int * output: int
@@ -143,6 +145,8 @@ module Plan =
         | Step.Quantiser _
         | Step.Hold _
         | Step.StringLoop _
+        | Step.Pickup _
+        | Step.ModalBank _
         | Step.DecoupledFollower _
         | Step.BranchingFollower _
         | Step.GainCurve _
@@ -192,6 +196,8 @@ module Plan =
         | Step.Quantiser _
         | Step.Hold _
         | Step.StringLoop _
+        | Step.Pickup _
+        | Step.ModalBank _
         | Step.DecoupledFollower _
         | Step.BranchingFollower _
         | Step.GainCurve _
@@ -238,6 +244,8 @@ module Plan =
         | Step.Quantiser _
         | Step.Hold _
         | Step.StringLoop _
+        | Step.Pickup _
+        | Step.ModalBank _
         | Step.DecoupledFollower _
         | Step.BranchingFollower _
         | Step.GainCurve _

@@ -133,6 +133,8 @@ let kindOf prim =
     | Prim.Quantiser _ -> "quantiser"
     | Prim.Hold _ -> "hold"
     | Prim.StringLoop _ -> "string"
+    | Prim.ModalBank _ -> "modal-bank"
+    | Prim.Pickup _ -> "pickup"
     | Prim.LevelFollower _ -> "level-follower"
     | Prim.GainCurve _ -> "gain-curve"
     | Prim.DecibelLevel -> "decibel-level"
@@ -187,6 +189,8 @@ let delaySamplesOf prim =
     | Prim.Quantiser _
     | Prim.Hold _
     | Prim.StringLoop _
+    | Prim.ModalBank _
+    | Prim.Pickup _
     | Prim.LevelFollower _
     | Prim.GainCurve _
     | Prim.DecibelLevel

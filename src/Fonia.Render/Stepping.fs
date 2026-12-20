@@ -21,6 +21,8 @@ type StepFault =
     | PortsDoNotFit
     | RingWriteRefused of ring: int
     | StringKernelRefused of fault: StringFault
+    | ModalKernelRefused of fault: ModalFault
+    | PickupKernelRefused of fault: PickupFault
 
 module Stepping =
 
@@ -123,6 +125,40 @@ module Stepping =
             | Step.Quantiser(quantiser, source, output) ->
                 Quantiser.apply quantiser (Workspace.read source length workspace) (Workspace.written output length workspace)
                 walk workspace ports state clock length envelopes rest
+            | Step.Pickup(setting, capacity, firstCell, signal, pitch, output) ->
+                let held =
+                    Pickup.restore
+                        (Array.init capacity (fun offset -> Words.single (State.cellAt (firstCell + offset) state)))
+                        (Words.count (State.cellAt (firstCell + capacity) state) (State.cellAt (firstCell + capacity + 1) state))
+                        (Words.single (State.cellAt (firstCell + capacity + 2) state))
+
+                let heard = (Workspace.read signal length workspace).ToArray()
+                let pitches = (Workspace.read pitch length workspace).ToArray()
+
+                match held |> Result.mapError PickupKernelRefused |> Result.bind (fun each -> Pickup.fill setting heard pitches each |> Result.mapError PickupKernelRefused) with
+                | Error fault -> Halted fault
+                | Ok(block, next) ->
+                    let line, written, last = Pickup.parts next
+                    block.AsSpan().CopyTo(Workspace.written output length workspace)
+                    line |> Array.iteri (fun offset value -> State.writeCell (firstCell + offset) (Words.ofSingle value) state)
+                    State.writeCell (firstCell + capacity) (Words.lowOfCount written) state
+                    State.writeCell (firstCell + capacity + 1) (Words.highOfCount written) state
+                    State.writeCell (firstCell + capacity + 2) (Words.ofSingle last) state
+                    walk workspace ports state clock length envelopes rest
+            | Step.ModalBank(bank, firstCell, source, output) ->
+                let count = ModalBank.size bank
+                let real = Array.init count (fun offset -> Words.single (State.cellAt (firstCell + offset) state))
+                let imaginary = Array.init count (fun offset -> Words.single (State.cellAt (firstCell + count + offset) state))
+
+                match ModalBank.restore bank real imaginary with
+                | Error fault -> Halted(ModalKernelRefused fault)
+                | Ok held ->
+                    let block, next = ModalBank.fill bank ((Workspace.read source length workspace).ToArray()) held
+                    let nextReal, nextImaginary = ModalBank.parts next
+                    block.AsSpan().CopyTo(Workspace.written output length workspace)
+                    nextReal |> Array.iteri (fun offset value -> State.writeCell (firstCell + offset) (Words.ofSingle value) state)
+                    nextImaginary |> Array.iteri (fun offset value -> State.writeCell (firstCell + count + offset) (Words.ofSingle value) state)
+                    walk workspace ports state clock length envelopes rest
             | Step.StringLoop(setting, capacity, firstCell, excitation, pitch, output) ->
                 let held =
                     StringLoop.restore

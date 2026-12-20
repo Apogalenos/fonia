@@ -45,3 +45,4 @@ tests/Fonia.Fit.Tuning/StoredFits.fs Globalization
 tests/Fonia.Fit.Tuning/Audit.fs Globalization
 tests/Fonia.CSharp.Tests/Support.cs Initializer
 benchmarks/Fonia.Cores/Program.fs Globalization
+docs/handoff/phase-20-instrument-library.md analog
