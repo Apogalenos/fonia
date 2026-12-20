@@ -1,0 +1,12 @@
+applied declare-bus 1 0 0 a 5 main
+applied declare-bus 2 0 0 b 5 bus:a
+applied start 3 200 200 1 2
+applied route 4 200 200 1 bus:b
+applied start 5 1000 1000 2 1
+applied route 6 1000 1000 2 bus:a
+refused bus-in-use remove-bus 7 3000 3000 a
+applied release 8 3500 3500 1
+applied release 9 3600 3600 2
+applied remove-bus 10 5000 5000 b
+refused bus-in-use remove-bus 11 5500 5500 a
+applied remove-bus 12 6100 6100 a

@@ -1,0 +1,8 @@
+let (|Loud|) level = level > 1.0
+
+let describe level =
+    match level with
+    | Loud true -> "loud"
+    | _ -> "quiet"
+
+describe 2.0 |> printfn "%s"

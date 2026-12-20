@@ -1,0 +1,8 @@
+let melody =
+    [ for note, length in riff ->
+          Phrase.note lead note length
+          |> Phrase.setting Port.cutoff (brightness note) ]
+    |> Phrase.after
+    |> Phrase.repeat 4
+
+melody |> Score.play

@@ -1,0 +1,197 @@
+{
+  "bell": {
+    "closed-form": {
+      "bound": 4e-05,
+      "measured": 3.362314122054566e-06,
+      "passed": true
+    },
+    "lines": {
+      "bound": 10.0,
+      "measured": 3.839999999999918,
+      "passed": true
+    },
+    "peak": {
+      "bound": 1.00004,
+      "measured": 0.8012198805809021,
+      "passed": true
+    }
+  },
+  "echo-long": {
+    "closed-form": {
+      "bound": 2.5e-06,
+      "measured": 1.0321760662845847e-07,
+      "passed": true
+    },
+    "peak-first": {
+      "bound": 1.0,
+      "measured": 0.9932946562767029,
+      "passed": true
+    },
+    "repeat-peaks-exact": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    "repeats-exact": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "echo-one": {
+    "closed-form": {
+      "bound": 1.2e-05,
+      "measured": 5.104334617200834e-07,
+      "passed": true
+    },
+    "cut-off-sample": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    },
+    "peak": {
+      "bound": 4.0,
+      "measured": 3.701075553894043,
+      "passed": true
+    }
+  },
+  "forward-delay": {
+    "before-first-read": {
+      "bound": 5e-06,
+      "measured": 6.631726040333818e-07,
+      "passed": true
+    },
+    "cut-write-differs": {
+      "bound": 100,
+      "measured": 4012,
+      "passed": true
+    },
+    "delayed-copy": {
+      "bound": 1e-05,
+      "measured": 7.672537723248618e-07,
+      "passed": true
+    },
+    "peak": {
+      "bound": 1.6155871338926322e-27,
+      "measured": 9.553523489024385e-28,
+      "passed": true
+    },
+    "tail-zero": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "impulse-1-half": {
+    "exact-powers": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    },
+    "positive-zero-tail": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "impulse-3-three-quarters": {
+    "multiples-only": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    },
+    "power-bounds": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    },
+    "zeros-stay-zero": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "impulse-9600-half": {
+    "exact-powers": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    },
+    "positive-zero-tail": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "noise-burst": {
+    "energy": {
+      "bound": 75.90520481381542,
+      "measured": 23.659152864717953,
+      "passed": true
+    },
+    "peak": {
+      "bound": 1.0,
+      "measured": 0.9842939972877502,
+      "passed": true
+    },
+    "stored-stream": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "pm-pair": {
+    "closed-form": {
+      "bound": 6e-05,
+      "measured": 9.948375648827223e-07,
+      "passed": true
+    },
+    "peak-max": {
+      "bound": 1.0,
+      "measured": 0.9956009387969971,
+      "passed": true
+    },
+    "peak-min": {
+      "bound": 0.99,
+      "measured": 0.9956009387969971,
+      "passed": true
+    },
+    "spectrum-coefficients": {
+      "bound": 1e-05,
+      "measured": 3.687089811243993e-08,
+      "passed": true
+    },
+    "spectrum-largest-five": {
+      "bound": 0,
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "ring-pair": {
+    "closed-form": {
+      "bound": 4e-05,
+      "measured": 2.985863091914398e-06,
+      "passed": true
+    },
+    "lines-peaks": {
+      "bound": 2.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    "lines-spurious": {
+      "bound": 0.001,
+      "measured": 6.168627196631983e-06,
+      "passed": true
+    },
+    "lines-two-maxima": {
+      "bound": 2,
+      "measured": 2,
+      "passed": true
+    },
+    "peak": {
+      "bound": 1.0,
+      "measured": 0.9746206402778625,
+      "passed": true
+    }
+  }
+}

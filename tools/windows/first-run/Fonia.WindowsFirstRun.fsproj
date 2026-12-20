@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>FoniaFirstRun</AssemblyName>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Description>The program of the Windows first-run kit: `probe` plays nothing, `play` plays about three quarters of a second, quietly. Published self-contained for win-x64 and win-arm64 by tools/windows/make-kit.sh.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../kit/Fonia.WindowsKit.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

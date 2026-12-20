@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Fonia</PackageId>
+    <IsPackable>true</IsPackable>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <Description>A fully managed, purely functional sound engine for .NET. Make a sound in one line, shape it with filters and effects, move its controls while it plays, place it in three dimensions on loudspeaker layouts up to 7.1.4, read and write WAV files, and play on macOS, Linux and Windows. In F# or C#.</Description>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);BundleTheEngine</TargetsForTfmSpecificContentInPackage>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Play/Fonia.Play.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Files/Fonia.Files.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <Target Name="BundleTheEngine">
+    <ItemGroup>
+      <EngineFile Include="$(MSBuildProjectDirectory)/$(OutDir)Fonia.*" Exclude="$(MSBuildProjectDirectory)/$(OutDir)Fonia.dll;$(MSBuildProjectDirectory)/$(OutDir)Fonia.xml;$(MSBuildProjectDirectory)/$(OutDir)Fonia.pdb;$(MSBuildProjectDirectory)/$(OutDir)*.pdb;$(MSBuildProjectDirectory)/$(OutDir)*.json" />
+      <TfmSpecificPackageFile Include="@(EngineFile)" PackagePath="lib/$(TargetFramework)/" />
+    </ItemGroup>
+  </Target>
+</Project>

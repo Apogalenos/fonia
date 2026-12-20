@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>A rate converter: a plan made from two whole rates and a quality, and a pure conversion of blocks of float32 from one to the other, the same bits on every target.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Quality.fs" />
+    <Compile Include="Series.fs" />
+    <Compile Include="Plan.fs" />
+    <Compile Include="Lanes.fs" />
+    <Compile Include="Convert.fs" />
+  </ItemGroup>
+</Project>

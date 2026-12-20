@@ -1,0 +1,7 @@
+# Phrases that are names and keep their owner's spelling inside Markdown prose (CONTRIBUTING.md "British spelling").
+# Case matters.
+Apache License
+MIT License
+Software License
+Public License
+Numerical Optimization

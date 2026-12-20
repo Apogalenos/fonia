@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the pan laws, the panners and the distance models against stored references, closed forms and their properties.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="PlaceSupport.fs" />
+    <Compile Include="PanLawTests.fs" />
+    <Compile Include="StereoPannerTests.fs" />
+    <Compile Include="DistanceTests.fs" />
+    <Compile Include="DirectionTests.fs" />
+    <Compile Include="PannerTests.fs" />
+    <Compile Include="PoseTests.fs" />
+    <Compile Include="PoseClockTests.fs" />
+    <Compile Include="TrajectoryTests.fs" />
+    <Compile Include="PanBlockTests.fs" />
+    <Compile Include="DistanceBlockTests.fs" />
+    <Compile Include="HeadSupport.fs" />
+    <Compile Include="HeadScenario.fs" />
+    <Compile Include="EarDelayTests.fs" />
+    <Compile Include="HeadBlockTests.fs" />
+    <Compile Include="HeadRendererTests.fs" />
+    <Compile Include="HeadSplitTests.fs" />
+    <Compile Include="HeadWorkspaceTests.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="HeadAllocationTests.fs" />
+    <Compile Include="HeadStoreSupport.fs" />
+    <Compile Include="HeadStoreTests.fs" />
+    <Compile Include="HeadStoreAllocationTests.fs" />
+    <Compile Include="DryStoreTests.fs" />
+    <Compile Include="LayoutSupport.fs" />
+    <Compile Include="ArcTests.fs" />
+    <Compile Include="LayoutTests.fs" />
+    <Compile Include="ProjectionTests.fs" />
+    <Compile Include="HullTests.fs" />
+    <Compile Include="RaisedSupport.fs" />
+    <Compile Include="RaisedLayoutTests.fs" />
+    <Compile Include="SpeakerSupport.fs" />
+    <Compile Include="RaisedProjectionTests.fs" />
+    <Compile Include="SpeakerRendererTests.fs" />
+    <Compile Include="SpeakerAllocationTests.fs" />
+    <Compile Include="StoreSupport.fs" />
+    <Compile Include="SpeakerStoreTests.fs" />
+    <Compile Include="SpeakerStoreAllocationTests.fs" />
+    <Compile Include="StoreWindowTests.fs" />
+    <Compile Include="SpeakerAimTests.fs" />
+    <Compile Include="RaisedAllocationTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/panning/*" Link="vectors/panning/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/hashes/place-*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

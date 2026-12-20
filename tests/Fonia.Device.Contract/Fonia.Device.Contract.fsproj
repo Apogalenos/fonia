@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The contract every device backend must meet, written once over a subject: a function that opens the device over the fake of its system-call seam.</Description>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="Subject.fs" />
+    <Compile Include="Rules.fs" />
+    <Compile Include="Streams.fs" />
+    <Compile Include="FaultChecks.fs" />
+    <Compile Include="StreamChecks.fs" />
+    <Compile Include="ShapeChecks.fs" />
+    <Compile Include="Contract.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit" />
+  </ItemGroup>
+</Project>

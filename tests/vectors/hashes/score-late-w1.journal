@@ -1,0 +1,6 @@
+applied start 1 0 0 1 1 pitch 0x435c0000
+applied start 2 2500 2500 2 1 pitch 0x43a50000
+applied set 3 3000 3000 1 pitch 0x4369147b
+applied ramp 4 5000 5000 2 level 0x3e99999a 2000
+applied release 5 7000 7000 1
+applied release 6 8000 8000 2

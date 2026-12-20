@@ -1,0 +1,3 @@
+let lead = Synth.saw Port.pitch
+
+let song = lead |> Phrase.tempo 124.0<bpm>

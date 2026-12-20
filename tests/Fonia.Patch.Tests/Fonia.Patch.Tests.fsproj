@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks the patch's table, its interning, its operators and its passes.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DraftSupport.fs" />
+    <Compile Include="PatchTests.fs" />
+    <Compile Include="PrintTests.fs" />
+    <Compile Include="PatchGen.fs" />
+    <Compile Include="OperatorLawTests.fs" />
+    <Compile Include="PatchHashTests.fs" />
+    <Compile Include="ParameterTests.fs" />
+    <Compile Include="RenderSpecificationTests.fs" />
+    <Compile Include="PlanSupport.fs" />
+    <Compile Include="ValidationTests.fs" />
+    <Compile Include="LivenessTests.fs" />
+    <Compile Include="CompileTests.fs" />
+    <Compile Include="DurationCompileTests.fs" />
+    <Compile Include="RawParameterTests.fs" />
+    <Compile Include="LoopThroughTests.fs" />
+    <Compile Include="SampleSourceTableTests.fs" />
+    <Compile Include="PlanDerivedTests.fs" />
+    <Compile Include="NewPrimitiveTableTests.fs" />
+    <Compile Include="NewPrimitiveValidationTests.fs" />
+    <Compile Include="NewPrimitivePlanTests.fs" />
+    <Compile Include="StateVariableTests.fs" />
+    <Compile Include="ParameterPortTests.fs" />
+    <Compile Include="AudioInputPortTests.fs" />
+    <Compile Include="DrivenTuningTests.fs" />
+    <Compile Include="FlowPatchHashTests.fs" />
+    <Compile Include="FlowPrimTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

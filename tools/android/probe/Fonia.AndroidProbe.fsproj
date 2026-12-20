@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Description>The Android audio probe: what AAudio and AudioTrack report in the emulator, and what a native data callback into managed F# does on the runtime Android uses. It plays nothing audible.</Description>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ApplicationId>org.fonia.androidprobe</ApplicationId>
+    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);FS0009;FS0202</NoWarn>
+    <AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
+    <AndroidUseDesignerAssembly>false</AndroidUseDesignerAssembly>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Native.fs" />
+    <Compile Include="Callbacks.fs" />
+    <Compile Include="Probe.fs" />
+    <Compile Include="MainActivity.fs" />
+  </ItemGroup>
+</Project>

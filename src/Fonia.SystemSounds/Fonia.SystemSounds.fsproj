@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.SystemSounds</PackageId>
+    <Description>Ready-made synthesised system sounds for Fonia: taps, successes, alarms, messages and more, each a plain sound you play in one line and shape with any effect, soft or strong.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Music/Fonia.Music.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SystemSound.fs" />
+  </ItemGroup>
+</Project>

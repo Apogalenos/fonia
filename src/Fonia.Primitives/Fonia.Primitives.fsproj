@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The kernels of the patch's primitives: oscillators, modulation and envelopes.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SampleRate.fs" />
+    <Compile Include="Duration.fs" />
+    <Compile Include="PhaseIncrement.fs" />
+    <Compile Include="Ramp.fs" />
+    <Compile Include="SampleSource.fs" />
+    <Compile Include="Pitch.fs" />
+    <Compile Include="DrivenIncrements.fs" />
+    <Compile Include="SineOscillator.fs" />
+    <Compile Include="PhaseOffset.fs" />
+    <Compile Include="PhaseModulation.fs" />
+    <Compile Include="Noise.fs" />
+    <Compile Include="Product.fs" />
+    <Compile Include="Sum.fs" />
+    <Compile Include="Envelope.fs" />
+    <Compile Include="AdditiveBank.fs" />
+    <Compile Include="PitchIncrements.fs" />
+    <Compile Include="StepResidual.fs" />
+    <Compile Include="Saw.fs" />
+    <Compile Include="Pulse.fs" />
+    <Compile Include="Triangle.fs" />
+    <Compile Include="FractionalRead.fs" />
+    <Compile Include="Shaper.fs" />
+    <Compile Include="Quantiser.fs" />
+    <Compile Include="Hold.fs" />
+    <Compile Include="BiquadCoefficients.fs" />
+    <Compile Include="Biquad.fs" />
+    <Compile Include="StateVariableFilter.fs" />
+    <Compile Include="OnePole.fs" />
+    <Compile Include="GainCurve.fs" />
+    <Compile Include="LevelFollower.fs" />
+    <Compile Include="MovingStateVariableFilter.fs" />
+  </ItemGroup>
+</Project>

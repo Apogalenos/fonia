@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
+    <Description>The Android fallback: the same system calls as AAudio's, over the platform's AudioTrack through Microsoft's bindings. It needs the android workload and is not in the solution; the ordinary build never builds it.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Device.Android/Fonia.Device.Android.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AudioTrackSystem.fs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,106 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the events, their order, the pending events, the cuts of a span, the journal and a parameter's source, by hand, by stored hashes of an independent evaluation and by properties.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="../ChildRunSupport/ChildRunTests.fs" Link="ChildRunTests.fs" />
+    <Compile Include="../Fonia.Render.Tests/DelayRingSupport.fs" Link="DelayRingSupport.fs" />
+    <Compile Include="../Fonia.Patch.Tests/DraftSupport.fs" Link="DraftSupport.fs" />
+    <Compile Include="../Fonia.Patch.Tests/PlanSupport.fs" Link="PlanSupport.fs" />
+    <Compile Include="../Fonia.Render.Tests/RenderSupport.fs" Link="RenderSupport.fs" />
+    <Compile Include="../Fonia.Render.Tests/ReferencePatches.fs" Link="ReferencePatches.fs" />
+    <Compile Include="../Fonia.Render.Tests/CallAllocationSupport.fs" Link="CallAllocationSupport.fs" />
+    <Compile Include="EventSupport.fs" />
+    <Compile Include="EventTests.fs" />
+    <Compile Include="PendingTests.fs" />
+    <Compile Include="PendingCutsTests.fs" />
+    <Compile Include="PendingPropertyTests.fs" />
+    <Compile Include="PendingGrowthTests.fs" />
+    <Compile Include="WithdrawTests.fs" />
+    <Compile Include="JournalTests.fs" />
+    <Compile Include="ParameterSourceTests.fs" />
+    <Compile Include="LayeredSourceTests.fs" />
+    <Compile Include="VoiceSupport.fs" />
+    <Compile Include="DefinitionAndInstanceTests.fs" />
+    <Compile Include="VoiceTableTests.fs" />
+    <Compile Include="VoiceTablePropertyTests.fs" />
+    <Compile Include="ScriptReader.fs" />
+    <Compile Include="ScoreSupport.fs" />
+    <Compile Include="WrittenScores.fs" />
+    <Compile Include="ScoreTests.fs" />
+    <Compile Include="ScoreSecondsTests.fs" />
+    <Compile Include="ScoreMomentTests.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="../AllocationSupport/AllocationTests.fs" Link="AllocationTests.fs" />
+    <Compile Include="ReferenceDefinitions.fs" />
+    <Compile Include="EngineSupport.fs" />
+    <Compile Include="ReferenceScoreTests.fs" />
+    <Compile Include="PlaceEventTests.fs" />
+    <Compile Include="PlacedScoreTests.fs" />
+    <Compile Include="PublishedSupport.fs" />
+    <Compile Include="PlacedSurfaceTests.fs" />
+    <Compile Include="LayoutRenderTests.fs" />
+    <Compile Include="PublishedVoicesTests.fs" />
+    <Compile Include="ScoreRenderTests.fs" />
+    <Compile Include="ReadmeScore.fs" />
+    <Compile Include="ReadmeScoreTests.fs" />
+    <Compile Include="ReadmePlacedScore.fs" />
+    <Compile Include="ReadmePlacedScoreTests.fs" />
+    <Compile Include="AdvanceTests.fs" />
+    <Compile Include="AdvancePropertyTests.fs" />
+    <Compile Include="WithdrawAdvanceTests.fs" />
+    <Compile Include="AdvanceAllocationTests.fs" />
+    <Compile Include="ReverberationCallAllocationTests.fs" />
+    <Compile Include="StoredScores.fs" />
+    <Compile Include="FrozenOracleTests.fs" />
+    <Compile Include="BusSupport.fs" />
+    <Compile Include="LevelTests.fs" />
+    <Compile Include="BusStoredScoreTests.fs" />
+    <Compile Include="BusEqualityTests.fs" />
+    <Compile Include="BusRefusalTests.fs" />
+    <Compile Include="BusBranchTests.fs" />
+    <Compile Include="BusAllocationTests.fs" />
+    <Compile Include="BusScoreRenderTests.fs" />
+    <Compile Include="TieringSettingTests.fs" />
+    <Compile Include="SoundingSupport.fs" />
+    <Compile Include="SoundingTests.fs" />
+    <Compile Include="SoundingRenderTests.fs" />
+    <Compile Include="SoundingPortRangeTests.fs" />
+    <Compile Include="SoundingAllocationTests.fs" />
+    <Compile Include="FlowAllocationTests.fs" />
+    <Compile Include="FlowLayerTests.fs" />
+    <Compile Include="RatioLayerTests.fs" />
+    <Compile Include="RatioSendTests.fs" />
+    <Compile Include="RatioAllocationTests.fs" />
+    <Compile Include="RatioBranchTests.fs" />
+    <Compile Include="HeldVoiceTests.fs" />
+    <Compile Include="RatioStoredScoreTests.fs" />
+    <Compile Include="TypedPortsTests.fs" />
+    <Compile Include="FlowBranchTests.fs" />
+    <Compile Include="FlowInVoiceTests.fs" />
+    <Compile Include="ReferenceFlowScoreTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="negative/*.fsx" CopyToOutputDirectory="PreserveNewest" Link="negative/%(Filename)%(Extension)" />
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

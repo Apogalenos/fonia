@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <Description>Checks the encodings and their packing against bytes built by hand, against what the WAV reader reads back, against stored hashes of an independent evaluation and by properties.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="PackingSupport.fs" />
+    <Compile Include="EncodingTests.fs" />
+    <Compile Include="PackingTests.fs" />
+    <Compile Include="PackingCutTests.fs" />
+    <Compile Include="PackingReadBackTests.fs" />
+    <Compile Include="PackingHashTests.fs" />
+    <Compile Include="PackingAllocationTests.fs" />
+    <Compile Include="StoredStreams.fs" />
+    <Compile Include="DitherTests.fs" />
+    <Compile Include="DitherCutTests.fs" />
+    <Compile Include="DitherStatisticsTests.fs" />
+    <Compile Include="DitherHashTests.fs" />
+    <Compile Include="RequestTests.fs" />
+    <Compile Include="RequestPropertyTests.fs" />
+    <Compile Include="FramesTests.fs" />
+    <Compile Include="TwoChannelTests.fs" />
+    <Compile Include="WavFileTests.fs" />
+    <Compile Include="ExtensibleWavFileTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/noise/*" Link="vectors/noise/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/FORMAT.md;../vectors/MANIFEST.sha256" Link="vectors/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The format where samples leave: the encodings, their quantising and packing, and the dither, as pure functions of a block of samples.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Encoding.fs" />
+    <Compile Include="Dither.fs" />
+    <Compile Include="Packing.fs" />
+    <Compile Include="Request.fs" />
+    <Compile Include="Frames.fs" />
+  </ItemGroup>
+</Project>

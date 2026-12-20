@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Phrases: notes and hits with their lengths in beats, put after one another, together, shifted and repeated, compiled to the timestamped events of the engine. A user opens only Fonia.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../Fonia.Synth/Fonia.Synth.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Phrase.fs" />
+    <Compile Include="Ringing.fs" />
+    <Compile Include="Groups.fs" />
+    <Compile Include="Score.fs" />
+  </ItemGroup>
+</Project>

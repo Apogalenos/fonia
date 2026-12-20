@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>The macOS backend: the device port over Core Audio's default output unit, called through the system's own frameworks by DllImport.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Status.fs" />
+    <Compile Include="Seam.fs" />
+    <Compile Include="Offer.fs" />
+    <Compile Include="Callback.fs" />
+    <Compile Include="Lifecycle.fs" />
+    <Compile Include="Interop.fs" />
+    <Compile Include="CoreAudioDevice.fs" />
+    <Compile Include="Spread.fs" />
+  </ItemGroup>
+</Project>

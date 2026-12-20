@@ -1,0 +1,7 @@
+let inline private twice x = x * 2
+
+let private three = twice 3
+
+let mutable total = three
+
+total |> printfn "%d"

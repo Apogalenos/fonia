@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Plays what the surface writes: Score.play and Audio.play, which open the default output device of the running system, play, and close it. Not pure: it is where the surface meets a device. A user opens only Fonia.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Phrase/Fonia.Phrase.fsproj" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Device.CoreAudio/Fonia.Device.CoreAudio.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Linux/Fonia.Device.Linux.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Windows/Fonia.Device.Windows.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Resample/Fonia.Resample.fsproj" />
+    <ProjectReference Include="../Fonia.Wav/Fonia.Wav.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Replay.fs" />
+    <Compile Include="ReplaySource.fs" />
+    <Compile Include="Backend.fs" />
+    <Compile Include="Playing.fs" />
+    <Compile Include="Firing.fs" />
+    <Compile Include="Play.fs" />
+  </ItemGroup>
+</Project>

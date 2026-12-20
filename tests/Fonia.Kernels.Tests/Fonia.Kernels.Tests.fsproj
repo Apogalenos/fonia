@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks the numerical kernels against closed forms, stored vectors and their own scalar forms.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="StoredData.fs" />
+    <Compile Include="PhaseTests.fs" />
+    <Compile Include="CutOffTests.fs" />
+    <Compile Include="FixedSumTests.fs" />
+    <Compile Include="BlockApplicationTests.fs" />
+    <Compile Include="TableSupport.fs" />
+    <Compile Include="BesselTests.fs" />
+    <Compile Include="ModifiedBesselTests.fs" />
+    <Compile Include="ModulationSpectrumTests.fs" />
+    <Compile Include="SineTests.fs" />
+    <Compile Include="PhaseSineTests.fs" />
+    <Compile Include="PowerOfTwoTests.fs" />
+    <Compile Include="NumericsSupport.fs" />
+    <Compile Include="HyperbolicTangentTests.fs" />
+    <Compile Include="TangentTests.fs" />
+    <Compile Include="BinaryLogarithmTests.fs" />
+    <Compile Include="ArcSineTests.fs" />
+    <Compile Include="../StringSupport/StringOracle.fs" Link="StringOracle.fs" />
+    <Compile Include="StringLoopTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/**/*" Link="vectors/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

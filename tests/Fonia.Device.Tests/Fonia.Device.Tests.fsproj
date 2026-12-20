@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the device port against the simulated device, and the ring against a model, on one thread and on two real threads.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Fonia.Engine.Tests/EventSupport.fs" Link="EventSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/VoiceSupport.fs" Link="VoiceSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScriptReader.fs" Link="ScriptReader.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScoreSupport.fs" Link="ScoreSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ReferenceDefinitions.fs" Link="ReferenceDefinitions.fs" />
+    <Compile Include="../Fonia.Engine.Tests/EngineSupport.fs" Link="EngineSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/PublishedSupport.fs" Link="PublishedSupport.fs" />
+    <Compile Include="DeviceSupport.fs" />
+    <Compile Include="SimulatedDeviceTests.fs" />
+    <Compile Include="SimulatedSubject.fs" />
+    <Compile Include="ShapedSubject.fs" />
+    <Compile Include="PushSubject.fs" />
+    <Compile Include="BrokenSubjects.fs" />
+    <Compile Include="ContractTests.fs" />
+    <Compile Include="LatencyTests.fs" />
+    <Compile Include="TapTests.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="RingSupport.fs" />
+    <Compile Include="RingModelTests.fs" />
+    <Compile Include="RingThreadTests.fs" />
+    <Compile Include="RingAllocationTests.fs" />
+    <Compile Include="BlockQueueSupport.fs" />
+    <Compile Include="BlockQueueModelTests.fs" />
+    <Compile Include="BlockQueueThreadTests.fs" />
+    <Compile Include="BlockQueueAllocationTests.fs" />
+    <Compile Include="PlayerSupport.fs" />
+    <Compile Include="PlacedSupport.fs" />
+    <Compile Include="MailboxTests.fs" />
+    <Compile Include="RenderLoopTests.fs" />
+    <Compile Include="AdmissionSupport.fs" />
+    <Compile Include="AdmissionLoopTests.fs" />
+    <Compile Include="AdmissionAllocationTests.fs" />
+    <Compile Include="AdmissionPlayerTests.fs" />
+    <Compile Include="WithdrawLoopTests.fs" />
+    <Compile Include="LevelLoopTests.fs" />
+    <Compile Include="QueuedLoopTests.fs" />
+    <Compile Include="RingSourceTests.fs" />
+    <Compile Include="PlayerTests.fs" />
+    <Compile Include="PlayerClockTests.fs" />
+    <Compile Include="PlayerStereoTests.fs" />
+    <Compile Include="PlacedPlayerTests.fs" />
+    <Compile Include="PlacedClockTests.fs" />
+    <Compile Include="PlacedAllocationTests.fs" />
+    <Compile Include="ListenerPlayerTests.fs" />
+    <Compile Include="LayoutChangePlayerTests.fs" />
+    <Compile Include="ProtocolFaultTests.fs" />
+    <Compile Include="PlayerConcurrencyTests.fs" />
+    <Compile Include="PlayerFaultTests.fs" />
+    <Compile Include="PlayerAllocationTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

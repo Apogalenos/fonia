@@ -1,0 +1,82 @@
+{
+  "old-stored-files": {
+    "unchanged": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "ratio-bend": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "facts": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "ratio-mix": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "facts": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 2,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "ratio-refusals": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "facts": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  }
+}

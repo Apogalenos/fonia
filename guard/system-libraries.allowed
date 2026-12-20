@@ -1,0 +1,12 @@
+# The libraries the repository may import by name (DllImport, LibraryImport, NativeLibrary.Load): the library, its platforms (windows, linux, macos, ios, android, browser; comma-separated) and the reason, one row each.
+# The system's own libraries only: no library of ours, no path outside the system (FR-DES-03). A new row is a reviewed change with its reason.
+/System/Library/Frameworks/AudioToolbox.framework/AudioToolbox macos,ios the audio unit and its render callback (P6.S10b, the iOS probe)
+/System/Library/Frameworks/CoreAudio.framework/CoreAudio macos the default output device, its rate and its liveness (P6.S10b)
+libpulse.so.0 linux the PulseAudio client library, loaded by name; absent on a minimal image, which is a typed value (the Linux probe)
+libasound.so.2 linux the ALSA library, loaded by name; absent on a minimal image, which is a typed value (the Linux probe)
+ole32.dll windows COM initialisation and the allocation of the system's COM strings (the Windows backend, P13.W2)
+kernel32.dll windows events, waiting and handles of the render loop (the Windows backend, P13.W2)
+avrt.dll windows the pro-audio thread characteristic of the render loop (the Windows backend, P13.W2)
+aaudio android the NDK's audio library (libaaudio.so, API 26 and later): streams, the blocking write, the state of a stream (the Android backend, P13.A2b; the Android probe); absent below API 26, which is a typed value
+libc android gettid and setpriority, to raise the writing thread to the system's audio priority, best effort (the Android backend, P13.A2b)
+absent_audio_library android a name that is not a library, imported on purpose by the Android probe to see which exception the runtime raises for an absent library (P13.A1); never called by the backend

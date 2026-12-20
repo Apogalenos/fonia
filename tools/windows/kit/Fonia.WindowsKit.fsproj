@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>What the Windows first-run kit does, as functions: the machine's facts, the probe of the system's audio calls (plays nothing) and play-and-capture (the tap at the seam against the offline render). The kit's program, the probe's program and the play script are thin callers of this library. Written and compiled on a Mac; the real calls never ran.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fonia.Device.Windows/Fonia.Device.Windows.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Place/Fonia.Place.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/Fonia.Engine.Tests/ReadmeScore.fs" Link="ReadmeScore.fs" />
+    <Compile Include="Ending.fs" />
+    <Compile Include="Facts.fs" />
+    <Compile Include="Probe.fs" />
+    <Compile Include="Playing.fs" />
+    <Compile Include="Kit.fs" />
+  </ItemGroup>
+</Project>

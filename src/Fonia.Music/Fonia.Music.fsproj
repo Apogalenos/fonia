@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Notes, tunings and exact musical time: what a user writes to say what is played and when, before any engine sees it.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Rational.fs" />
+    <Compile Include="Time.fs" />
+    <Compile Include="Note.fs" />
+    <Compile Include="NoteNames.fs" />
+  </ItemGroup>
+</Project>

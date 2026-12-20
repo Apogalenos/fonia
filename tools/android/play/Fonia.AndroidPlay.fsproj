@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Description>The Android play tool: the README score played through the Android backend, over AAudio or the AudioTrack fallback, in the emulator or on a device, with what is handed to the system captured at the last managed point and compared with the offline render. It needs the android workload and is not in the solution.</Description>
+    <SupportedOSPlatformVersion>26</SupportedOSPlatformVersion>
+    <ApplicationId>org.fonia.androidplay</ApplicationId>
+    <RuntimeIdentifier>android-x64</RuntimeIdentifier>
+    <AndroidPackageFormat>apk</AndroidPackageFormat>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);FS0009;NU1608</NoWarn>
+    <AndroidGenerateResourceDesigner>false</AndroidGenerateResourceDesigner>
+    <AndroidUseDesignerAssembly>false</AndroidUseDesignerAssembly>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <AndroidEnableProfiledAot>false</AndroidEnableProfiledAot>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <PublishTrimmed>false</PublishTrimmed>
+    <AndroidLinkMode>None</AndroidLinkMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fonia.Device.Android/Fonia.Device.Android.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device.Android.Track/Fonia.Device.Android.Track.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/Fonia.Engine.Tests/ReadmeScore.fs" Link="ReadmeScore.fs" />
+    <Compile Include="Play.fs" />
+    <Compile Include="MainActivity.fs" />
+  </ItemGroup>
+</Project>

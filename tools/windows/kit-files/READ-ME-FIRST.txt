@@ -1,0 +1,31 @@
+FONIA SOUND TEST FOR WINDOWS
+
+Nothing needs to be installed. Thank you for trying it.
+
+1. Right-click the zip file and choose "Extract All". Open the new folder.
+2. Double-click Fonia-Sound-Test.exe. A black window opens and stays open.
+   It first looks at the sound system of your computer. This plays NO sound
+   and takes a few seconds. It writes a file called probe-output.txt in this
+   folder.
+3. The window then says "Press Enter to play a short quiet tune (under one
+   second), or close this window to skip". Turn your speakers or headphones
+   down a little first, then press Enter. It writes a file called
+   play-output.txt in this folder.
+4. At the end the window says in one line for each part whether it went well
+   and which file to send back. Press Enter to close it. The window never
+   closes by itself, so you have time to read it.
+
+If Windows says "Windows protected your PC", click "More info", then "Run anyway".
+
+If the black window does not open at all, or shows something odd, please take
+a photo of the screen and send it.
+
+WHAT YOU SHOULD HEAR (part 2 only): a short tune of a few soft notes, clean,
+with no crackle and no click at the start or at the end.
+
+WHAT TO SEND BACK:
+  - probe-output.txt
+  - play-output.txt
+  - a line or two: was the tune clean, too loud, too quiet, or odd in any way?
+    And what are you listening on (speakers, headphones, Bluetooth)?
+The files hold only the Windows version and the name of your sound device.

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks that the short names of the units are the units the engine uses, and that a wrong unit is refused.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Place/Fonia.Place.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="../ChildRunSupport/ChildRunTests.fs" Link="ChildRunTests.fs" />
+    <Compile Include="UnitsTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="negative/*.fsx" CopyToOutputDirectory="PreserveNewest" Link="negative/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,5 @@
+let song =
+    let unused = 1
+    2
+
+song |> printfn "%d"

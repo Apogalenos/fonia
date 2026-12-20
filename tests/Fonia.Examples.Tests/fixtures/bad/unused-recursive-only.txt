@@ -1,0 +1,3 @@
+let rec spin n = spin (n + 1)
+
+let start = 1

@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.Device.Android</PackageId>
+    <Description>Fonia on Android: play Fonia sounds through the system's own AAudio output, from managed code.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Status.fs" />
+    <Compile Include="Seam.fs" />
+    <Compile Include="Codes.fs" />
+    <Compile Include="Offer.fs" />
+    <Compile Include="Tuning.fs" />
+    <Compile Include="Loop.fs" />
+    <Compile Include="AaudioDevice.fs" />
+    <Compile Include="Interop.fs" />
+    <Compile Include="Selection.fs" />
+    <Compile Include="Tap.fs" />
+  </ItemGroup>
+</Project>

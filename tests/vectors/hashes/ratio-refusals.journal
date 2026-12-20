@@ -1,0 +1,20 @@
+applied start 1 0 0 1 1 pitch 0x435c0000
+applied flow 2 100 100 1 pitch ratio:v none 1:1 010a0000000000000059400000000000c09240
+refused layer-kind-differs flow 3 200 200 1 pitch mod:v hertz 1:1 0100000000000000f03f
+applied flow 4 300 300 1 pitch mod:a hertz 1:1 0100000000000000f03f
+refused layer-kind-differs flow 5 400 400 1 pitch ratio:a none 1:1 0100000000000000f03f
+refused wrong-unit flow 6 500 500 1 pitch ratio:w hertz 1:1 0100000000000000f03f
+refused wrong-unit flow 7 600 600 1 pitch mod:b none 1:1 0100000000000000f03f
+refused wrong-unit flow 8 700 700 1 level ratio:g hertz 1:1 0100000000000000f03f
+applied flow 9 800 800 1 level ratio:g none 1:1 0100000000000000e03f
+refused unknown-layer remove-layer 10 900 900 1 pitch nosuch
+refused unknown-parameter remove-layer 11 1000 1000 1 nosuchport v
+refused unknown-instance remove-layer 12 1100 1100 9 pitch v
+refused out-of-range flow 13 1200 1200 1 pitch ratio:h none 1:1 0100000000000000f87f
+applied remove-layer 14 1300 1300 1 pitch v
+refused unknown-layer remove-layer 15 1400 1400 1 pitch v
+applied flow 16 1500 1500 1 pitch all hertz 1:1 01000000000000c07240
+refused unknown-layer remove-layer 17 1600 1600 1 pitch a
+applied flow 18 1700 1700 1 pitch ratio:p none 1:1 01000000000000000040
+applied remove-layer 19 1800 1800 1 pitch p
+applied release 20 5000 5000 1

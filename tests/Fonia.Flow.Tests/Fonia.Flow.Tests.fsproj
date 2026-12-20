@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the eases and the flow against stored references, closed forms and their laws.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="../ChildRunSupport/ChildRunTests.fs" Link="ChildRunTests.fs" />
+    <Compile Include="EaseSupport.fs" />
+    <Compile Include="EaseTests.fs" />
+    <Compile Include="ExpressionGenerators.fs" />
+    <Compile Include="FlowTests.fs" />
+    <Compile Include="FlowEncodingTests.fs" />
+    <Compile Include="ClassificationTests.fs" />
+    <Compile Include="LawTests.fs" />
+    <Compile Include="PhaseTests.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="Meaning.fs" />
+    <Compile Include="PlanTests.fs" />
+    <Compile Include="EvaluationTests.fs" />
+    <Compile Include="EvaluationAllocationTests.fs" />
+    <Compile Include="SketchTests.fs" />
+    <Compile Include="TwoToTheTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="negative/*.fsx" CopyToOutputDirectory="PreserveNewest" Link="negative/%(Filename)%(Extension)" />
+    <None Include="../vectors/**/*" Link="vectors/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

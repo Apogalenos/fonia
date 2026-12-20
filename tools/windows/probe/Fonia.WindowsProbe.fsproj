@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <UseAppHost>false</UseAppHost>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <Description>The WASAPI probe: reads what the default render endpoint reports and plays nothing; a thin caller of tools/windows/kit. Written and compiled for win-x64 and win-arm64 on a Mac; never run.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../kit/Fonia.WindowsKit.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

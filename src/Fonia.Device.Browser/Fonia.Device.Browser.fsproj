@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.Device.Browser</PackageId>
+    <Description>Fonia in the browser: play Fonia sounds through the Web Audio API from WebAssembly.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Protocol.fs" />
+    <Compile Include="Seam.fs" />
+    <Compile Include="Pump.fs" />
+    <Compile Include="EnginePull.fs" />
+    <Compile Include="BrowserDevice.fs" />
+    <Compile Include="BrowserSystem.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="js/fonia-web-audio.js" LogicalName="fonia-web-audio.js" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The engine as values: identities, events and their order, the pending events, the cuts of a span, the journal, and a parameter's source with the ramp that starts from the old value.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Render/Fonia.Render.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Event.fs" />
+    <Compile Include="Pending.fs" />
+    <Compile Include="ParameterSource.fs" />
+    <Compile Include="VoiceGain.fs" />
+    <Compile Include="Sounding.fs" />
+    <Compile Include="ReleasePolicy.fs" />
+    <Compile Include="Definition.fs" />
+    <Compile Include="Instance.fs" />
+    <Compile Include="Bus.fs" />
+    <Compile Include="VoiceTable.fs" />
+    <Compile Include="Journal.fs" />
+    <Compile Include="Engine.fs" />
+    <Compile Include="Stages.fs" />
+    <Compile Include="Admission.fs" />
+    <Compile Include="Advance.fs" />
+    <Compile Include="TypedPort.fs" />
+    <Compile Include="Score.fs" />
+  </ItemGroup>
+</Project>

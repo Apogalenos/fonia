@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks the WAV reader on files built byte by byte, and on damaged ones, and the WAV writer against bytes built by hand.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="WavBuilder.fs" />
+    <Compile Include="ChannelMaskTests.fs" />
+    <Compile Include="ExtensibleSupport.fs" />
+    <Compile Include="ExtensibleWriterTests.fs" />
+    <Compile Include="ExtensibleReaderTests.fs" />
+    <Compile Include="ExtensibleDamageTests.fs" />
+    <Compile Include="FormByEncodingTests.fs" />
+    <Compile Include="RecordingTests.fs" />
+    <Compile Include="WavReaderTests.fs" />
+    <Compile Include="WavWriterTests.fs" />
+    <Compile Include="WavWriterRoundTripTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks notes, tunings and musical time against stored references, closed forms and their laws.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Support.fs" />
+    <Compile Include="NoteTests.fs" />
+    <Compile Include="TuningTests.fs" />
+    <Compile Include="RationalTests.fs" />
+    <Compile Include="TimeTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/music-*.txt" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/hashes/note-*.txt" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

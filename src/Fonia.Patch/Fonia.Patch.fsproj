@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The patch as a table of nodes, its primitives, its five operators and the passes over it.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Prim.fs" />
+    <Compile Include="Times.fs" />
+    <Compile Include="Patch.fs" />
+    <Compile Include="Operators.fs" />
+    <Compile Include="Pass.fs" />
+    <Compile Include="Print.fs" />
+    <Compile Include="PatchHash.fs" />
+    <Compile Include="Validated.fs" />
+    <Compile Include="Parameter.fs" />
+    <Compile Include="RenderSpecification.fs" />
+    <Compile Include="Footprint.fs" />
+    <Compile Include="Ports.fs" />
+    <Compile Include="Validation.fs" />
+    <Compile Include="Liveness.fs" />
+    <Compile Include="Plan.fs" />
+    <Compile Include="Feedback.fs" />
+    <Compile Include="Build.fs" />
+    <Compile Include="Compile.fs" />
+  </ItemGroup>
+</Project>

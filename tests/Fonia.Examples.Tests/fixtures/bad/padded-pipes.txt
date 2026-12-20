@@ -1,0 +1,2 @@
+let lead =
+    Synth.saw Port.pitch    |> Score.play

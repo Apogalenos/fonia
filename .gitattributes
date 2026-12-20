@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.png binary
+*.svg text
+third_party/** -text
+*.wav binary

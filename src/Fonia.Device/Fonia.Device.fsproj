@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The core's one impure component: the device as a port, the ring between the render thread and the device, and a simulated device that makes no sound.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Latency.fs" />
+    <Compile Include="Device.fs" />
+    <Compile Include="PlayerClock.fs" />
+    <Compile Include="Tap.fs" />
+    <Compile Include="Ring.fs" />
+    <Compile Include="BlockQueue.fs" />
+    <Compile Include="SimulatedDevice.fs" />
+    <Compile Include="RenderLoop.fs" />
+    <Compile Include="Mailbox.fs" />
+    <Compile Include="LateStage.fs" />
+    <Compile Include="LatestValue.fs" />
+    <Compile Include="Reserve.fs" />
+    <Compile Include="UseRecord.fs" />
+    <Compile Include="Listener.fs" />
+    <Compile Include="LayoutChange.fs" />
+    <Compile Include="BlockStage.fs" />
+    <Compile Include="HeadStage.fs" />
+    <Compile Include="RingSource.fs" />
+    <Compile Include="RenderThread.fs" />
+    <Compile Include="Player.fs" />
+  </ItemGroup>
+</Project>

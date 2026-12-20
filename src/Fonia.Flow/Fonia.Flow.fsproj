@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The value of a parameter over time: eases on the unit interval, and the typed, composable flow that uses them.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Ease.fs" />
+    <Compile Include="Units.fs" />
+    <Compile Include="Expression.fs" />
+    <Compile Include="Classification.fs" />
+    <Compile Include="Phase.fs" />
+    <Compile Include="FlowEncoding.fs" />
+    <Compile Include="Plan.fs" />
+    <Compile Include="Evaluation.fs" />
+    <Compile Include="Sketch.fs" />
+    <Compile Include="Flow.fs" />
+  </ItemGroup>
+</Project>

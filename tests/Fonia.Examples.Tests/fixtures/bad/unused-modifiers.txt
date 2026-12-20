@@ -1,0 +1,3 @@
+let inline private twice x = x * 2
+
+let three = 3

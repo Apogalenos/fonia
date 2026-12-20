@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="609" viewBox="0 0 900 1070" fill="none">
+<title>Fonia — audio engine, F# framework</title>
+<defs>
+<linearGradient id="blue" x1="390" y1="130" x2="100" y2="610" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#50D5FF"/><stop offset="0.32" stop-color="#1BA8FF"/><stop offset="0.68" stop-color="#0875EE"/><stop offset="1" stop-color="#0648C8"/></linearGradient>
+<linearGradient id="blueFold" x1="170" y1="492" x2="422" y2="758" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#032A80"/><stop offset="0.35" stop-color="#0747AD"/><stop offset="0.72" stop-color="#1169E2"/><stop offset="1" stop-color="#2996FF"/></linearGradient>
+<linearGradient id="blueBack" x1="490" y1="152" x2="560" y2="322" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#082B91"/><stop offset="0.45" stop-color="#104AD3"/><stop offset="1" stop-color="#328EFF"/></linearGradient>
+<linearGradient id="purple" x1="580" y1="258" x2="805" y2="541" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#E7A8FF"/><stop offset="0.38" stop-color="#C77AF4"/><stop offset="0.74" stop-color="#A14FDF"/><stop offset="1" stop-color="#7228B9"/></linearGradient>
+<linearGradient id="purpleFold" x1="735" y1="476" x2="567" y2="663" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#48117F"/><stop offset="0.42" stop-color="#7024B3"/><stop offset="0.75" stop-color="#A04AE2"/><stop offset="1" stop-color="#C17AF7"/></linearGradient>
+<linearGradient id="teal" x1="332" y1="280" x2="514" y2="436" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#99FFF2"/><stop offset="0.35" stop-color="#3DEDE1"/><stop offset="0.7" stop-color="#09B8C6"/><stop offset="1" stop-color="#006B89"/></linearGradient>
+<linearGradient id="wave" x1="300" y1="472" x2="614" y2="472" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#67FFF2"/><stop offset="0.22" stop-color="#06D5EA"/><stop offset="0.46" stop-color="#218AF2"/><stop offset="0.67" stop-color="#7851E5"/><stop offset="0.85" stop-color="#B66BF2"/><stop offset="1" stop-color="#F2AEFF"/></linearGradient>
+<linearGradient id="meterGloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"/><stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#02164D" stop-opacity="0.35"/></linearGradient>
+<linearGradient id="name" x1="46" y1="990" x2="853" y2="990" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A14FDF"/><stop offset="0.25" stop-color="#7851E5"/><stop offset="0.55" stop-color="#0875EE"/><stop offset="1" stop-color="#1BA8FF"/></linearGradient>
+</defs>
+<!-- Small return plane behind the upper fold. -->
+<path d="M391 264L486 166Q514 136 534 146Q548 151 548 167V294Q548 322 572 347L494 286Q441 258 391 264Z" fill="url(#blueBack)"/>
+<!-- Right chevron: underside and front ribbon. -->
+<g transform="translate(0 21)">
+<path d="M697 450L740 492Q770 524 746 562L689 645Q675 663 656 663H546Q526 663 538 644Z" fill="url(#purpleFold)"/>
+<path d="M548 260H659Q684 260 702 280L831 418Q861 450 832 482L746 574Q772 537 739 499L563 308Q548 292 548 273Z" fill="url(#purple)"/>
+</g>
+<!-- Left chevron: lower return and broad upper ribbon. -->
+<path d="M228 469L486 740Q498 758 478 758H310Q279 758 256 735L155 629Q130 601 149 573Z" fill="url(#blueFold)"/>
+<path d="M344 143H527Q506 143 482 168L164 550Q132 584 148 611L54 507Q24 474 53 435L281 173Q307 143 344 143Z" fill="url(#blue)"/>
+<!-- Level meter: seven rounded columns between the chevrons. -->
+<g fill="url(#wave)"><rect x="300" y="437" width="32" height="70" rx="16"/><rect x="347" y="408" width="32" height="128" rx="16"/><rect x="394" y="379" width="32" height="186" rx="16"/><rect x="441" y="416" width="32" height="112" rx="16"/><rect x="488" y="390" width="32" height="164" rx="16"/><rect x="535" y="424" width="32" height="96" rx="16"/><rect x="582" y="444" width="32" height="56" rx="16"/></g>
+<g fill="url(#meterGloss)"><rect x="300" y="437" width="32" height="70" rx="16"/><rect x="347" y="408" width="32" height="128" rx="16"/><rect x="394" y="379" width="32" height="186" rx="16"/><rect x="441" y="416" width="32" height="112" rx="16"/><rect x="488" y="390" width="32" height="164" rx="16"/><rect x="535" y="424" width="32" height="96" rx="16"/><rect x="582" y="444" width="32" height="56" rx="16"/></g>
+<!-- The name, drawn as strokes of the columns' own roundness: no font. -->
+<g transform="translate(450 843) scale(0.75) translate(-450 -843)" stroke="url(#name)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M46 1060V860H151M46 955H131"/><circle cx="281" cy="990" r="70"/><path d="M425 1060V920M425 990A70 70 0 0 1 565 990V1060"/><path d="M639 1060V920M639 860V860"/><circle cx="783" cy="990" r="70"/><path d="M853 920V1060"/></g>
+</svg>

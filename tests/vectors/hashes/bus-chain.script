@@ -1,0 +1,14 @@
+engine 48000 8 480 buses 3
+deliver declare-bus 1 0 a 5 main
+deliver declare-bus 2 0 b 5 bus:a
+deliver start 3 200 1 2
+deliver route 4 200 1 bus:b
+deliver start 5 1000 2 1
+deliver route 6 1000 2 bus:a
+deliver remove-bus 7 3000 a
+deliver release 8 3500 1
+deliver release 9 3600 2
+deliver remove-bus 10 5000 b
+deliver remove-bus 11 5500 a
+deliver remove-bus 12 6100 a
+advance 9000

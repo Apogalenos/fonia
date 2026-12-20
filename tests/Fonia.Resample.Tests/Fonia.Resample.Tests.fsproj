@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the rate converter against stored references, closed forms and its own laws.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Resample/Fonia.Resample.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="Support.fs" />
+    <Compile Include="PlanTests.fs" />
+    <Compile Include="ConvertTests.fs" />
+    <Compile Include="ClosedFormTests.fs" />
+    <Compile Include="VectorTests.fs" />
+    <Compile Include="AllocationTests.fs" />
+    <Compile Include="MeasureTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/resample/**/*" Link="vectors/resample/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

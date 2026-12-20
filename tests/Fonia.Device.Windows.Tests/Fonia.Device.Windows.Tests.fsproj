@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>Checks the Windows backend against a fake of the system's calls: the status table, the wave format reader, the opening and its undoing, the lifecycle, the render loop on every cut of the buffer, a device that goes away, an event that never fires, the structures' layouts, and what a turn of the loop allocates. Nothing here opens a real device.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device.Windows/Fonia.Device.Windows.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+    <ProjectReference Include="../../tools/windows/kit/Fonia.WindowsKit.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="Support.fs" />
+    <Compile Include="HresultTests.fs" />
+    <Compile Include="FormatTests.fs" />
+    <Compile Include="FormatDamageTests.fs" />
+    <Compile Include="ComDeclarations.fs" />
+    <Compile Include="FakeSystem.fs" />
+    <Compile Include="OfferTests.fs" />
+    <Compile Include="OpeningTests.fs" />
+    <Compile Include="LifecycleTests.fs" />
+    <Compile Include="LoopTests.fs" />
+    <Compile Include="MappingTests.fs" />
+    <Compile Include="EventTests.fs" />
+    <Compile Include="DeviceChangeTests.fs" />
+    <Compile Include="LayoutTests.fs" />
+    <Compile Include="TapTests.fs" />
+    <Compile Include="WindowsSubject.fs" />
+    <Compile Include="KitTests.fs" />
+    <Compile Include="ContractTests.fs" />
+    <Compile Include="AllocationTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

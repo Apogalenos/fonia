@@ -1,0 +1,8 @@
+bin/
+obj/
+results/
+TestResults/
+.vs/
+.idea/
+*.user
+.DS_Store

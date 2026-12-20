@@ -1,0 +1,6 @@
+let pad =
+    Synth.saw Port.pitch
+    |> Synth.detune [ -8.0<cent>; 0.0<cent>; 8.0<cent> ]
+    |> Filter.lowPassAt 1600.0<Hz> (Q 0.7)
+
+pad |> Score.play

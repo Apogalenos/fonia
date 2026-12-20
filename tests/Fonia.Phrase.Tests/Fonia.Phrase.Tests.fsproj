@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks that a phrase compiles to the events the older vocabulary writes by hand, that the laws of phrases hold, that musical time lands on the samples of an independent calculation, and that every example compiles and runs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Phrase/Fonia.Phrase.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Analysis/Fonia.Analysis.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="Support.fs" />
+    <Compile Include="StoredTimeTests.fs" />
+    <Compile Include="HandWrittenTests.fs" />
+    <Compile Include="LawTests.fs" />
+    <Compile Include="ApprovedLinesTests.fs" />
+    <Compile Include="NumberingTests.fs" />
+    <Compile Include="FaultTests.fs" />
+    <Compile Include="SteeringTests.fs" />
+    <Compile Include="InheritanceTests.fs" />
+    <Compile Include="ThroughTests.fs" />
+    <Compile Include="ApprovedSongTests.fs" />
+    <Compile Include="ExampleTests.fs" />
+    <Compile Include="SteeringExampleTests.fs" />
+    <Compile Include="OlderPiece.fs" />
+    <Compile Include="PieceTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="piece/*" Link="piece/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/hashes/phrase-*.txt" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

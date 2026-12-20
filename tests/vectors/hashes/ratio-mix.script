@@ -1,0 +1,18 @@
+engine 48000 8 480
+deliver start 1 0 1 1 pitch 0x435c0000
+deliver flow 2 500 1 pitch base hertz 1:1 01000000000000c07240
+deliver flow 3 800 1 pitch mod:m hertz 1:1 01006666666666661c40
+deliver flow 4 1000 1 pitch ratio:b none 1:1 010a0000000000000049400000000000c09240
+deliver flow 5 1500 1 pitch ratio:a none 1:1 010a000000000000e085400000000000c09240
+deliver flow 6 2500 1 pitch ratio:a none 1:1 0109000000000000f03f7b14ae47e17a943f00
+deliver flow 7 3000 1 pitch ratio:c none 1:1 0109000000000000f83f7b14ae47e17a843f00
+deliver flow 8 4000 1 pitch mod:b hertz 1:1 0100000000000000f03f
+deliver flow 9 4500 1 pitch ratio:m none 1:1 0100000000000000f03f
+deliver remove-layer 10 5000 1 pitch m
+deliver remove-layer 11 5500 1 pitch b
+deliver flow 12 6500 1 pitch ratio:d none 1:1 010a000000000000c092c00000000000c09240
+deliver flow 13 7000 1 pitch all hertz 1:1 01090000000000a074407b14ae47e17a943f00
+deliver remove-layer 14 8000 1 pitch d
+deliver flow 15 9000 1 pitch ratio:e none 1:1 010900000000000000407b14ae47e17a843f00
+deliver release 16 12000 1
+advance 14400

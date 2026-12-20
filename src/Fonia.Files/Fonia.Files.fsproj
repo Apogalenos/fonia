@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>What the engine's sound becomes as a file: a written score rendered offline and written as the bytes of a WAV file in the granted format, and frames of a loudspeaker layout written as a WAV file of as many channels with their places.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Wav/Fonia.Wav.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ScoreFile.fs" />
+    <Compile Include="SpeakerFile.fs" />
+    <Compile Include="ScoreLayoutFile.fs" />
+  </ItemGroup>
+</Project>

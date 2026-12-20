@@ -1,0 +1,15 @@
+open Fonia
+open Fonia.Music
+
+let tempo = 124.0<bpm>
+
+let length = 2.0<beat>
+
+let concertA = Note.frequency Tuning.standard A4
+
+let register note =
+    match note with
+    | Octave octave when octave < 3 -> "low"
+    | _ -> "high"
+
+printfn "%s %s %f %f %f" (register Bb2) (register Cs5) (float concertA) (float tempo) (float length)

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks the place of a control and the pitch of its size on closed forms and at their edges, and that a pitched sound equals the sound written at the shifted frequency.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Interface/Fonia.Interface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../SoundRenderSupport/RenderSound.fs" Link="RenderSound.fs" />
+    <Compile Include="PositionTests.fs" />
+    <Compile Include="SizingTests.fs" />
+    <Compile Include="PitchingTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

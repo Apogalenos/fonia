@@ -1,0 +1,6 @@
+# Files under tools/ that may define a class or inherit, because .NET or a library demands it. One path per line, then the reason.
+tools/ios/probe/Program.fs the application delegate class that iOS demands to start an application (the platform's own loop calls it at launch): one class, which runs the probe on a thread of its own and ends the process
+tools/ios/play/Program.fs the application delegate class that iOS demands to start an application (the platform's own loop calls it at launch): one class, which runs the play on a thread of its own and ends the process
+tools/android/probe/MainActivity.fs .NET for Android starts an application through an Activity class that the platform instantiates and calls back: the smallest one, whose one override starts the probe's function on a thread
+tools/android/probe/Callbacks.fs the delegate types and the one marker type the probe compares as routes for a native callback into managed code (the question the probe exists to answer); nothing else
+tools/android/play/MainActivity.fs .NET for Android starts an application through an Activity class that the platform instantiates and calls back: the smallest one, whose one override starts the play function on a thread

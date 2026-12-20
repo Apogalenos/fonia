@@ -1,0 +1,53 @@
+open Fonia
+open Fonia.Music
+
+let lead =
+    Synth.saw Port.pitch
+    |> Filter.lowPass Port.cutoff (Q 0.8)
+    |> Synth.envelope Envelope.pluck
+
+let pad =
+    Synth.saw Port.pitch
+    |> Synth.envelope Envelope.pad
+
+let riff =
+    [ A4, 0.5<beat>
+      C5, 0.5<beat>
+      E5, 1.0<beat>
+      D5, 2.0<beat> ]
+
+let melody =
+    riff
+    |> Phrase.notes lead
+    |> Phrase.repeat 4
+
+let chords =
+    [ [ A2; C3; E3 ], 8.0<beat>
+      [ F2; A2; C3 ], 8.0<beat> ]
+    |> Phrase.chords pad
+
+let swell =
+    Flow.towards 4000.0<Hz>
+    |> Flow.lastingBeats 8.0<beat>
+    |> Flow.ease Ease.smooth
+
+let wobble =
+    Flow.sine 5.0<Hz>
+    |> Flow.scale 12.0<cent>
+
+let vibrato = Layer.named "vibrato"
+
+let steering =
+    [ 0.0<beat>, Steer.towards Port.cutoff swell
+      8.0<beat>, Steer.bend Port.pitch vibrato wobble
+      12.0<beat>, Steer.unmodulate Port.pitch vibrato ]
+
+let song =
+    Phrase.together
+        [ melody |> Phrase.steer steering
+          chords |> Phrase.through (Reverb.hall { Reverb.medium with Wet = 0.35 }) ]
+    |> Phrase.tempo 124.0<bpm>
+
+match Score.compile 48000<Hz> song with
+| Ok compiled -> printfn "%d events" (List.length compiled.Events)
+| Error faults -> printfn "refused: %A" faults

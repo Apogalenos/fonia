@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 372" width="880" height="372" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
+<title id="t">The pitch of a control from its size</title>
+<desc id="d">The pitch offset is minus 300 cents for each doubling of the size, from a reference size of 64, held between minus 400 and plus 400 cents. Open 53 cents; Help 0 cents; Menu -145 cents; Save -34 cents; Play -383 cents; Cancel 28 cents</desc>
+<clipPath id="c"><rect width="880" height="372" rx="18"/></clipPath><g clip-path="url(#c)"><rect width="880" height="372" fill="#1c1c1e"/>
+<text x="24.0" y="34.0" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start">THE PITCH OF A CONTROL FROM ITS SIZE</text>
+<rect x="90" y="83.88888888888889" width="750" height="222.2222222222222" fill="#50D5FF" fill-opacity="0.07"/>
+<line x1="90" y1="83.88888888888889" x2="840" y2="83.88888888888889" stroke="#3a3a3c" stroke-dasharray="3 4"/>
+<text x="82.0" y="87.9" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="end">+400</text>
+<line x1="90" y1="195.0" x2="840" y2="195.0" stroke="#3a3a3c" stroke-dasharray="3 4"/>
+<text x="82.0" y="199.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="end">0</text>
+<line x1="90" y1="306.1111111111111" x2="840" y2="306.1111111111111" stroke="#3a3a3c" stroke-dasharray="3 4"/>
+<text x="82.0" y="310.1" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="end">-400</text>
+<text x="24.0" y="199.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="start">cents</text>
+<line x1="90.0" y1="320" x2="90.0" y2="325" stroke="#a1a1a6"/>
+<text x="90.0" y="340.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="middle">16</text>
+<line x1="277.5" y1="320" x2="277.5" y2="325" stroke="#a1a1a6"/>
+<text x="277.5" y="340.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="middle">32</text>
+<line x1="465.0" y1="320" x2="465.0" y2="325" stroke="#a1a1a6"/>
+<text x="465.0" y="340.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="middle">64</text>
+<line x1="652.5" y1="320" x2="652.5" y2="325" stroke="#a1a1a6"/>
+<text x="652.5" y="340.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="middle">128</text>
+<line x1="840.0" y1="320" x2="840.0" y2="325" stroke="#a1a1a6"/>
+<text x="840.0" y="340.0" font-size="11" font-weight="400" fill="#a1a1a6" text-anchor="middle">256</text>
+<text x="465.0" y="360.0" font-size="12" font-weight="400" fill="#a1a1a6" text-anchor="middle">size of the control: the mean of its width and height, in the toolkit units</text>
+<polyline points="90.0,83.9 94.7,83.9 99.4,83.9 104.1,83.9 108.7,83.9 113.4,83.9 118.1,83.9 122.8,83.9 127.5,83.9 132.2,83.9 136.9,83.9 141.6,83.9 146.2,83.9 150.9,83.9 155.6,83.9 160.3,83.9 165.0,83.9 169.7,83.9 174.4,83.9 179.1,83.9 183.8,83.9 188.4,83.9 193.1,83.9 197.8,83.9 202.5,83.9 207.2,83.9 211.9,83.9 216.6,84.6 221.3,86.7 225.9,88.7 230.6,90.8 235.3,92.9 240.0,95.0 244.7,97.1 249.4,99.2 254.1,101.2 258.8,103.3 263.4,105.4 268.1,107.5 272.8,109.6 277.5,111.7 282.2,113.8 286.9,115.8 291.6,117.9 296.2,120.0 300.9,122.1 305.6,124.2 310.3,126.3 315.0,128.3 319.7,130.4 324.4,132.5 329.1,134.6 333.8,136.7 338.4,138.8 343.1,140.8 347.8,142.9 352.5,145.0 357.2,147.1 361.9,149.2 366.6,151.2 371.2,153.3 375.9,155.4 380.6,157.5 385.3,159.6 390.0,161.7 394.7,163.8 399.4,165.8 404.1,167.9 408.8,170.0 413.4,172.1 418.1,174.2 422.8,176.2 427.5,178.3 432.2,180.4 436.9,182.5 441.6,184.6 446.3,186.7 450.9,188.8 455.6,190.8 460.3,192.9 465.0,195.0 469.7,197.1 474.4,199.2 479.1,201.3 483.7,203.3 488.4,205.4 493.1,207.5 497.8,209.6 502.5,211.7 507.2,213.8 511.9,215.8 516.6,217.9 521.2,220.0 525.9,222.1 530.6,224.2 535.3,226.2 540.0,228.3 544.7,230.4 549.4,232.5 554.1,234.6 558.8,236.7 563.4,238.8 568.1,240.8 572.8,242.9 577.5,245.0 582.2,247.1 586.9,249.2 591.6,251.2 596.2,253.3 600.9,255.4 605.6,257.5 610.3,259.6 615.0,261.7 619.7,263.8 624.4,265.8 629.1,267.9 633.8,270.0 638.4,272.1 643.1,274.2 647.8,276.2 652.5,278.3 657.2,280.4 661.9,282.5 666.6,284.6 671.2,286.7 675.9,288.8 680.6,290.8 685.3,292.9 690.0,295.0 694.7,297.1 699.4,299.2 704.1,301.2 708.8,303.3 713.4,305.4 718.1,306.1 722.8,306.1 727.5,306.1 732.2,306.1 736.9,306.1 741.6,306.1 746.2,306.1 750.9,306.1 755.6,306.1 760.3,306.1 765.0,306.1 769.7,306.1 774.4,306.1 779.1,306.1 783.8,306.1 788.4,306.1 793.1,306.1 797.8,306.1 802.5,306.1 807.2,306.1 811.9,306.1 816.6,306.1 821.3,306.1 825.9,306.1 830.6,306.1 835.3,306.1 840.0,306.1" fill="none" stroke="#50D5FF" stroke-width="3" stroke-linejoin="round"/>
+<text x="100.0" y="296.1" font-size="12" font-weight="400" fill="#a1a1a6" text-anchor="start">A larger control sounds lower. The change stops at a major third either way.</text>
+<circle cx="431.6" cy="180.3" r="6.5" fill="#50D5FF"/>
+<line x1="431.6" y1="172.3" x2="431.6" y2="88.3" stroke="#50D5FF" stroke-width="1"/>
+<text x="435.6" y="84.3" font-size="11.5" font-weight="700" fill="#50D5FF" text-anchor="start">Open +53</text>
+<circle cx="465.0" cy="195.0" r="6.5" fill="#C77AF4"/>
+<line x1="465.0" y1="187.0" x2="465.0" y2="151.0" stroke="#C77AF4" stroke-width="1"/>
+<text x="469.0" y="147.0" font-size="11.5" font-weight="700" fill="#C77AF4" text-anchor="start">Help 0</text>
+<circle cx="555.5" cy="235.3" r="6.5" fill="#67FFF2"/>
+<line x1="555.5" y1="227.3" x2="555.5" y2="215.3" stroke="#67FFF2" stroke-width="1"/>
+<text x="559.5" y="211.3" font-size="11.5" font-weight="700" fill="#67FFF2" text-anchor="start">Menu -145</text>
+<circle cx="486.5" cy="204.4" r="6.5" fill="#50D5FF"/>
+<line x1="486.5" y1="196.4" x2="486.5" y2="184.4" stroke="#50D5FF" stroke-width="1"/>
+<text x="490.5" y="180.4" font-size="11.5" font-weight="700" fill="#50D5FF" text-anchor="start">Save -34</text>
+<circle cx="704.1" cy="301.4" r="6.5" fill="#C77AF4"/>
+<line x1="704.1" y1="293.4" x2="704.1" y2="281.4" stroke="#C77AF4" stroke-width="1"/>
+<text x="708.1" y="277.4" font-size="11.5" font-weight="700" fill="#C77AF4" text-anchor="start">Play -383</text>
+<circle cx="447.5" cy="187.2" r="6.5" fill="#67FFF2"/>
+<line x1="447.5" y1="179.2" x2="447.5" y2="119.2" stroke="#67FFF2" stroke-width="1"/>
+<text x="451.5" y="115.2" font-size="11.5" font-weight="700" fill="#67FFF2" text-anchor="start">Cancel +28</text>
+</g></svg>

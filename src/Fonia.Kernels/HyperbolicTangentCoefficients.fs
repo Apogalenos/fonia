@@ -1,0 +1,15 @@
+module Fonia.Kernels.HyperbolicTangentCoefficients
+
+let hyperbolicTangentNumeratorCoefficientOfPower1 = 0x3F800000lf
+let hyperbolicTangentNumeratorCoefficientOfPower3 = 0x3E090B70lf
+let hyperbolicTangentNumeratorCoefficientOfPower5 = 0x3B65413Alf
+let hyperbolicTangentNumeratorCoefficientOfPower7 = 0x37AD33AFlf
+let hyperbolicTangentNumeratorCoefficientOfPower9 = 0x3266370Blf
+let hyperbolicTangentDenominatorCoefficientOfPower0 = 0x3F800000lf
+let hyperbolicTangentDenominatorCoefficientOfPower2 = 0x3EEF305Flf
+let hyperbolicTangentDenominatorCoefficientOfPower4 = 0x3CD410F6lf
+let hyperbolicTangentDenominatorCoefficientOfPower6 = 0x39AC78F8lf
+let hyperbolicTangentDenominatorCoefficientOfPower8 = 0x35514AF8lf
+let hyperbolicTangentIntervalEnd = 0x41102D0Elf
+let hyperbolicTangentRealBound = 4.53e-8
+let hyperbolicTangentMeasuredUnitsInTheLastPlace = 4.43e0

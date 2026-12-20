@@ -1,0 +1,9 @@
+engine 48000 8 480
+deliver start 1 0 1 1 pitch 0x435c0000
+deliver ramp 2 2000 1 pitch 0x43dc2666 8000
+deliver ramp 3 5003 1 pitch 0x43a50ccd 4000
+deliver ramp 4 7000 1 pitch 0x4402d000 3000
+deliver ramp 5 7000 1 level 0x3e800000 6000
+deliver set 6 14000 1 level 0x3f333333
+deliver set 7 16000 1 pitch 0x43830000
+advance 18000

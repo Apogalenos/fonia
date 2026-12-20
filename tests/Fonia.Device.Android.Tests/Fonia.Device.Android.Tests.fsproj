@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>Checks the Android backend against a fake of the system's calls: the status table, the grant, the opening, the lifecycle, the bytes handed over for every burst and every way the system takes them, a device that goes away, the buffer's tuning, and what the writing thread allocates. Nothing here opens a real stream.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device.Android/Fonia.Device.Android.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="FakeSystem.fs" />
+    <Compile Include="AndroidSubject.fs" />
+    <Compile Include="ContractTests.fs" />
+    <Compile Include="MappingTests.fs" />
+    <Compile Include="StatusTests.fs" />
+    <Compile Include="CodesTests.fs" />
+    <Compile Include="OfferTests.fs" />
+    <Compile Include="OpeningTests.fs" />
+    <Compile Include="StreamingTests.fs" />
+    <Compile Include="LifecycleTests.fs" />
+    <Compile Include="LossTests.fs" />
+    <Compile Include="TuningTests.fs" />
+    <Compile Include="AllocationTests.fs" />
+    <Compile Include="InteropTests.fs" />
+    <Compile Include="SelectionTests.fs" />
+    <Compile Include="TapTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

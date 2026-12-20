@@ -1,0 +1,3 @@
+let song =
+    melody |>
+    Phrase.tempo 124.0<bpm>

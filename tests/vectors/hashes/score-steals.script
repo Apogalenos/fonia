@@ -1,0 +1,14 @@
+engine 48000 3 480
+deliver start 1 0 1 1 pitch 0x43480000
+deliver start 2 1000 2 1 pitch 0x437a0000
+deliver start 3 2000 3 1 pitch 0x43960000
+deliver release 4 3000 2
+deliver start 5 4000 4 1 pitch 0x43af0000
+deliver start 6 6000 5 1 pitch 0x43c80000
+deliver start 7 6000 6 1 pitch 0x43e10000
+deliver start 8 9000 7 1 pitch 0x43fa0000
+deliver start 9 9000 8 1 pitch 0x44098000
+deliver release 10 11000 6
+deliver start 11 13400 9 1 pitch 0x44160000
+deliver start 12 13500 1 1 pitch 0x44228000
+advance 15000

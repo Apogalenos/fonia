@@ -1,0 +1,11 @@
+applied declare-bus 1 0 0 verb 5 main
+applied start 2 100 100 1 2
+applied route 3 100 100 1 bus:verb
+applied start 4 3000 3000 2 1
+applied route 5 3000 3000 2 bus:verb
+applied release 6 4000 4000 1
+applied start 7 5000 5000 3 4
+refused bus-in-use remove-bus 8 6000 6000 verb
+applied release 9 8000 8000 2
+refused bus-in-use remove-bus 10 9000 9000 verb
+applied remove-bus 11 10500 10500 verb

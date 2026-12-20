@@ -1,0 +1,31 @@
+open Fonia
+open Fonia.Music
+
+let lead =
+    Synth.saw Port.pitch
+    |> Filter.lowPass Port.cutoff (Q 0.8)
+    |> Synth.level 0.2
+    |> Delay.echo { Delay.dotted with Feedback = 0.45 }
+
+let riff =
+    [ A4, 0.5<beat>
+      C5, 0.5<beat>
+      E5, 1.0<beat>
+      D5, 2.0<beat> ]
+
+let brightness note =
+    match note with
+    | Octave octave when octave < 3 -> 800.0<Hz>
+    | Raised -> 2400.0<Hz>
+    | _ -> 1600.0<Hz>
+
+let melody =
+    [ for note, length in riff ->
+          Phrase.note lead note length
+          |> Phrase.setting Port.cutoff (brightness note) ]
+    |> Phrase.after
+    |> Phrase.repeat 4
+
+melody
+|> Phrase.tempo 124.0<bpm>
+|> Score.play

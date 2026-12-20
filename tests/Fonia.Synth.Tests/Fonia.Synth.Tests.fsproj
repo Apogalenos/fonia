@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks that the piped surface equals the patches built by hand with the five operators, and renders the reference patches to their stored hashes.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SurfaceTests.fs" />
+    <Compile Include="ReferenceSoundTests.fs" />
+    <Compile Include="BusInputTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

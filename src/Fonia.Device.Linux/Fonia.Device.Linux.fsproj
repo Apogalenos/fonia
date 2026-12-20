@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>The Linux backend: the device port over the PulseAudio client interface (served by PulseAudio and by PipeWire), with ALSA as the fallback, called through the system's own libraries by DllImport.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PulseStatus.fs" />
+    <Compile Include="AlsaStatus.fs" />
+    <Compile Include="AlsaSeam.fs" />
+    <Compile Include="PulseSeam.fs" />
+    <Compile Include="Faults.fs" />
+    <Compile Include="Latencies.fs" />
+    <Compile Include="Offer.fs" />
+    <Compile Include="Buffering.fs" />
+    <Compile Include="Pull.fs" />
+    <Compile Include="Pulse.fs" />
+    <Compile Include="PulseSystem.fs" />
+    <Compile Include="Alsa.fs" />
+    <Compile Include="AlsaSystem.fs" />
+    <Compile Include="Linux.fs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the Linux backend's logic over a fake of the system's calls: the offer, the buffering, the pull on the audio thread, the device's states and events, and the status tables.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device.Linux/Fonia.Device.Linux.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="LinuxSupport.fs" />
+    <Compile Include="FakePulse.fs" />
+    <Compile Include="PulseStatusTests.fs" />
+    <Compile Include="StatusCodeTests.fs" />
+    <Compile Include="FaultsTests.fs" />
+    <Compile Include="LatenciesTests.fs" />
+    <Compile Include="OfferTests.fs" />
+    <Compile Include="BufferingTests.fs" />
+    <Compile Include="PullTests.fs" />
+    <Compile Include="PulseOpenTests.fs" />
+    <Compile Include="PulsePlayingTests.fs" />
+    <Compile Include="PulseEventsTests.fs" />
+    <Compile Include="PulseFaultTests.fs" />
+    <Compile Include="PulseThreadTests.fs" />
+    <Compile Include="AlsaStatusTests.fs" />
+    <Compile Include="FakeAlsa.fs" />
+    <Compile Include="AlsaTests.fs" />
+    <Compile Include="AlsaEventsTests.fs" />
+    <Compile Include="LinuxSelectorTests.fs" />
+    <Compile Include="LinuxFaultTests.fs" />
+    <Compile Include="PulseSubject.fs" />
+    <Compile Include="AlsaSubject.fs" />
+    <Compile Include="ContractTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

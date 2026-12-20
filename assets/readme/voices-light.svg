@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 564" width="880" height="564" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
+<title id="t">Voices in real time, on one processor core and on all of them</title>
+<desc id="d">Intel Core i9-10900KF, ten cores. sine voices: 1,677 on one core, 14,446 on all cores; saw voices, each through a low-pass filter and an envelope: 938 on one core, 9,680 on all cores; frequency-modulated voices: 785 on one core, 7,944 on all cores; saw voices, each with an echo and a reverberation: 386 on one core, 909 on all cores; voices placed on an eight-channel layout: 97 on one core, 1,172 on all cores.</desc>
+<clipPath id="c"><rect width="880" height="564" rx="18"/></clipPath>
+<g clip-path="url(#c)"><rect width="880" height="564" fill="#f5f5f7"/>
+<text x="24" y="36" font-size="16" font-weight="700" fill="#1d1d1f">Voices in real time</text>
+<text x="24" y="58" font-size="12.5" fill="#6e6e73">Intel Core i9-10900KF, ten cores</text>
+<rect x="550" y="26" width="14" height="14" rx="7" fill="#0875EE"/><text x="570" y="38" font-size="12.5" fill="#1d1d1f">one core</text>
+<rect x="660" y="26" width="14" height="14" rx="7" fill="#7228B9"/><text x="680" y="38" font-size="12.5" fill="#1d1d1f">all cores, several engines</text>
+<text x="24" y="96" font-size="13.5" font-weight="600" fill="#1d1d1f">Sine voices</text>
+<rect x="24" y="106" width="74.3" height="18" rx="9" fill="#0875EE"/>
+<text x="110.3" y="120" font-size="15" font-weight="700" fill="#0875EE">1,677</text>
+<rect x="24" y="130" width="640.0" height="18" rx="9" fill="#7228B9"/>
+<text x="676.0" y="144" font-size="15" font-weight="700" fill="#7228B9">14,446</text>
+<text x="24" y="188" font-size="13.5" font-weight="600" fill="#1d1d1f">Saw voices, each through a low-pass filter and an envelope</text>
+<rect x="24" y="198" width="41.6" height="18" rx="9" fill="#0875EE"/>
+<text x="77.6" y="212" font-size="15" font-weight="700" fill="#0875EE">938</text>
+<rect x="24" y="222" width="428.9" height="18" rx="9" fill="#7228B9"/>
+<text x="464.9" y="236" font-size="15" font-weight="700" fill="#7228B9">9,680</text>
+<text x="24" y="280" font-size="13.5" font-weight="600" fill="#1d1d1f">Frequency-modulated voices</text>
+<rect x="24" y="290" width="34.8" height="18" rx="9" fill="#0875EE"/>
+<text x="70.8" y="304" font-size="15" font-weight="700" fill="#0875EE">785</text>
+<rect x="24" y="314" width="351.9" height="18" rx="9" fill="#7228B9"/>
+<text x="387.9" y="328" font-size="15" font-weight="700" fill="#7228B9">7,944</text>
+<text x="24" y="372" font-size="13.5" font-weight="600" fill="#1d1d1f">Saw voices, each with an echo and a reverberation</text>
+<rect x="24" y="382" width="17.1" height="18" rx="9" fill="#0875EE"/>
+<text x="53.1" y="396" font-size="15" font-weight="700" fill="#0875EE">386</text>
+<rect x="24" y="406" width="40.3" height="18" rx="9" fill="#7228B9"/>
+<text x="76.3" y="420" font-size="15" font-weight="700" fill="#7228B9">909</text>
+<text x="24" y="464" font-size="13.5" font-weight="600" fill="#1d1d1f">Voices placed on an eight-channel layout</text>
+<rect x="24" y="474" width="14.0" height="18" rx="9" fill="#0875EE"/>
+<text x="50.0" y="488" font-size="15" font-weight="700" fill="#0875EE">97</text>
+<rect x="24" y="498" width="51.9" height="18" rx="9" fill="#7228B9"/>
+<text x="87.9" y="512" font-size="15" font-weight="700" fill="#7228B9">1,172</text>
+</g>
+</svg>

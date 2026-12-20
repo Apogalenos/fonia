@@ -1,0 +1,1 @@
+# Components that touch effects only through simulated ports and must still give the same output for the same input.

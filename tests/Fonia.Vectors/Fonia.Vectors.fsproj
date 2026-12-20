@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Reads a stored reference vector through its manifest and verifies its checksum.</Description>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Manifest.fs" />
+    <Compile Include="Vector.fs" />
+    <Compile Include="StoredHash.fs" />
+  </ItemGroup>
+</Project>

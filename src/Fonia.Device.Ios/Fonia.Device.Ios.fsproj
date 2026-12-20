@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <IsPackable>true</IsPackable>
+    <PackageId>Fonia.Device.Ios</PackageId>
+    <Description>Fonia on iOS: play Fonia sounds through the system's own audio output, from managed code.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../Fonia.Device.CoreAudio/Fonia.Device.CoreAudio.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Seam.fs" />
+    <Compile Include="Session.fs" />
+    <Compile Include="Control.fs" />
+    <Compile Include="IosDevice.fs" />
+    <Compile Include="UnitSystem.fs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,396 @@
+{
+  "chord": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "sum-of-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "tail-zero": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "echo-release": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "silence-gap": {
+      "measured": 0,
+      "passed": true
+    },
+    "tail-nonzero": {
+      "measured": 1700,
+      "passed": true
+    },
+    "tail-zero": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "late-w1": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "distinct-hashes": {
+      "measured": 3,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "late-w2": {
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "distinct-hashes": {
+      "measured": 3,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "late-w3": {
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "distinct-hashes": {
+      "measured": 3,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "placed-chord": {
+    "bed-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "dry-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 5,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "held-places": {
+      "measured": 0,
+      "passed": true
+    },
+    "ranges": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "speed": {
+      "measured": 0,
+      "passed": true
+    },
+    "sum-of-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "table-facts": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "placed-glide": {
+    "bed-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "continuity": {
+      "measured": 0,
+      "passed": true
+    },
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "dry-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "held-places": {
+      "measured": 0,
+      "passed": true
+    },
+    "place-block": {
+      "measured": 0,
+      "passed": true
+    },
+    "ranges": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "speed": {
+      "measured": 0,
+      "passed": true
+    },
+    "table-facts": {
+      "measured": 0,
+      "passed": true
+    },
+    "without-refusals": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "placed-onechannel": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "table-facts": {
+      "measured": 0,
+      "passed": true
+    },
+    "without-refusals": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "placed-steals": {
+    "bed-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "continuity": {
+      "measured": 0,
+      "passed": true
+    },
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "dry-singles": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "held-places": {
+      "measured": 0,
+      "passed": true
+    },
+    "ranges": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "speed": {
+      "measured": 0,
+      "passed": true
+    },
+    "steal-fade": {
+      "measured": 0,
+      "passed": true
+    },
+    "table-facts": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "ramps": {
+    "continuity": {
+      "measured": 0,
+      "passed": true
+    },
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "pitch-block": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "refusals": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    },
+    "without-refusals": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "replace": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "steals": {
+    "capacity": {
+      "measured": 3,
+      "passed": true
+    },
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  }
+}

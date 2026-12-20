@@ -1,0 +1,8 @@
+engine 48000 8 480
+deliver start 1 0 1 1 pitch 0x4382d0a4
+deliver start 2 0 2 1 pitch 0x43a4d0a4
+deliver start 3 1000 3 1 pitch 0x43c40000 level 0x3f000000
+deliver release 4 5000 1
+deliver release 5 5000 2
+deliver release 6 6500 3
+advance 12000

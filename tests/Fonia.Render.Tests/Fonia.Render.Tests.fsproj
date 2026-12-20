@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the delay ring, the state and the step of the render against hand-written oracles and the reference renders.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="DelayRingSupport.fs" />
+    <Compile Include="DelayRingTests.fs" />
+    <Compile Include="DelayRingReferenceTests.fs" />
+    <Compile Include="FractionalReadTests.fs" />
+    <Compile Include="DelayRingAllocationTests.fs" />
+    <Compile Include="DelayRingInPlaceTests.fs" />
+    <Compile Include="../Fonia.Patch.Tests/DraftSupport.fs" Link="DraftSupport.fs" />
+    <Compile Include="../Fonia.Patch.Tests/PlanSupport.fs" Link="PlanSupport.fs" />
+    <Compile Include="RenderSupport.fs" />
+    <Compile Include="EffectSupport.fs" />
+    <Compile Include="StateTests.fs" />
+    <Compile Include="WorkspaceTests.fs" />
+    <Compile Include="StepTests.fs" />
+    <Compile Include="CallAllocationSupport.fs" />
+    <Compile Include="StepAllocationTests.fs" />
+    <Compile Include="DelayCallAllocationTests.fs" />
+    <Compile Include="DelayCallTests.fs" />
+    <Compile Include="KernelAgreementTests.fs" />
+    <Compile Include="../Fonia.Patch.Tests/PatchGen.fs" Link="PatchGen.fs" />
+    <Compile Include="ClosedPatchGen.fs" />
+    <Compile Include="ParameterPortStepTests.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="ParameterPortAllocationTests.fs" />
+    <Compile Include="DrivenOscillatorStepTests.fs" />
+    <Compile Include="ReferencePatches.fs" />
+    <Compile Include="ReferenceRenderTests.fs" />
+    <Compile Include="RenderTests.fs" />
+    <Compile Include="PositionInSecondsTests.fs" />
+    <Compile Include="BlockLengthTests.fs" />
+    <Compile Include="NewPrimitiveStepTests.fs" />
+    <Compile Include="NewPrimitiveBlockLengthTests.fs" />
+    <Compile Include="OperatorLoopTests.fs" />
+    <Compile Include="SampleSourceStepTests.fs" />
+    <Compile Include="../Fonia.Primitives.Tests/MovingReference.fs" Link="MovingReference.fs" />
+    <Compile Include="StoredThroughPatchTests.fs" />
+    <Compile Include="CutOffInHertzTests.fs" />
+    <Compile Include="AnyRateTests.fs" />
+    <Compile Include="FlowStepTests.fs" />
+    <Compile Include="FlowStepAllocationTests.fs" />
+    <Compile Include="../StringSupport/StringOracle.fs" Link="StringOracle.fs" />
+    <Compile Include="StringNodeTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/string/*" Link="vectors/string/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

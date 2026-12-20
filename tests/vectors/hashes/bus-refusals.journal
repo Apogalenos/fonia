@@ -1,0 +1,22 @@
+refused unknown-definition declare-bus 1 0 0 x 99 main
+refused not-a-bus-effect declare-bus 2 0 0 x 1 main
+refused unknown-bus declare-bus 3 0 0 x 5 bus:x
+refused unknown-bus declare-bus 4 0 0 x 5 bus:y
+applied declare-bus 5 0 0 x 5 main
+refused duplicate-bus declare-bus 6 10 10 x 5 main
+refused buses-full declare-bus 7 20 20 y 5 main
+refused unknown-instance route 8 30 30 7 bus:x
+applied placed-start 9 40 40 1 1 0x3fb99999a0000000 0x0000000000000000 0xbff0000000000000
+refused routed-placed route 10 50 50 1 bus:x
+applied start 11 60 60 2 1
+refused unknown-bus route 12 70 70 2 bus:z
+applied route 13 80 80 2 bus:x
+refused unknown-bus remove-bus 14 90 90 z
+refused bus-in-use remove-bus 15 100 100 x
+applied route 16 110 110 2 main
+applied remove-bus 17 120 120 x
+refused bus-not-sounding remove-bus 18 130 130 x
+refused bus-not-sounding route 19 140 140 2 bus:x
+applied start 20 150 150 3 5
+refused not-drivable set 21 160 160 3 bus-in 0x3f800000
+refused not-drivable start 22 170 170 4 5 bus-in 0x3f000000

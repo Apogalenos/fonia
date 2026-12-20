@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The short names of the units a user writes as literals: 440.0&lt;Hz&gt;, 0.3&lt;s&gt;, 8.0&lt;cent&gt;, 2.0&lt;beat&gt;, 124.0&lt;bpm&gt;. Measures only, nothing that depends on a sound.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Units.fs" />
+  </ItemGroup>
+</Project>

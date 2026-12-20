@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <Description>Checks the browser backend against a fake page and a model of the worklet: the ring's protocol, the pump, the engine played through them bit for bit, and the device's states. Nothing here opens a browser.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Fonia.Engine.Tests/EventSupport.fs" Link="EventSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/VoiceSupport.fs" Link="VoiceSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScriptReader.fs" Link="ScriptReader.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScoreSupport.fs" Link="ScoreSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ReferenceDefinitions.fs" Link="ReferenceDefinitions.fs" />
+    <Compile Include="../Fonia.Engine.Tests/EngineSupport.fs" Link="EngineSupport.fs" />
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="FakePage.fs" />
+    <Compile Include="BrowserSubject.fs" />
+    <Compile Include="ProtocolTests.fs" />
+    <Compile Include="PumpTests.fs" />
+    <Compile Include="EnginePullTests.fs" />
+    <Compile Include="BrowserDeviceTests.fs" />
+    <Compile Include="PumpAllocationTests.fs" />
+    <Compile Include="ScriptTests.fs" />
+    <Compile Include="SystemTests.fs" />
+    <Compile Include="ContractTests.fs" />
+    <Compile Include="NodeTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../../src/Fonia.Device.Browser/js/fonia-web-audio.js*" Link="js/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

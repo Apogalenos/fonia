@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>What a sound needs to know of a control in a window: its place in front of the listener and the pitch of its size, as pure functions of plain numbers. No toolkit is named here; a toolkit's package reads its controls and calls these.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Region.fs" />
+    <Compile Include="Position.fs" />
+    <Compile Include="Sizing.fs" />
+    <Compile Include="Pitching.fs" />
+  </ItemGroup>
+</Project>

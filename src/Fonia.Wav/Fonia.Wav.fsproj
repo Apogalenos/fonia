@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Reads the bytes of a WAV file into a recording, or a typed error, and writes a recording as the bytes of one.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="ChannelMask.fs" />
+    <Compile Include="Recording.fs" />
+    <Compile Include="WavReader.fs" />
+    <Compile Include="WavWriter.fs" />
+    <Compile Include="WavFile.fs" />
+  </ItemGroup>
+</Project>

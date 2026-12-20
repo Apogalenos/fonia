@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <NoWarn>$(NoWarn);9;51;NU1701</NoWarn>
+    <Description>The iOS backend's real session: the audio session and its notifications through the ios workload's managed bindings of AVFoundation. It needs the installed ios workload and is not in the solution build; the plain logic and the unit's calls are in Fonia.Device.Ios.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Device.Ios/Fonia.Device.Ios.fsproj" />
+    <ProjectReference Include="../Fonia.Device.CoreAudio/Fonia.Device.CoreAudio.fsproj" />
+    <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="SessionSystem.fs" />
+    <Compile Include="IosSystem.fs" />
+  </ItemGroup>
+</Project>

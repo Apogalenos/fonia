@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Sounds built from sources and stages that chain with the pipe operator, over the patch's five operators.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Wav/Fonia.Wav.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Synth.fs" />
+  </ItemGroup>
+</Project>

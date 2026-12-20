@@ -1,0 +1,5 @@
+let note = A4
+
+let notes = [ C5 ]
+
+notes |> printfn "%A"

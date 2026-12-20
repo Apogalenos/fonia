@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks that the examples of the surface are honest (every definition used, laid out by the house conventions) and that the written rules of the surface keep their own form, and that every block marked real, every block of the README and the approved piece compile and run.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Phrase/Fonia.Phrase.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+    <ProjectReference Include="../../src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="ExampleScan.fs" />
+    <Compile Include="Support.fs" />
+    <Compile Include="ExampleScanTests.fs" />
+    <Compile Include="SurfaceExamplesTests.fs" />
+    <Compile Include="RealBlocksTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="fixtures/**/*.txt" Link="fixtures/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

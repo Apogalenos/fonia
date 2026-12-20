@@ -1,0 +1,136 @@
+{
+  "chain-pluck": {
+    "echo-stage": {
+      "bound": 7.219522602055899e-08,
+      "measured": 3.2782554615362614e-08,
+      "passed": true
+    },
+    "low-pass-stage": {
+      "bound": 5.4163765146720985e-08,
+      "measured": 2.9759005926166537e-08,
+      "passed": true
+    },
+    "reverb-stage": {
+      "bound": 3.794912353493185e-05,
+      "measured": 6.49775922401119e-07,
+      "passed": true
+    },
+    "saw-closed-form": {
+      "bound": 3e-05,
+      "measured": 1.0160605112607968e-05,
+      "passed": true
+    }
+  },
+  "chain-recording": {
+    "chorus-stage": {
+      "bound": 7.1570598363418736e-06,
+      "measured": 5.368676165157238e-06,
+      "passed": true
+    },
+    "early-dry-exact": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    "reverb-stage": {
+      "bound": 5.141563943354692e-05,
+      "measured": 9.292549902895075e-07,
+      "passed": true
+    }
+  },
+  "chorus-bell": {
+    "chorus-stage": {
+      "bound": 9.360853811476197e-06,
+      "measured": 2.7107571764495297e-06,
+      "passed": true
+    },
+    "closed-form": {
+      "bound": 0.000488484958453986,
+      "measured": 0.0003844353419454327,
+      "passed": true
+    },
+    "early-dry-exact": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    }
+  },
+  "compressed-burst": {
+    "compressor-gain": {
+      "bound": 0.0003484197062127443,
+      "measured": 1.5027365581898877e-06,
+      "passed": true
+    },
+    "compressor-output": {
+      "bound": 0.0002475696242888612,
+      "measured": 5.918772832957941e-07,
+      "passed": true
+    },
+    "gain-at-most-one": {
+      "bound": 1.000000238418579,
+      "measured": 0.9954846501350403,
+      "passed": true
+    },
+    "output-within-input": {
+      "bound": 0.9842942319617265,
+      "measured": 0.705326497554779,
+      "passed": true
+    },
+    "reduction-3db": {
+      "bound": 0.7079457843841379,
+      "measured": 0.19878595945273114,
+      "passed": true
+    },
+    "zeros-preserved": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    }
+  },
+  "plucked-reverb": {
+    "pluck-closed-form": {
+      "bound": 6e-05,
+      "measured": 5.92295801848941e-07,
+      "passed": true
+    },
+    "pluck-tail-zero": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    "reverb-stage": {
+      "bound": 2.967000629012477e-05,
+      "measured": 7.007453359797466e-07,
+      "passed": true
+    }
+  },
+  "recording-echo": {
+    "early-equals-recording": {
+      "bound": 0.0,
+      "measured": 0.0,
+      "passed": true
+    },
+    "echo-stage": {
+      "bound": 9.806380444355911e-08,
+      "measured": 2.9802322387695312e-08,
+      "passed": true
+    }
+  },
+  "swept-saw": {
+    "cut-off-ramp": {
+      "bound": 2.9801722202036114e-08,
+      "measured": 8.46253500608185e-09,
+      "passed": true
+    },
+    "filter-against-double": {
+      "bound": 0.0005,
+      "measured": 2.128575353754769e-06,
+      "passed": true
+    },
+    "saw-closed-form": {
+      "bound": 3e-05,
+      "measured": 8.66731007898025e-06,
+      "passed": true
+    }
+  }
+}

@@ -1,0 +1,26 @@
+open Fonia
+open Fonia.Music
+
+let tone = Synth.sine Port.pitch |> Synth.envelope Envelope.pluck
+
+let riff =
+    [ A4, 0.5<beat>
+      C5, 0.5<beat>
+      E5, 1.0<beat>
+      D5, 2.0<beat> ]
+
+let melody = riff |> Phrase.notes tone |> Phrase.repeat 2
+
+let drums =
+    [ for beat in 0 .. 7 -> float beat * 1.0<beat>, Phrase.hit tone C1 ]
+    |> Phrase.at
+
+let song =
+    Phrase.together [ melody; drums ]
+    |> Phrase.tempo 124.0<bpm>
+
+let compiled = song |> Score.compile 48000<Hz>
+
+match compiled with
+| Ok found -> printfn "%d definitions, %d events" (List.length found.Sounds) (List.length found.Events)
+| Error faults -> printfn "refused: %A" faults

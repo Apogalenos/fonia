@@ -1,0 +1,4 @@
+open Fonia
+open Fonia.Music
+
+Synth.sawNote A4 |> Audio.play

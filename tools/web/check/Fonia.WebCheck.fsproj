@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Description>The play-and-capture check of the browser backend: a stored score played through the backend into an offline context and into a real-time one with a tap, and the samples the browser delivered compared with the render.</Description>
+    <WasmDebugLevel>0</WasmDebugLevel>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Render/Fonia.Render.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/Fonia.Engine.Tests/ScriptReader.fs" Link="ScriptReader.fs" />
+    <Compile Include="../../../tests/Fonia.Engine.Tests/ReferenceDefinitions.fs" Link="ReferenceDefinitions.fs" />
+    <Compile Include="Program.fs" />
+    <EmbeddedResource Include="../../../tests/vectors/hashes/score-chord.script" LogicalName="score-chord.script" />
+    <EmbeddedResource Include="../../../tests/vectors/hashes/score-echo-release.script" LogicalName="score-echo-release.script" />
+  </ItemGroup>
+</Project>

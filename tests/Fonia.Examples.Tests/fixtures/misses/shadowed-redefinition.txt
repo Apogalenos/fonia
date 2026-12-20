@@ -1,0 +1,5 @@
+let level = 1
+
+let level = 2
+
+level |> printfn "%d"

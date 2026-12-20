@@ -1,0 +1,162 @@
+# American spellings the guard refuses (ADR-0031 rule 1). Data for build.fsx; this file is not itself checked.
+# stem X  : X followed by -ize, -izes, -ized, -izing, -ization, -izations, -izer, -izers, -izable
+# yze X   : X followed by -yze, -yzes, -yzed, -yzing, -yzer, -yzers
+# word A B: the word A, with B as the British form
+stem organ
+stem optim
+stem serial
+stem deserial
+stem normal
+stem initial
+stem recogn
+stem minim
+stem maxim
+stem priorit
+stem material
+stem synchron
+stem summar
+stem util
+stem special
+stem real
+stem final
+stem categor
+stem custom
+stem author
+stem character
+stem standard
+stem parallel
+stem vector
+stem token
+stem sanit
+stem emphas
+stem stabil
+stem general
+stem central
+stem local
+stem amort
+stem random
+stem visual
+stem capital
+stem critic
+stem item
+stem harmon
+stem penal
+stem rational
+stem revolution
+stem scrutin
+stem symbol
+stem theor
+stem trivial
+stem neutral
+stem hypothes
+stem linear
+stem quant
+stem polar
+stem parameter
+stem parametr
+stem virtual
+stem operational
+stem incentiv
+stem anonym
+stem mobil
+stem memo
+stem canonical
+stem lexical
+stem modular
+stem decentral
+stem formal
+stem individual
+stem legal
+stem personal
+stem popular
+stem regular
+stem subsid
+stem minimal
+stem maximal
+stem opt
+stem equal
+stem energ
+stem familiar
+stem fossil
+stem global
+stem monet
+stem digit
+stem vapor
+stem crystall
+yze anal
+yze paral
+yze catal
+yze electrol
+yze hydrol
+word behavior behaviour
+word behaviors behaviours
+word behavioral behavioural
+word color colour
+word colors colours
+word colored coloured
+word coloring colouring
+word favor favour
+word favors favours
+word favored favoured
+word favorite favourite
+word favorable favourable
+word honor honour
+word honors honours
+word honored honoured
+word labor labour
+word neighbor neighbour
+word neighbors neighbours
+word flavor flavour
+word rumor rumour
+word endeavor endeavour
+word humor humour
+word center centre
+word centers centres
+word centered centred
+word fiber fibre
+word liter litre
+word catalog catalogue
+word catalogs catalogues
+word cataloged catalogued
+word license licence
+word licenses licences
+word modeling modelling
+word modeled modelled
+word modeler modeller
+word labeled labelled
+word labeling labelling
+word canceled cancelled
+word canceling cancelling
+word traveled travelled
+word traveling travelling
+word leveled levelled
+word leveling levelling
+word signaling signalling
+word signaled signalled
+word marshaling marshalling
+word marshaled marshalled
+word totaled totalled
+word fueled fuelled
+word channeled channelled
+word tunneling tunnelling
+word funneled funnelled
+word defense defence
+word offense offence
+word pretense pretence
+word gray grey
+word judgment judgement
+word judgments judgements
+word acknowledgment acknowledgement
+word acknowledgments acknowledgements
+word aging ageing
+word fulfill fulfil
+word fulfills fulfils
+word fulfillment fulfilment
+word enrollment enrolment
+word installment instalment
+word skeptical sceptical
+word maneuver manoeuvre
+word toward towards
+word artifact artefact
+word artifacts artefacts
+word analog analogue

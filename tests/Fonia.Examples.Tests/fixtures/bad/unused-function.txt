@@ -1,0 +1,6 @@
+let brightness note =
+    match note with
+    | Octave octave when octave < 3 -> 800.0<Hz>
+    | _ -> 1600.0<Hz>
+
+let riff = [ A4, 0.5<beat>; C5, 0.5<beat> ]

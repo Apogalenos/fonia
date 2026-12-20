@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks that the effects and filters equal the patches built by hand with the five operators, render to their stored hashes, and report every faulty parameter from compile.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Fonia.Render.Tests/DelayRingSupport.fs" Link="DelayRingSupport.fs" />
+    <Compile Include="../Fonia.Patch.Tests/DraftSupport.fs" Link="DraftSupport.fs" />
+    <Compile Include="../Fonia.Patch.Tests/PlanSupport.fs" Link="PlanSupport.fs" />
+    <Compile Include="../Fonia.Render.Tests/RenderSupport.fs" Link="RenderSupport.fs" />
+    <Compile Include="../Fonia.Render.Tests/EffectSupport.fs" Link="EffectSupport.fs" />
+    <Compile Include="../Fonia.Render.Tests/ReferencePatches.fs" Link="ReferencePatches.fs" />
+    <Compile Include="SurfaceTests.fs" />
+    <Compile Include="StoredHashTests.fs" />
+    <Compile Include="WholePatchTests.fs" />
+    <Compile Include="HandTables.fs" />
+    <Compile Include="EffectReference.fs" />
+    <Compile Include="ModulationReference.fs" />
+    <Compile Include="EchoTests.fs" />
+    <Compile Include="TremoloTests.fs" />
+    <Compile Include="ModulatedDelayTests.fs" />
+    <Compile Include="ReverberationTests.fs" />
+    <Compile Include="InputFedHashTests.fs" />
+    <Compile Include="WholeEffectTests.fs" />
+    <Compile Include="ChainTests.fs" />
+    <Compile Include="AnyRateTests.fs" />
+    <Compile Include="FlowInSoundTests.fs" />
+    <Compile Include="FlowAgainstOlderTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/effects/*" Link="vectors/effects/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../vectors/MANIFEST.sha256" Link="vectors/MANIFEST.sha256" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

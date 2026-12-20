@@ -1,0 +1,5 @@
+let label = 1
+
+let text = "label"
+
+text |> printfn "%s"

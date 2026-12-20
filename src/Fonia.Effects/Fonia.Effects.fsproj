@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Effects and filters as functions from their parameters and a patch to a patch, built with the patch's five operators.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Echo.fs" />
+    <Compile Include="Comb.fs" />
+    <Compile Include="Tremolo.fs" />
+    <Compile Include="ModulatedDelay.fs" />
+    <Compile Include="Reverberation.fs" />
+    <Compile Include="Distortion.fs" />
+    <Compile Include="Dynamics.fs" />
+    <Compile Include="Filter.fs" />
+    <Compile Include="StateVariable.fs" />
+  </ItemGroup>
+</Project>

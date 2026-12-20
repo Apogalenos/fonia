@@ -1,0 +1,88 @@
+{
+  "bus-chain": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "bus-echo": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "faults": {
+      "measured": 1,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "bus-refusals": {
+    "cuts": {
+      "measured": 0,
+      "passed": true
+    },
+    "determinism": {
+      "measured": 0,
+      "passed": true
+    },
+    "hand-derived": {
+      "measured": 0,
+      "passed": true
+    },
+    "replay": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "old-stored-files": {
+    "unchanged": {
+      "measured": 0,
+      "passed": true
+    }
+  },
+  "s64-equalities": {
+    "bus-chain-hand": {
+      "measured": 0,
+      "passed": true
+    },
+    "minus-zero": {
+      "measured": 0,
+      "passed": true
+    },
+    "single-voice": {
+      "measured": 0,
+      "passed": true
+    },
+    "two-voices": {
+      "measured": 0,
+      "passed": true
+    }
+  }
+}

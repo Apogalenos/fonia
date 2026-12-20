@@ -1,0 +1,22 @@
+applied start 1 0 0 1 1 pitch 0x43960000
+applied start 2 1000 1000 2 1 pitch 0x43c80000
+refused unknown-instance set 3 2000 2000 9 pitch 0x43fa0000
+refused unknown-parameter set 4 2500 2500 1 detune 0x3f000000
+refused out-of-range set 5 3000 3000 1 pitch 0x46ea6000
+refused out-of-range set 6 3200 3200 1 pitch 0x7fc00000
+refused out-of-range ramp 7 3300 3300 1 level 0x7f800000 100
+refused duplicate-identity start 8 3500 3500 1 1
+refused unknown-definition start 9 4000 4000 5 99
+refused unknown-definition replace 10 4500 4500 99 tone2
+refused unknown-parameter start 11 5000 5000 6 1 pitch 0x43960000 detune 0x3f800000
+refused out-of-range start 12 5200 5200 7 1 pitch 0x471c4000
+applied release 13 6000 6000 2
+refused not-sounding release 14 6100 6100 2
+applied set 15 6200 6200 2 pitch 0x43cd0000
+refused unknown-instance release 16 6300 6300 8
+refused unknown-instance set 17 9000 9000 2 pitch 0x43cd0000
+applied start 18 9500 9500 2 1 pitch 0x43d20000
+refused unknown-instance set 19 10500 10500 3 pitch 0x43e10000
+applied start 20 10500 10500 3 1 pitch 0x43af0000
+applied start 21 11000 11000 4 1 pitch 0x43be0000
+applied set 22 11000 11000 4 pitch 0x43fa0000

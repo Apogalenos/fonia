@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The numerical kernels: the integer phase, the cut-off, sums of fixed shape and the application of a body to a block.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Phase.fs" />
+    <Compile Include="CutOff.fs" />
+    <Compile Include="FixedSum.fs" />
+    <Compile Include="BlockApplication.fs" />
+    <Compile Include="Bessel.fs" />
+    <Compile Include="ModifiedBessel.fs" />
+    <Compile Include="ModulationSpectrum.fs" />
+    <Compile Include="Horner.fs" />
+    <Compile Include="SineCoefficients.fs" />
+    <Compile Include="Sine.fs" />
+    <Compile Include="PhaseSine.fs" />
+    <Compile Include="PowerOfTwoCoefficients.fs" />
+    <Compile Include="PowerOfTwo.fs" />
+    <Compile Include="HyperbolicTangentCoefficients.fs" />
+    <Compile Include="HyperbolicTangent.fs" />
+    <Compile Include="TangentCoefficients.fs" />
+    <Compile Include="Tangent.fs" />
+    <Compile Include="BinaryLogarithmCoefficients.fs" />
+    <Compile Include="BinaryLogarithm.fs" />
+    <Compile Include="ArcSineCoefficients.fs" />
+    <Compile Include="ArcSine.fs" />
+    <Compile Include="StringLoop.fs" />
+  </ItemGroup>
+</Project>

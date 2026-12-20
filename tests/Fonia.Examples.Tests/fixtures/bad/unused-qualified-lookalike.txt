@@ -1,0 +1,5 @@
+let pitch = 440.0<Hz>
+
+let song = Synth.saw Port.pitch
+
+song |> Score.play

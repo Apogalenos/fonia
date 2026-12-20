@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TieredPGO>false</TieredPGO>
+    <Description>Checks a written score rendered to the bytes of a WAV file: the header and the data, every encoding and layout it offers, and the equality of the file with the samples of the stored score.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Files/Fonia.Files.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../Fonia.Engine.Tests/EventSupport.fs" Link="EventSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/VoiceSupport.fs" Link="VoiceSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScriptReader.fs" Link="ScriptReader.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScoreSupport.fs" Link="ScoreSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ReferenceDefinitions.fs" Link="ReferenceDefinitions.fs" />
+    <Compile Include="../Fonia.Engine.Tests/EngineSupport.fs" Link="EngineSupport.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ReadmeScore.fs" Link="ReadmeScore.fs" />
+    <Compile Include="../Fonia.Engine.Tests/ScoreFileTests.fs" Link="ScoreFileTests.fs" />
+    <Compile Include="SpeakerFileTests.fs" />
+    <Compile Include="ScoreLayoutFileTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/hashes/*" Link="vectors/hashes/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,76 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <Description>Checks the primitives' kernels against closed forms, stored vectors and their own scalar forms.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Analysis/Fonia.Analysis.fsproj" />
+    <ProjectReference Include="../Fonia.Vectors/Fonia.Vectors.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../AllocationSupport/Allocation.fs" Link="Allocation.fs" />
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="ExactSupport.fs" />
+    <Compile Include="PhaseIncrementTests.fs" />
+    <Compile Include="RampTests.fs" />
+    <Compile Include="PhaseOffsetTests.fs" />
+    <Compile Include="StoredVectors.fs" />
+    <Compile Include="EffectSupport.fs" />
+    <Compile Include="SineOscillatorTests.fs" />
+    <Compile Include="PhaseModulationTests.fs" />
+    <Compile Include="ProductTests.fs" />
+    <Compile Include="SumTests.fs" />
+    <Compile Include="EnvelopeTests.fs" />
+    <Compile Include="EnvelopeSegmentsTests.fs" />
+    <Compile Include="EnvelopeCursorTests.fs" />
+    <Compile Include="AdditiveBankTests.fs" />
+    <Compile Include="SineOscillatorHashTests.fs" />
+    <Compile Include="PhaseModulationHashTests.fs" />
+    <Compile Include="NoiseTests.fs" />
+    <Compile Include="NoisePropertyTests.fs" />
+    <Compile Include="NoiseFaultTests.fs" />
+    <Compile Include="NoiseHashTests.fs" />
+    <Compile Include="ProductHashTests.fs" />
+    <Compile Include="SumHashTests.fs" />
+    <Compile Include="EnvelopeHashTests.fs" />
+    <Compile Include="AdditiveBankHashTests.fs" />
+    <Compile Include="ShapeSupport.fs" />
+    <Compile Include="ShapeSpectra.fs" />
+    <Compile Include="StepResidualTests.fs" />
+    <Compile Include="SawTests.fs" />
+    <Compile Include="PulseTests.fs" />
+    <Compile Include="TriangleTests.fs" />
+    <Compile Include="AliasMeasure.fs" />
+    <Compile Include="AliasMeasureTests.fs" />
+    <Compile Include="ShapeHashTests.fs" />
+    <Compile Include="DrivenSupport.fs" />
+    <Compile Include="DrivenOscillatorTests.fs" />
+    <Compile Include="ShaperTests.fs" />
+    <Compile Include="QuantiserTests.fs" />
+    <Compile Include="HoldTests.fs" />
+    <Compile Include="BiquadCoefficientsTests.fs" />
+    <Compile Include="BiquadTests.fs" />
+    <Compile Include="MovingReference.fs" />
+    <Compile Include="StateVariableFilterTests.fs" />
+    <Compile Include="GainCurveTests.fs" />
+    <Compile Include="DurationTests.fs" />
+    <Compile Include="LevelFollowerTests.fs" />
+    <Compile Include="MovingCutOffTests.fs" />
+    <Compile Include="TailCallTests.fs" />
+    <Compile Include="OnePoleTests.fs" />
+    <Compile Include="OnePoleHashTests.fs" />
+    <Compile Include="OnePoleHertzTests.fs" />
+    <Compile Include="SampleSourceTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="../vectors/**/*" Link="vectors/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

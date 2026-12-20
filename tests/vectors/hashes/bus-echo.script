@@ -1,0 +1,13 @@
+engine 48000 8 480 buses 2
+deliver declare-bus 1 0 verb 5 main
+deliver start 2 100 1 2
+deliver route 3 100 1 bus:verb
+deliver start 4 3000 2 1
+deliver route 5 3000 2 bus:verb
+deliver release 6 4000 1
+deliver start 7 5000 3 4
+deliver remove-bus 8 6000 verb
+deliver release 9 8000 2
+deliver remove-bus 10 9000 verb
+deliver remove-bus 11 10500 verb
+advance 12000

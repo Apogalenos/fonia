@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>iossimulator-x64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationId>com.fonia.iosplay</ApplicationId>
+    <NoWarn>$(NoWarn);9;51;NU1701</NoWarn>
+    <Description>Plays the reference score through the iOS backend in the simulator and compares what the callback left for the system with the offline render.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fonia.Device.Ios.System/Fonia.Device.Ios.System.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device.Ios/Fonia.Device.Ios.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device.CoreAudio/Fonia.Device.CoreAudio.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Output/Fonia.Output.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Place/Fonia.Place.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../../../tests/Fonia.Engine.Tests/ReadmeScore.fs" Link="ReadmeScore.fs" />
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

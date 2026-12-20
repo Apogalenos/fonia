@@ -1,0 +1,4 @@
+let lead = Synth.saw Port.pitch
+let pad  = Synth.sine Port.pitch
+
+[ lead; pad ] |> Phrase.together

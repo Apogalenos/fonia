@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>Checks that each stage of a sound of the surface compiles to the patch the older functions build, that the ports and settings equal the older ones, and that every example of the documentation compiles and runs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Effects/Fonia.Effects.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />
+    <Compile Include="../SoundRenderSupport/RenderSound.fs" Link="RenderSound.fs" />
+    <Compile Include="Support.fs" />
+    <Compile Include="OnlyFoniaOpened.fs" />
+    <Compile Include="PortTests.fs" />
+    <Compile Include="OscillatorTests.fs" />
+    <Compile Include="FilterTests.fs" />
+    <Compile Include="DetuneTests.fs" />
+    <Compile Include="LiftTests.fs" />
+    <Compile Include="LevelTests.fs" />
+    <Compile Include="EnvelopeTests.fs" />
+    <Compile Include="DelayTests.fs" />
+    <Compile Include="ReverbTests.fs" />
+    <Compile Include="LengthTests.fs" />
+    <Compile Include="WetTests.fs" />
+    <Compile Include="StrengthTests.fs" />
+    <Compile Include="FaultTests.fs" />
+    <Compile Include="EaseTests.fs" />
+    <Compile Include="FlowTests.fs" />
+    <Compile Include="LayerTests.fs" />
+    <Compile Include="SteerTests.fs" />
+    <Compile Include="ApprovedLinesTests.fs" />
+    <Compile Include="FlowOnlyFoniaOpened.fs" />
+    <Compile Include="FlowMistakeTests.fs" />
+    <Compile Include="BendMistakeTests.fs" />
+    <Compile Include="DocumentedExampleTests.fs" />
+    <Compile Include="MistakeTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="negative/*.fsx" CopyToOutputDirectory="PreserveNewest" Link="negative/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

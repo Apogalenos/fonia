@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="../AllocationSupport/Allocation.props" />
+  <PropertyGroup>
+    <TieredCompilation>false</TieredCompilation>
+    <NoWarn>$(NoWarn);9</NoWarn>
+    <Description>Checks the iOS backend against a fake of the system's calls: the opening and its undoing, the grant from the unit's hardware side and not the session's claim, the lifecycle, the callback on every block size, interruptions, route changes and what the callback allocates. Nothing here opens a real session or unit.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia.Device.Ios/Fonia.Device.Ios.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device.CoreAudio/Fonia.Device.CoreAudio.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AllocationCollection.fs" />
+    <Compile Include="FakeSystem.fs" />
+    <Compile Include="SessionTests.fs" />
+    <Compile Include="MappingTests.fs" />
+    <Compile Include="OpeningTests.fs" />
+    <Compile Include="LifecycleTests.fs" />
+    <Compile Include="CallbackTests.fs" />
+    <Compile Include="EdgeFaultTests.fs" />
+    <Compile Include="InterruptionTests.fs" />
+    <Compile Include="RouteChangeTests.fs" />
+    <Compile Include="CallbackAllocationTests.fs" />
+    <Compile Include="ContractTests.fs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FsCheck.Xunit" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+</Project>

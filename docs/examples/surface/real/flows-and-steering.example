@@ -1,0 +1,20 @@
+open Fonia
+open Fonia.Music
+
+let swell =
+    Flow.towards 4000.0<Hz>
+    |> Flow.lastingBeats 8.0<beat>
+    |> Flow.ease Ease.smooth
+
+let wobble =
+    Flow.sine 5.0<Hz>
+    |> Flow.scale 3.0<Hz>
+
+let vibrato = Layer.named "vibrato"
+
+let steering =
+    [ 0.0<beat>, Steer.towards Port.cutoff swell
+      8.0<beat>, Steer.modulate Port.pitch vibrato wobble
+      12.0<beat>, Steer.unmodulate Port.pitch vibrato ]
+
+printfn "%d acts" (List.length steering)

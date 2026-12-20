@@ -1,0 +1,27 @@
+# Components that must stay pure (Golden Points 1 to 3): no file, network, thread, clock or randomness API outside a
+# port, no runtime code generation, no P/Invoke. One component (its folder name under src/) per line.
+Fonia.Wav
+Fonia.Analysis
+Fonia.Measures
+Fonia.Kernels
+Fonia.Primitives
+Fonia.Patch
+Fonia.Render
+Fonia.Synth
+Fonia.Effects
+Fonia.Engine
+Fonia.Output
+Fonia.Place
+Fonia.Files
+Fonia.Flow
+Fonia.Units
+Fonia.Music
+Fonia.Search
+Fonia.Resample
+Fonia.Features
+Fonia.Loss
+Fonia.Surface
+Fonia.Interface
+Fonia.SystemSounds
+Fonia.Phrase
+Fonia.Fit

@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The state of a render and its step: the delay line as a persistent ring of shared blocks, the state of one instance, the workspace, the step and render.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Fonia.Render.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="DelayRing.fs" />
+    <Compile Include="Words.fs" />
+    <Compile Include="State.fs" />
+    <Compile Include="SlotFills.fs" />
+    <Compile Include="Workspace.fs" />
+    <Compile Include="PortBlocks.fs" />
+    <Compile Include="Stepping.fs" />
+    <Compile Include="Render.fs" />
+  </ItemGroup>
+</Project>

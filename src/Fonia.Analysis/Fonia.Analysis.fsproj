@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The Fourier transform, the Hann window and short-time spectra, in double precision.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Fourier.fs" />
+    <Compile Include="FourierPlan.fs" />
+    <Compile Include="Window.fs" />
+    <Compile Include="Spectrogram.fs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,24 @@
+engine 48000 4 480 voices buses 1
+deliver declare-bus 1 0 x 99 main
+deliver declare-bus 2 0 x 1 main
+deliver declare-bus 3 0 x 5 bus:x
+deliver declare-bus 4 0 x 5 bus:y
+deliver declare-bus 5 0 x 5 main
+deliver declare-bus 6 10 x 5 main
+deliver declare-bus 7 20 y 5 main
+deliver route 8 30 7 bus:x
+deliver placed-start 9 40 1 1 0x3fb99999a0000000 0x0000000000000000 0xbff0000000000000
+deliver route 10 50 1 bus:x
+deliver start 11 60 2 1
+deliver route 12 70 2 bus:z
+deliver route 13 80 2 bus:x
+deliver remove-bus 14 90 z
+deliver remove-bus 15 100 x
+deliver route 16 110 2 main
+deliver remove-bus 17 120 x
+deliver remove-bus 18 130 x
+deliver route 19 140 2 bus:x
+deliver start 20 150 3 5
+deliver set 21 160 3 bus-in 0x3f800000
+deliver start 22 170 4 5 bus-in 0x3f000000
+advance 6000

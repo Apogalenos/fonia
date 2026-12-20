@@ -1,0 +1,3 @@
+let (|Loud|) level = level > 1.0
+
+let quiet = 1

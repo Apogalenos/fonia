@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <RuntimeIdentifier>iossimulator-x64</RuntimeIdentifier>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationId>com.fonia.iosprobe</ApplicationId>
+    <NoWarn>$(NoWarn);9;51;202;NU1701</NoWarn>
+    <Description>The iOS audio probe: what the audio session and the output unit report, and what a render callback does on the runtime iOS uses; it plays nothing.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

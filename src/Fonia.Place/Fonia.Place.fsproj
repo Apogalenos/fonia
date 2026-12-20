@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>The place of a sound: pan laws, the panner, distance models, as functions from a place to gains, and the layout of loudspeakers.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="PanLaw.fs" />
+    <Compile Include="Distance.fs" />
+    <Compile Include="Direction.fs" />
+    <Compile Include="Panner.fs" />
+    <Compile Include="Arc.fs" />
+    <Compile Include="Hull.fs" />
+    <Compile Include="SpeakerBase.fs" />
+    <Compile Include="Layout.fs" />
+    <Compile Include="Projection.fs" />
+    <Compile Include="Pose.fs" />
+    <Compile Include="PoseClock.fs" />
+    <Compile Include="Trajectory.fs" />
+    <Compile Include="EarDelay.fs" />
+    <Compile Include="DryBlock.fs" />
+    <Compile Include="DryStore.fs" />
+    <Compile Include="HeadRenderer.fs" />
+    <Compile Include="SpeakerRenderer.fs" />
+  </ItemGroup>
+</Project>

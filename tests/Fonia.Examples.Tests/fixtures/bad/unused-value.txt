@@ -1,0 +1,3 @@
+let tempo = 124.0<bpm>
+
+let length = 2.0<beat>

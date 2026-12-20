@@ -1,0 +1,9 @@
+# Components under src/ whose arithmetic is a numerical kernel (ADR-0002): one component (its folder name under src/)
+# per line. In these, the guard refuses Math., MathF., fused multiply-add and the vector transcendentals, so that a
+# result never depends on the platform's libm or on a fused instruction. This file is empty until a kernel component
+# exists.
+Fonia.Kernels
+Fonia.Primitives
+Fonia.Place
+Fonia.Flow
+Fonia.Resample

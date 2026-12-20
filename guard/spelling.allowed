@@ -1,0 +1,47 @@
+# Names that keep their owner's spelling (CONTRIBUTING.md "British spelling"). One per line:
+#   Token            allowed anywhere
+#   path Token       allowed only in that file
+# Words in ALL CAPITALS are always allowed.
+PackageLicenseExpression
+Initialize
+Finalize
+tests/Fonia.Measures.Tests/DistancesTests.fs Globalization
+src/Fonia.Measures/Verdict.fs Globalization
+tests/Fonia.Measures.Tests/VerdictTests.fs Globalization
+tests/Fonia.Acceptance/Harness.fs Globalization
+src/Fonia.Patch/Print.fs Globalization
+tools/filter_report.fsx Globalization
+tests/Fonia.Primitives.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Render.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Engine.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Output.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Device.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Place.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Place.Tests/PlaceSupport.fs Globalization
+tests/Fonia.Flow.Tests/AllocationCollection.fs Parallelization
+src/Fonia.Flow/Sketch.fs Globalization
+tests/Fonia.Loss.Independence/Tables.fs Globalization
+tests/Fonia.Loss.Independence/Report.fs Globalization
+tools/web/Drive.fsx Serializer
+tools/web/Drive.fsx Serialize
+tools/web/Drive.fsx Canceled
+tests/Fonia.Device.CoreAudio.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Device.Ios.Tests/AllocationCollection.fs Parallelization
+tests/Fonia.Device.Ios.Tests/LifecycleTests.fs Finalizers
+src/Fonia.Device.Ios.System/SessionSystem.fs Center
+tests/Fonia.Device.Windows.Tests/AllocationCollection.fs Parallelization
+tools/web/DriveFirefox.fsx Serializer
+tools/web/DriveFirefox.fsx Serialize
+tools/web/DriveFirefox.fsx Canceled
+tests/Fonia.Device.Android.Tests/AllocationCollection.fs Parallelization
+src/Fonia.Device.Ios/Control.fs Center
+tests/Fonia.Device.Ios.Tests/MappingTests.fs Center
+src/Fonia.Fit.Host/HostArguments.fs Globalization
+tests/Fonia.Fit.Scatter/ScatterTable.fs Globalization
+tests/Fonia.Fit.Tuning/Report.fs Globalization
+tests/Fonia.Fit.Tuning/Phases.fs Globalization
+tests/Fonia.Fit.Tuning/Program.fs Globalization
+tests/Fonia.Fit.Tuning/StoredFits.fs Globalization
+tests/Fonia.Fit.Tuning/Audit.fs Globalization
+tests/Fonia.CSharp.Tests/Support.cs Initializer
+benchmarks/Fonia.Cores/Program.fs Globalization

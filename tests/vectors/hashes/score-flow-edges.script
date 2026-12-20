@@ -1,0 +1,13 @@
+engine 48000 8 480
+deliver start 1 0 1 1 level 0x80000000 pitch 0x435c0000
+deliver flow 2 1000 1 level base none 1:1 0109000000000000e03f7b14ae47e17a843f00
+deliver ramp 3 2000 1 pitch 0x43dc0000 2000
+deliver flow 4 3000 1 pitch base hertz 1:1 01000000000000c07240
+deliver flow 5 3500 1 pitch base hertz 1:1 0101000000000000594000000000000069407b14ae47e17a843f00
+deliver flow 6 4000 1 pitch base hertz 1:1 01090000000000406f407b14ae47e17a843f00
+deliver set 7 4500 1 level 0xff61b1e6
+deliver flow 8 5000 1 level base none 1:1 01098af221bf3c36ec477b14ae47e17a843f00
+deliver flow 9 5500 1 pitch base hertz 1:1 0101000000000000594000000000004cdd407b14ae47e17a843f00
+deliver flow 10 6000 1 level mod:wobble none 1:1 0100b1a1162ad3cef247
+deliver release 11 7000 1
+advance 8000

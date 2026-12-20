@@ -1,0 +1,3 @@
+let low, high = 1.0, 2.0
+
+low + high |> printfn "%f"

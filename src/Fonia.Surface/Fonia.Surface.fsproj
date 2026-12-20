@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <Description>What a user types to make a sound: standard ports, sounds as data in a pipe, units as literals, settings as records; compiled to a patch by the older functions. A user opens only Fonia.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
+    <ProjectReference Include="../Fonia.Synth/Fonia.Synth.fsproj" />
+    <ProjectReference Include="../Fonia.Effects/Fonia.Effects.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Port.fs" />
+    <Compile Include="Envelope.fs" />
+    <Compile Include="Settings.fs" />
+    <Compile Include="Sound.fs" />
+    <Compile Include="Synth.fs" />
+    <Compile Include="Filter.fs" />
+    <Compile Include="Delay.fs" />
+    <Compile Include="Reverb.fs" />
+    <Compile Include="Strength.fs" />
+    <Compile Include="Movement.fs" />
+    <Compile Include="Ease.fs" />
+    <Compile Include="Flow.fs" />
+    <Compile Include="Layer.fs" />
+    <Compile Include="Act.fs" />
+    <Compile Include="Steer.fs" />
+  </ItemGroup>
+</Project>

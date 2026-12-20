@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', 'Segoe UI', Arial, sans-serif">
+<title id="t">The axes of a place</title>
+<desc id="d">To the right is the first number, up is the second, towards the viewer is the third, so straight ahead is a negative third number. The unit is the metre.</desc>
+<clipPath id="c"><rect width="880" height="420" rx="18"/></clipPath>
+<g clip-path="url(#c)"><rect width="880" height="420" fill="#1c1c1e"/>
+<text x="24" y="34" font-size="12" font-weight="700" fill="#a1a1a6" text-anchor="start" letter-spacing="0.6">WHERE A SOUND IS: THREE NUMBERS IN METRES</text>
+<line x1="15.6" y1="312.9" x2="202.5" y2="545.0" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="15.6" y1="312.9" x2="354.5" y2="231.7" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="81.4" y1="297.2" x2="289.7" y2="510.9" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="37.8" y1="340.5" x2="388.8" y2="250.6" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="143.0" y1="282.4" x2="368.8" y2="479.8" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="62.7" y1="371.4" x2="426.5" y2="271.3" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="200.8" y1="268.6" x2="441.0" y2="451.5" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="90.9" y1="406.3" x2="468.2" y2="294.1" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="255.1" y1="255.6" x2="507.1" y2="425.6" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="122.9" y1="446.1" x2="514.4" y2="319.5" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="306.3" y1="243.3" x2="568.0" y2="401.8" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="159.8" y1="491.9" x2="566.0" y2="347.9" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="354.5" y1="231.7" x2="624.1" y2="379.8" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="202.5" y1="545.0" x2="624.1" y2="379.8" stroke="#3a3a3c" stroke-width="1" stroke-opacity="1.00" stroke-linecap="round"/>
+<line x1="300.0" y1="270.0" x2="300.0" y2="344.2" stroke="#a1a1a6" stroke-width="1" stroke-opacity="0.70" stroke-dasharray="2 3" stroke-linecap="round"/>
+<ellipse cx="300.0" cy="344.2" rx="4.0" ry="2.0" fill="#a1a1a6" fill-opacity="0.45"/>
+<circle cx="300.0" cy="270.0" r="11.0" fill="#262628" stroke="#f5f5f7" stroke-width="2"/>
+<line x1="300.0" y1="270.0" x2="275.0" y2="253.7" stroke="#f5f5f7" stroke-width="2.2" stroke-opacity="1.00" stroke-linecap="round"/>
+<circle cx="275.0" cy="253.7" r="3.0" fill="#f5f5f7"/>
+<line x1="300.0" y1="270.0" x2="441.6" y2="234.0" stroke="#50D5FF" stroke-width="3" stroke-opacity="1.00" stroke-linecap="round"/>
+<path d="M441.6 234.0 l-9.6 7.3 M441.6 234.0 l-11.9 -1.8" stroke="#50D5FF" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="357.4" cy="255.4" r="3.5" fill="#50D5FF"/>
+<circle cx="411.0" cy="241.8" r="3.5" fill="#50D5FF"/>
+<line x1="300.0" y1="270.0" x2="300.0" y2="90.1" stroke="#C77AF4" stroke-width="3" stroke-opacity="1.00" stroke-linecap="round"/>
+<path d="M300.0 90.1 l4.7 11.1 M300.0 90.1 l-4.7 11.1" stroke="#C77AF4" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="300.0" cy="204.1" r="3.5" fill="#C77AF4"/>
+<circle cx="300.0" cy="134.2" r="3.5" fill="#C77AF4"/>
+<line x1="300.0" y1="270.0" x2="412.7" y2="343.3" stroke="#67FFF2" stroke-width="3" stroke-opacity="1.00" stroke-linecap="round"/>
+<path d="M412.7 343.3 l-11.8 -2.1 M412.7 343.3 l-6.7 -9.9" stroke="#67FFF2" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="339.3" cy="295.6" r="3.5" fill="#67FFF2"/>
+<circle cx="383.4" cy="324.3" r="3.5" fill="#67FFF2"/>
+<line x1="300.0" y1="270.0" x2="215.7" y2="215.1" stroke="#a1a1a6" stroke-width="3" stroke-opacity="1.00" stroke-linecap="round"/>
+<path d="M215.7 215.1 l11.8 2.1 M215.7 215.1 l6.7 9.9" stroke="#a1a1a6" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle cx="264.9" cy="247.1" r="3.5" fill="#a1a1a6"/>
+<circle cx="233.2" cy="226.5" r="3.5" fill="#a1a1a6"/>
+<text x="451.61299773673187" y="238.0080281528052" font-size="12.5" font-weight="700" fill="#50D5FF" text-anchor="start">x: to the right</text>
+<text x="310.0" y="84.14938591837739" font-size="12.5" font-weight="700" fill="#C77AF4" text-anchor="start">y: up</text>
+<text x="422.65376259534855" y="359.327989423522" font-size="12.5" font-weight="700" fill="#67FFF2" text-anchor="start">z: towards the viewer</text>
+<text x="15.68570918916356" y="201.11858918519556" font-size="12.5" font-weight="700" fill="#a1a1a6" text-anchor="start">straight ahead is negative z</text>
+<text x="600" y="110" font-size="16" font-weight="700" fill="#f5f5f7" text-anchor="start">A place is three numbers</text>
+<circle cx="608" cy="139" r="6" fill="#50D5FF"/>
+<text x="624" y="144" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">x: to the right of the listener</text>
+<circle cx="608" cy="167" r="6" fill="#C77AF4"/>
+<text x="624" y="172" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">y: up, above the listener</text>
+<circle cx="608" cy="195" r="6" fill="#67FFF2"/>
+<text x="624" y="200" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">z: towards the viewer</text>
+<text x="624" y="228" font-size="13.5" font-weight="400" fill="#f5f5f7" text-anchor="start">so straight ahead is negative z</text>
+<text x="600" y="268" font-size="13.5" font-weight="400" fill="#a1a1a6" text-anchor="start">The unit is the metre.</text>
+<text x="600" y="290" font-size="13.5" font-weight="400" fill="#a1a1a6" text-anchor="start">The dots mark one and two metres.</text>
+<text x="600" y="312" font-size="13.5" font-weight="400" fill="#a1a1a6" text-anchor="start">The listener stands at the origin</text>
+<text x="600" y="332" font-size="13.5" font-weight="400" fill="#a1a1a6" text-anchor="start">and faces ahead.</text>
+</g>
+</svg>

@@ -1,0 +1,194 @@
+{
+  "effect-allpass": {
+    "row0": {
+      "bound_max": 3.0847004954181153e-07,
+      "composed_double_distance_max": 5.551115123125783e-17,
+      "cuts": 0,
+      "distance_max": 1.6593933088726587e-08,
+      "ratio_max": 0.08695016133861057
+    },
+    "row1": {
+      "bound_max": 1.3886315427643776e-06,
+      "composed_double_distance_max": 4.440892098500626e-16,
+      "cuts": 0,
+      "distance_max": 1.7584363254385948e-07,
+      "ratio_max": 0.3838038327102439
+    }
+  },
+  "effect-chorus": {
+    "row0": {
+      "bound_max": 5.271174188248213e-05,
+      "composed_double_distance_max": 5.684341886080802e-14,
+      "cuts": 0,
+      "distance_max": 4.185540115031472e-05,
+      "ratio_max": 0.9982652811418753
+    },
+    "row1": {
+      "bound_max": 0.00010363860035624334,
+      "composed_double_distance_max": 3.5560443478743764e-13,
+      "cuts": 0,
+      "distance_max": 7.721107088964896e-05,
+      "ratio_max": 0.9980475180570714
+    }
+  },
+  "effect-comb": {
+    "row0": {
+      "bound_max": 2.441506924845106e-07,
+      "composed_double_distance_max": 0.0,
+      "cuts": 0,
+      "distance_max": 4.5299529904951896e-08,
+      "ratio_max": 0.21589874409832427
+    },
+    "row1": {
+      "bound_max": 1.2996074853495431e-06,
+      "composed_double_distance_max": 0.0,
+      "cuts": 0,
+      "distance_max": 2.988366132328224e-07,
+      "ratio_max": 0.6331113165197924
+    }
+  },
+  "effect-comb-damped": {
+    "row0": {
+      "bound_max": 2.203088422091411e-07,
+      "composed_double_distance_max": 1.1753137415012283e-30,
+      "cuts": 35,
+      "distance_max": 6.332397461950023e-08,
+      "ratio_max": 0.34318985930517304
+    },
+    "row1": {
+      "bound_max": 1.7069617303424118e-06,
+      "composed_double_distance_max": 0.0,
+      "cuts": 0,
+      "distance_max": 4.453020201466984e-07,
+      "ratio_max": 0.4726743925094573
+    }
+  },
+  "effect-compressor": {
+    "row0": {
+      "bound_max": 0.0003447745224932426,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 6.585494893851518e-07,
+      "ratio_max": 0.018155764014473483
+    },
+    "row1": {
+      "bound_max": 0.00035,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 3.313196824117348e-06,
+      "ratio_max": 0.018283502031109938
+    }
+  },
+  "effect-compressor-branching": {
+    "row0": {
+      "bound_max": 0.0003447745224932426,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 5.845108600466276e-07,
+      "ratio_max": 0.017791337562801476
+    },
+    "row1": {
+      "bound_max": 0.00035,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 3.616048744881084e-06,
+      "ratio_max": 0.01786006521430453
+    }
+  },
+  "effect-delay-feedback": {
+    "row0": {
+      "bound_max": 8.941698847936801e-08,
+      "composed_double_distance_max": 0.0,
+      "cuts": 0,
+      "distance_max": 0.0,
+      "ratio_max": 0.0
+    },
+    "row1": {
+      "bound_max": 2.6351830220368215e-07,
+      "composed_double_distance_max": 0.0,
+      "cuts": 0,
+      "distance_max": 1.1640861052875096e-07,
+      "ratio_max": 0.8746117726719557
+    }
+  },
+  "effect-flanger": {
+    "row0": {
+      "bound_max": 2.6666170209742885e-05,
+      "composed_double_distance_max": 5.190292640122607e-15,
+      "cuts": 13,
+      "distance_max": 8.61678995534021e-06,
+      "ratio_max": 0.4993751098795715
+    },
+    "row1": {
+      "bound_max": 8.627589356353681e-05,
+      "composed_double_distance_max": 6.088463067044358e-13,
+      "cuts": 0,
+      "distance_max": 3.615663941958225e-05,
+      "ratio_max": 0.5212025338429739
+    }
+  },
+  "effect-limiter": {
+    "row0": {
+      "bound_max": 0.00034272399799726417,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 6.388903143195179e-07,
+      "ratio_max": 0.022503093703618384
+    },
+    "row1": {
+      "bound_max": 0.00035,
+      "composed_double_distance_max": null,
+      "cuts": 0,
+      "distance_max": 3.1823181711465587e-06,
+      "ratio_max": 0.022464181483279732
+    }
+  },
+  "effect-reverb-schroeder": {
+    "row0": {
+      "bound_max": 3.508417590292941e-06,
+      "composed_double_distance_max": 1.1102230246251565e-16,
+      "cuts": 0,
+      "distance_max": 8.106231663695951e-08,
+      "ratio_max": 0.14384120806413112
+    },
+    "row1": {
+      "bound_max": 4.7783350421049626e-05,
+      "composed_double_distance_max": 2.220446049250313e-15,
+      "cuts": 0,
+      "distance_max": 1.0359032516227273e-06,
+      "ratio_max": 0.24523113769901642
+    }
+  },
+  "effect-tremolo": {
+    "row0": {
+      "bound_max": 1.701476235783902e-07,
+      "composed_double_distance_max": 1.6653345369377348e-16,
+      "cuts": 0,
+      "distance_max": 7.670311319429857e-08,
+      "ratio_max": 0.6226999153789724
+    },
+    "row1": {
+      "bound_max": 3.3753668664537016e-07,
+      "composed_double_distance_max": 3.3306690738754696e-16,
+      "cuts": 0,
+      "distance_max": 1.4875400400349292e-07,
+      "ratio_max": 0.6109357073939575
+    }
+  },
+  "effect-vibrato": {
+    "row0": {
+      "bound_max": 3.8626409543773005e-05,
+      "composed_double_distance_max": 5.684341886080802e-14,
+      "cuts": 0,
+      "distance_max": 1.4380263564817142e-05,
+      "ratio_max": 0.9933157853799391
+    },
+    "row1": {
+      "bound_max": 8.248372122651626e-05,
+      "composed_double_distance_max": 5.180855744413293e-13,
+      "cuts": 0,
+      "distance_max": 5.630016966318152e-05,
+      "ratio_max": 0.99461320058891
+    }
+  }
+}

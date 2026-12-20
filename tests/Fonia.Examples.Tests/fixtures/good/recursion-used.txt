@@ -1,0 +1,6 @@
+let rec count n =
+    match n with
+    | 0 -> 0
+    | _ -> 1 + count (n - 1)
+
+count 3 |> printfn "%d"

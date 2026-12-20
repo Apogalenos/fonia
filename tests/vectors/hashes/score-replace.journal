@@ -1,0 +1,9 @@
+applied start 1 0 0 1 1 pitch 0x43960000
+applied start 2 3000 3000 2 1 pitch 0x43c80000
+applied replace 3 6000 6000 1 tone2
+applied start 4 6000 6000 3 1
+applied set 5 6001 6001 1 pitch 0x439b0000
+applied release 6 8000 8000 1
+applied start 7 9000 9000 4 1 pitch 0x43fa0000
+applied release 8 9500 9500 2
+applied release 9 10000 10000 3

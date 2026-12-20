@@ -1,0 +1,16 @@
+applied start 1 0 0 1 1 pitch 0x435c0000
+applied flow 2 500 500 1 pitch base hertz 1:1 01000000000000c07240
+applied flow 3 800 800 1 pitch mod:m hertz 1:1 01006666666666661c40
+applied flow 4 1000 1000 1 pitch ratio:b none 1:1 010a0000000000000049400000000000c09240
+applied flow 5 1500 1500 1 pitch ratio:a none 1:1 010a000000000000e085400000000000c09240
+applied flow 6 2500 2500 1 pitch ratio:a none 1:1 0101000000c010f9f73f000000000000f03f7b14ae47e17a943f00
+applied flow 7 3000 3000 1 pitch ratio:c none 1:1 0101000000000000f03f000000000000f83f7b14ae47e17a843f00
+refused layer-kind-differs flow 8 4000 4000 1 pitch mod:b hertz 1:1 0100000000000000f03f
+refused layer-kind-differs flow 9 4500 4500 1 pitch ratio:m none 1:1 0100000000000000f03f
+applied remove-layer 10 5000 5000 1 pitch m
+applied remove-layer 11 5500 5500 1 pitch b
+applied flow 12 6500 6500 1 pitch ratio:d none 1:1 010a000000000000c092c00000000000c09240
+applied flow 13 7000 7000 1 pitch all hertz 1:1 01010000000000206c400000000000a074407b14ae47e17a943f00
+refused unknown-layer remove-layer 14 8000 8000 1 pitch d
+applied flow 15 9000 9000 1 pitch ratio:e none 1:1 0101000000000000f03f00000000000000407b14ae47e17a843f00
+applied release 16 12000 12000 1

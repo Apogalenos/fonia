@@ -1,0 +1,1 @@
+# Files under src/ that may define a class or inherit, because .NET or a library demands it. One path per line, then the reason.
