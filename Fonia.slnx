@@ -48,6 +48,7 @@
     <Project Path="tests/Fonia.Engine.Tests/Fonia.Engine.Tests.fsproj" />
     <Project Path="tests/Fonia.CSharp.Tests/Fonia.CSharp.Tests.csproj" />
     <Project Path="tests/Fonia.Examples.Tests/Fonia.Examples.Tests.fsproj" />
+    <Project Path="tests/Fonia.Trimmed/Fonia.Trimmed.fsproj" />
     <Project Path="tests/Fonia.Files.Tests/Fonia.Files.Tests.fsproj" />
     <Project Path="tests/Fonia.Flow.Tests/Fonia.Flow.Tests.fsproj" />
     <Project Path="tests/Fonia.Kernels.Tests/Fonia.Kernels.Tests.fsproj" />

@@ -283,7 +283,7 @@ module Firing =
     /// <param name="device">The device, of one channel.</param>
     /// <returns>The output, or why the player was not started.</returns>
     let over settings release device =
-        let layout = StandardLayout.mono |> Result.defaultWith (fun fault -> failwith $"the mono layout was refused: %A{fault}")
+        let layout = StandardLayout.mono |> Result.defaultWith (fun _ -> failwith "the mono layout was refused")
 
         let playerSettings =
             { Player.settings layout settings.RingFrames settings.LargestBlock with

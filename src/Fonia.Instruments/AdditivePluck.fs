@@ -88,6 +88,38 @@ module AdditivePluck =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The patch of one harmonic taken from the pitch port: a sine at the multiple of the written note under a straight fall from one to nothing over its fall, with a gain of its amplitude.
+    /// </summary>
+    /// <param name="harmonic">The multiple of the note.</param>
+    /// <param name="amplitude">The amplitude of the harmonic as a share of the first.</param>
+    /// <param name="fall">The seconds the harmonic takes to fall to nothing.</param>
+    /// <returns>The patch of the harmonic.</returns>
+    let private playedVoice (harmonic, amplitude, fall) =
+        Pitch.times harmonic
+        |> Pitch.sine
+        |> Fonia.Synth.Synth.envelope [ Fonia.Synth.Synth.straight 0.0 fall 1.0 0.0 ]
+        |> Fonia.Synth.Synth.gain amplitude
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and the same harmonics and envelopes as `at`.</returns>
+    let sound controls =
+        falls controls
+        |> List.mapi (fun place (amplitude, fall) -> float (place + 1), amplitude, fall)
+        |> List.map playedVoice
+        |> List.reduce (fun total next -> total |> Fonia.Synth.Synth.mix next)
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = 0.01<s>
+                Sustain = 1.0
+                Release = 0.05<s> }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of an additive pluck for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -104,4 +136,5 @@ module AdditivePluck =
           Settles = 0.0<s>
           Tuned = Tuned.Fundamental
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

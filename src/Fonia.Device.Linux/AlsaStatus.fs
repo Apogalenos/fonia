@@ -147,3 +147,29 @@ module AlsaStatus =
         | PcmBadState
         | PcmNotSupported
         | UnrecognisedError _ -> GiveUp
+
+    /// <summary>
+    /// The name of a case, with its code where it carries one, without reflection.
+    /// </summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The case's name.</returns>
+    let name status =
+        match status with
+        | NotPermitted -> "NotPermitted"
+        | NoSuchFile -> "NoSuchFile"
+        | Interrupted -> "Interrupted"
+        | IoError -> "IoError"
+        | NoSuchAddress -> "NoSuchAddress"
+        | BadDescriptor -> "BadDescriptor"
+        | TryAgain -> "TryAgain"
+        | OutOfMemory -> "OutOfMemory"
+        | AccessDenied -> "AccessDenied"
+        | DeviceBusy -> "DeviceBusy"
+        | NoSuchDevice -> "NoSuchDevice"
+        | InvalidArgument -> "InvalidArgument"
+        | BrokenPipe -> "BrokenPipe"
+        | PcmNotImplemented -> "PcmNotImplemented"
+        | PcmBadState -> "PcmBadState"
+        | PcmSuspended -> "PcmSuspended"
+        | PcmNotSupported -> "PcmNotSupported"
+        | UnrecognisedError code -> $"UnrecognisedError {code}"

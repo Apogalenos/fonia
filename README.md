@@ -51,7 +51,7 @@ dotnet add package Fonia.Ui.FuncUI --prerelease
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-alpha.3" />
+<PackageReference Include="Fonia" Version="1.0.0-alpha.4" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
@@ -280,7 +280,7 @@ give it a note, and you have an ordinary sound to play, place or send through an
 | Chip | kick, bell, ting, zip |
 | Ensemble | peal, suspire |
 | Key | fm, fmBell, fmFull, fmSoft, fmBright |
-| Organ | drawbar, gospel, jazz, blues, perc |
+| Organ | drawbar, gospel, jazz, blues, perc, droneRank, pipe, pipeFlute, pipeReed, pipeFull, pipeBaroque, pipeRomantic, chapel, cathedral, positif, portative, mixture, echo |
 | Bell | iceBell, arc, digitalChime, doorChime |
 | Machine | sine, click, boom, gated, blip, sub, zap |
 | Early | theremin, thereminDeep |
@@ -299,6 +299,23 @@ Key.fmBell |> Fm2.at C4 |> Audio.play
 Organ.jazz |> Drawbar.at G3 |> Audio.play
 
 { Bass.sampler with Decay = 0.4<s> } |> SineDrop.at A1 |> Audio.play
+```
+
+</details>
+
+An instrument also plays a tune. Its `sound` form follows the notes a phrase writes, so a melody, a bass line or a drum hit is one line each:
+
+<details open>
+<summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
+
+```fsharp excerpt
+let organ = Organ.jazz |> Drawbar.sound
+
+[ Phrase.note organ C4 1.0<beat>
+  Phrase.note organ E4 1.0<beat>
+  Phrase.note organ G4 2.0<beat> ]
+
+Phrase.hit (Machine.boom |> SineDrop.sound) C2
 ```
 
 </details>
@@ -780,7 +797,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-alpha.3" />
+    <PackageReference Include="Fonia" Version="1.0.0-alpha.4" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />

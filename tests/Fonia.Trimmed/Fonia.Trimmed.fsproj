@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <Description>A console program that renders a short phrase to samples and writes them as a WAV file in a temporary folder, to be published trimmed and ahead of time and run, so that what the packages ask of a trimmer is shown by running it.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Fonia/Fonia.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Files/Fonia.Files.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Phrase/Fonia.Phrase.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EveryPackage)' == 'true'">
+    <ProjectReference Include="../../src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Instruments/Fonia.Instruments.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device.Android/Fonia.Device.Android.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device.Ios/Fonia.Device.Ios.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Ui/Fonia.Ui.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Ui.FuncUI/Fonia.Ui.FuncUI.fsproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(EveryPackage)' == 'true'">
+    <TrimmerRootAssembly Include="Fonia.SystemSounds;Fonia.Instruments;Fonia.Device.Browser;Fonia.Device.Android;Fonia.Device.Ios;Fonia.Ui;Fonia.Ui.FuncUI" />
+  </ItemGroup>
+  <ItemGroup>
+    <TrimmerRootAssembly Include="Fonia.Units;Fonia.Music;Fonia.Surface;Fonia.Play;Fonia.Files;Fonia.Phrase;Fonia.Engine;Fonia.Kernels;Fonia.Primitives;Fonia.Patch;Fonia.Flow;Fonia.Effects;Fonia.Synth;Fonia.Place;Fonia.Resample;Fonia.Wav;Fonia.Device;Fonia.Device.CoreAudio;Fonia.Device.Linux;Fonia.Device.Windows;Fonia.Output;Fonia.Render;Fonia.Interface" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

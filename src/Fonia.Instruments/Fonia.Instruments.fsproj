@@ -21,9 +21,13 @@
   <ItemGroup>
     <Compile Include="Category.fs" />
     <Compile Include="Entry.fs" />
+    <Compile Include="Pitch.fs" />
     <Compile Include="SineDrop.fs" />
     <Compile Include="Fm2.fs" />
     <Compile Include="Drawbar.fs" />
+    <Compile Include="Ranks.fs" />
+    <Compile Include="DroneRank.fs" />
+    <Compile Include="PipeRank.fs" />
     <Compile Include="AdditivePluck.fs" />
     <Compile Include="CrystalAdd.fs" />
     <Compile Include="PitchDrop.fs" />

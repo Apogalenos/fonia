@@ -26,6 +26,7 @@
     <Compile Include="Meaning.fs" />
     <Compile Include="PlanTests.fs" />
     <Compile Include="EvaluationTests.fs" />
+    <Compile Include="MovingRateVibratoTests.fs" />
     <Compile Include="EvaluationAllocationTests.fs" />
     <Compile Include="SketchTests.fs" />
     <Compile Include="TwoToTheTests.fs" />

@@ -17,6 +17,7 @@ module Liveness =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -65,6 +66,7 @@ module Liveness =
         | Prim.ModulatedDelay _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _ -> []
         | Prim.Gain _

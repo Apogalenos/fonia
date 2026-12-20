@@ -518,6 +518,7 @@ let private slotsNamed step =
     | Step.Delay(_, _, source, output) -> [ source; output ]
     | Step.ModulatedDelay(_, _, _, driving, source, output) -> [ driving; source; output ]
     | Step.StringLoop(_, _, _, excitation, pitch, output) -> [ excitation; pitch; output ]
+    | Step.BowedString(_, _, _, velocity, grip, pitch, output) -> [ velocity; grip; pitch; output ]
     | Step.ModalBank(_, _, source, output) -> [ source; output ]
     | Step.Pickup(_, _, _, signal, pitch, output) -> [ signal; pitch; output ]
     | Step.StateVariable(_, _, _, _, cutOffs, scratch, source, output) -> [ cutOffs; scratch; source; output ]

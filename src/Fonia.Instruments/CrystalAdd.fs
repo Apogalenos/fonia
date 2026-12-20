@@ -101,6 +101,69 @@ module CrystalAdd =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The factor a frequency is multiplied by to rise by a number of cents.
+    /// </summary>
+    /// <param name="cents">The cents.</param>
+    /// <returns>Two to the power of the cents over twelve hundred, from the engine's power-of-two kernel.</returns>
+    let private ratio cents =
+        float (Fonia.Kernels.PowerOfTwo.number (float32 (cents / 1.0<cent> / 1200.0)))
+
+    /// <summary>
+    /// The patch of the carrier sine with its vibrato, taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: a plain sine at the written note when the vibrato is nothing, and otherwise a sine at the written note whose phase a sine at the vibrato rate moves by the index that swings the note by the vibrato cents.</returns>
+    let private drivenCarrier controls =
+        match controls.Vibrato with
+        | 0.0<cent> -> Pitch.signal () |> Pitch.sine
+        | cents ->
+            let rate = controls.VibratoRate / 1.0<Hz>
+            let index = (ratio cents - 1.0) / rate
+
+            Pitch.signal ()
+            |> Fonia.Synth.Synth.ringModulate (Fonia.Synth.Synth.sine (Fonia.Synth.Synth.hertz rate))
+            |> Fonia.Synth.Synth.gain (index / (2.0 * System.Math.PI))
+            |> Fonia.Synth.Synth.modulateOperatorAt (Pitch.signal ()) 1.0
+
+    /// <summary>
+    /// The patch of the bell partials taken from the pitch port: three inharmonic sines that fade straight to nothing over the bell decay.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: the sum of the three partials under a straight fall from one to nothing over the bell decay, with a gain of the bell's loudness.</returns>
+    let private drivenBell controls =
+        let decay = controls.BellDecay / 1.0<s>
+
+        [ 2.76, 1.0; 5.40, 0.6; 8.93, 0.36 ]
+        |> List.map (fun (multiple, share) ->
+            Pitch.times multiple
+            |> Pitch.sine
+            |> Fonia.Synth.Synth.gain share)
+        |> List.reduce (fun summed partial -> summed |> Fonia.Synth.Synth.mix partial)
+        |> Fonia.Synth.Synth.envelope [ Fonia.Synth.Synth.straight 0.0 decay 1.0 0.0 ]
+        |> Fonia.Synth.Synth.gain controls.Bell
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and plays the same carrier, vibrato and bell partials at the written note.</returns>
+    let sound controls =
+        let patch =
+            match controls.Bell with
+            | 0.0 -> drivenCarrier controls
+            | _ -> drivenCarrier controls |> Fonia.Synth.Synth.mix (drivenBell controls)
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = 0.01<s>
+                Sustain = 1.0
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a sine with bell partials for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -117,4 +180,5 @@ module CrystalAdd =
           Settles = 0.0<s>
           Tuned = Tuned.Carrier
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

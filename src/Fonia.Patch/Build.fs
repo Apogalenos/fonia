@@ -269,6 +269,20 @@ module Build =
             |> Result.mapError (fun faults -> [ StringRefused(index, faults) ])
             |> Result.map (fun (setting, capacity) ->
                 Some(fun a -> Step.StringLoop(setting, capacity, a.Cell, source 0 a, source 1 a, a.Output)))
+        | Prim.BowedString(_,
+                           read,
+                           Real32.Real32 loss,
+                           Real32.Real32 decay,
+                           Real32.Real32 lowest,
+                           Real32.Real32 place,
+                           Real32.Real32 contrast,
+                           Real32.Real32 slip) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            BowedString.setting (float32 hertz) read loss decay lowest place contrast slip
+            |> Result.mapError (fun faults -> [ StringRefused(index, faults) ])
+            |> Result.map (fun (setting, capacity) ->
+                Some(fun a -> Step.BowedString(setting, capacity, a.Cell, source 0 a, source 1 a, source 2 a, a.Output)))
         | Prim.Pickup(_, read, Real32.Real32 position, response, Real32.Real32 lowest) ->
             let (SampleRate.Hertz hertz) = rate
 

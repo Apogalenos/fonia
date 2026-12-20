@@ -3,6 +3,7 @@
 open System
 open System.Diagnostics
 open System.IO
+open System.Runtime.InteropServices
 open System.Security.Cryptography
 open System.Text
 open System.Text.RegularExpressions
@@ -1281,6 +1282,45 @@ let acceptance () =
     | true -> run "dotnet" "run -c Release --no-build --project tests/Fonia.Acceptance"
     | false -> 0
 
+/// <summary>
+/// The trim and ahead-of-time warnings of a publish's output that do not come from FSharp.Core.
+/// </summary>
+/// <param name="output">The standard output of the publish.</param>
+/// <returns>The warning lines whose source is any other assembly.</returns>
+let foreignTrimWarnings output =
+    lines output
+    |> Array.filter (fun line -> Regex.IsMatch(line, @"warning IL[23]\d\d\d"))
+    |> Array.filter (fun line -> not (line.Contains "FSharp.Core" || line.Contains @"\src\fsharp\"))
+    |> Array.distinct
+
+/// <summary>
+/// Publishes the program of tests/Fonia.Trimmed for this system with full trimming, every assembly of every package kept whole so that the trimmer analyses all of it, and runs it; the program renders a phrase, writes a WAV file and checks its length.
+/// </summary>
+/// <returns>The publish's exit code, one when a trim warning comes from anywhere but FSharp.Core, or the program's exit code.</returns>
+/// <remarks>The warnings inside FSharp.Core (its own printing and reflection code, kept by the trimmer through closures) are reported by the trimmer as errors under TreatWarningsAsErrors and cannot be avoided from here, so the trimmer's own errors are turned off and every other warning is judged by this function.</remarks>
+let trimmed () =
+    let folder = Path.Combine(Path.GetTempPath(), $"fonia-trimmed-{Environment.ProcessId}")
+    let identifier = RuntimeInformation.RuntimeIdentifier
+
+    let published, output =
+        capture
+            "dotnet"
+            $"publish tests/Fonia.Trimmed -c Release -r {identifier} --self-contained -p:PublishTrimmed=true -p:TrimMode=full -p:TrimmerSingleWarn=false -p:ILLinkWarningLevel=9999 -p:ILLinkTreatWarningsAsErrors=false -p:EveryPackage=true -o \"{folder}\" -nologo"
+
+    let foreign = foreignTrimWarnings output
+    foreign |> Array.iter (fun line -> printfn $"{line}")
+
+    match published, Array.length foreign with
+    | 0, 0 ->
+        let program = Path.Combine(folder, (match OperatingSystem.IsWindows() with | true -> "Fonia.Trimmed.exe" | false -> "Fonia.Trimmed"))
+        let outcome = run program ""
+        Directory.Delete(folder, true)
+        outcome
+    | 0, _ -> 1
+    | failed, _ ->
+        printfn "%s" output
+        failed
+
 let hookScript =
     [ "#!/bin/sh"
       "# Fonia guard, installed by `dotnet fsi build.fsx install-hook`. Never bypass it with --no-verify (CONTRIBUTING.md)."
@@ -1331,11 +1371,12 @@ let exitCode =
     | "guard" -> guard ()
     | "build" -> build ()
     | "test" -> test ()
-    | "all" -> inSequence [ guard; build; test; acceptance ]
+    | "all" -> inSequence [ guard; build; test; acceptance; trimmed ]
     | "acceptance" -> acceptance ()
+    | "trimmed" -> trimmed ()
     | "install-hook" -> installHook ()
     | other ->
-        eprintfn $"Unknown target '{other}'. Targets: guard, build, test, acceptance, all, install-hook."
+        eprintfn $"Unknown target '{other}'. Targets: guard, build, test, acceptance, trimmed, all, install-hook."
         2
 
 exit exitCode

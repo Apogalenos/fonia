@@ -134,6 +134,7 @@ let kindOf prim =
     | Prim.Hold _ -> "hold"
     | Prim.StringLoop _ -> "string"
     | Prim.ShapedString _ -> "shaped-string"
+    | Prim.BowedString _ -> "bowed-string"
     | Prim.ModalBank _ -> "modal-bank"
     | Prim.Pickup _ -> "pickup"
     | Prim.LevelFollower _ -> "level-follower"
@@ -191,6 +192,7 @@ let delaySamplesOf prim =
     | Prim.Hold _
     | Prim.StringLoop _
     | Prim.ShapedString _
+    | Prim.BowedString _
     | Prim.ModalBank _
     | Prim.Pickup _
     | Prim.LevelFollower _

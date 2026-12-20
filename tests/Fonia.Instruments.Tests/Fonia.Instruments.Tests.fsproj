@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Fonia.Instruments/Fonia.Instruments.fsproj" />
     <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Phrase/Fonia.Phrase.fsproj" />
     <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
     <ProjectReference Include="../../src/Fonia.Analysis/Fonia.Analysis.fsproj" />
     <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
@@ -19,6 +20,8 @@
     <Compile Include="SineDropTests.fs" />
     <Compile Include="Fm2Tests.fs" />
     <Compile Include="DrawbarTests.fs" />
+    <Compile Include="DroneRankTests.fs" />
+    <Compile Include="PipeRankTests.fs" />
     <Compile Include="AdditivePluckTests.fs" />
     <Compile Include="CrystalAddTests.fs" />
     <Compile Include="PitchDropTests.fs" />
@@ -26,6 +29,7 @@
     <Compile Include="OneOscTests.fs" />
     <Compile Include="SineChorusTests.fs" />
     <Compile Include="HeterodynePairTests.fs" />
+    <Compile Include="PhraseTests.fs" />
     <Compile Include="LibraryRulesTests.fs" />
   </ItemGroup>
   <ItemGroup>

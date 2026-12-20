@@ -49,6 +49,9 @@ type StringSettingFault =
     | DecayOutsideRange of decay: float32
     | LowestPitchOutsideRange of lowest: float32 * least: float32 * greatest: float32
     | DriveOutsideRange of drive: float32 * least: float32 * greatest: float32
+    | PlaceOutsideRange of place: float32 * least: float32 * greatest: float32
+    | ContrastOutsideRange of contrast: float32 * least: float32 * greatest: float32
+    | SlipOutsideRange of slip: float32 * least: float32 * greatest: float32
 
 /// <summary>
 /// The state of one string: its delay line and the two last values read from it.

@@ -88,6 +88,37 @@ module SineDrop =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The sound of a sine-drop instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which dies by itself after the attack and the decay and has the pitch port. The fall in cents and the five-fold sine keep their ratio to the written note.</returns>
+    /// <example>
+    /// <code>
+    /// let sound = Bass.sampler |> SineDrop.sound
+    /// </code>
+    /// </example>
+    let sound controls =
+        let drop = controls.Drop / 1.0<s>
+
+        let falling =
+            Pitch.gliding
+                [ Fonia.Synth.Synth.straight 0.0 drop (ratio controls.Fall) 1.0
+                  Fonia.Synth.Synth.straight drop (drop + 60.0) 1.0 1.0 ]
+            |> Pitch.sine
+
+        let snap =
+            Pitch.times 5.0
+            |> Pitch.sine
+            |> Fonia.Synth.Synth.envelope [ Fonia.Synth.Synth.straight 0.0 0.015 1.0 0.0 ]
+            |> Fonia.Synth.Synth.gain controls.Snap
+
+        falling
+        |> Fonia.Synth.Synth.mix snap
+        |> Sound.ofPatch
+        |> Synth.envelope { Envelope.pluck with Attack = controls.Attack; Decay = controls.Decay }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a sine-drop instrument for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -104,4 +135,5 @@ module SineDrop =
           Settles = controls.Drop
           Tuned = Tuned.Fundamental
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

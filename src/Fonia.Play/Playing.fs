@@ -119,7 +119,7 @@ module Playing =
                 opened.Release()
                 Error fault
             | Ok(engine, length) ->
-                let layout = StandardLayout.mono |> Result.defaultWith (fun fault -> failwith $"the mono layout was refused: %A{fault}")
+                let layout = StandardLayout.mono |> Result.defaultWith (fun _ -> failwith "the mono layout was refused")
 
                 match Player.start (Player.settings layout settings.RingFrames settings.LargestBlock) (LateStage.identity ()) engine opened.Playing with
                 | Error fault ->

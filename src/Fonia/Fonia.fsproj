@@ -2,6 +2,7 @@
   <PropertyGroup>
     <PackageId>Fonia</PackageId>
     <IsPackable>true</IsPackable>
+    <IncludeSymbols>false</IncludeSymbols>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <Description>A fully managed, purely functional sound engine for .NET. Make a sound in one line, shape it with filters and effects, move its controls while it plays, place it in three dimensions on loudspeaker layouts up to 7.1.4, read and write WAV files, and play on macOS, Linux and Windows. In F# or C#.</Description>
     <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);BundleTheEngine</TargetsForTfmSpecificContentInPackage>

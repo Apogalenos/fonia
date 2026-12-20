@@ -18,6 +18,7 @@ module Footprint =
         | Prim.Hold _ -> List.replicate 2 Phase.zero
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _ -> []
         | Prim.ModalBank(_, modes) -> List.replicate (2 * List.length modes) Phase.zero
         | Prim.LevelFollower(_, FollowerForm.Decoupled, _, _) -> List.replicate 2 Phase.zero
@@ -50,7 +51,7 @@ module Footprint =
         | Prim.Delay _ -> []
 
     /// <summary>
-    /// The samples a primitive's string line holds.
+    /// The samples a primitive's string line holds, both rings of a bowed string together.
     /// </summary>
     /// <param name="rate">The sample rate of the render.</param>
     /// <param name="prim">The primitive.</param>
@@ -68,6 +69,19 @@ module Footprint =
 
             match StringLoop.shapedSetting (float32 hertz) read loss decay lowest drive with
             | Ok(_, capacity) -> capacity
+            | Error _ -> 0
+        | Prim.BowedString(_,
+                           read,
+                           Real32.Real32 loss,
+                           Real32.Real32 decay,
+                           Real32.Real32 lowest,
+                           Real32.Real32 place,
+                           Real32.Real32 contrast,
+                           Real32.Real32 slip) ->
+            let (SampleRate.Hertz hertz) = rate
+
+            match BowedString.setting (float32 hertz) read loss decay lowest place contrast slip with
+            | Ok(_, capacity) -> 2 * capacity
             | Error _ -> 0
         | Prim.Input _
         | Prim.ParameterPort _
@@ -146,6 +160,7 @@ module Footprint =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.ModalBank _
         | Prim.LevelFollower _
         | Prim.GainCurve _
@@ -213,6 +228,7 @@ module Footprint =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -243,6 +259,7 @@ module Footprint =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

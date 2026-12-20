@@ -21,6 +21,7 @@ type StepFault =
     | PortsDoNotFit
     | RingWriteRefused of ring: int
     | StringKernelRefused of fault: StringFault
+    | BowKernelRefused of fault: BowedFault
     | ModalKernelRefused of fault: ModalFault
     | PickupKernelRefused of fault: PickupFault
 
@@ -180,6 +181,29 @@ module Stepping =
                     State.writeCell (firstCell + capacity + 1) (Words.highOfCount written) state
                     State.writeCell (firstCell + capacity + 2) (Words.ofSingle last) state
                     State.writeCell (firstCell + capacity + 3) (Words.ofSingle beforeLast) state
+                    walk workspace ports state clock length envelopes rest
+            | Step.BowedString(setting, capacity, firstCell, velocity, grip, pitch, output) ->
+                let held =
+                    BowedString.restore
+                        (Array.init (2 * capacity) (fun offset -> Words.single (State.cellAt (firstCell + offset) state)))
+                        (Words.count (State.cellAt (firstCell + 2 * capacity) state) (State.cellAt (firstCell + 2 * capacity + 1) state))
+                        (Words.single (State.cellAt (firstCell + 2 * capacity + 2) state))
+                        (Words.single (State.cellAt (firstCell + 2 * capacity + 3) state))
+
+                let velocities = (Workspace.read velocity length workspace).ToArray()
+                let grips = (Workspace.read grip length workspace).ToArray()
+                let pitches = (Workspace.read pitch length workspace).ToArray()
+
+                match held |> Result.mapError BowKernelRefused |> Result.bind (fun each -> BowedString.fill setting velocities grips pitches each |> Result.mapError BowKernelRefused) with
+                | Error fault -> Halted fault
+                | Ok(block, next) ->
+                    let line, written, last, beforeLast = BowedString.parts next
+                    block.AsSpan().CopyTo(Workspace.written output length workspace)
+                    line |> Array.iteri (fun offset value -> State.writeCell (firstCell + offset) (Words.ofSingle value) state)
+                    State.writeCell (firstCell + 2 * capacity) (Words.lowOfCount written) state
+                    State.writeCell (firstCell + 2 * capacity + 1) (Words.highOfCount written) state
+                    State.writeCell (firstCell + 2 * capacity + 2) (Words.ofSingle last) state
+                    State.writeCell (firstCell + 2 * capacity + 3) (Words.ofSingle beforeLast) state
                     walk workspace ports state clock length envelopes rest
             | Step.Hold(period, firstCell, source, output) ->
                 let before =

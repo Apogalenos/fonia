@@ -24,7 +24,7 @@ let endpointLines reading =
     match reading with
     | Ok found ->
         [ $"default output device: {found.EndpointId}"
-          $"default format: {found.Mix.Channels} channels at {found.Mix.Rate} Hz, {found.Mix.ContainerBits} bit container, {found.Mix.ValidBits} valid bits, {found.Mix.Samples}"
+          $"default format: {found.Mix.Channels} channels at {found.Mix.Rate} Hz, {found.Mix.ContainerBits} bit container, {found.Mix.ValidBits} valid bits, {SampleKind.name found.Mix.Samples}"
           $"default period: {float found.DefaultPeriod / 10000.0:F2} ms, minimum {float found.MinimumPeriod / 10000.0:F2} ms" ]
     | Error { FailedCall = call; Outcome = LibraryAbsent } -> [ $"default output device: not read, the library {Call.library call} is not on this computer (library absent)" ]
     | Error failure -> [ $"default output device: not read, %A{failure.Outcome} in {Call.name failure.FailedCall}" ]

@@ -558,6 +558,35 @@ module Patch =
         ofPrim (Prim.ShapedString(key, read, Real32.ofNumber loss, Real32.ofNumber decay, Real32.ofNumber lowest, Real32.ofNumber drive))
 
     /// <summary>
+    /// A string with a bow on it: a loop of two sides that a bow of a given velocity and grip drives into a note by friction, with no excitation.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="read">How the delay lines are read between two samples.</param>
+    /// <param name="loss">The side tap of the loss filter on the bridge side, from nought to a quarter.</param>
+    /// <param name="decay">What the wave back from the bridge is multiplied by, from nought to one.</param>
+    /// <param name="lowest">The lowest pitch in hertz the string will be asked for, from 8 hertz to a quarter of the rate; it sets how long its lines are.</param>
+    /// <param name="place">The distance of the bow from the bridge as a fraction of the string, from one thirty-second to one half.</param>
+    /// <param name="contrast">The dynamic friction over the static, from nought to one: the less, the more the bow grips and lets go.</param>
+    /// <param name="slip">The velocity, in the units of the waves, over which the friction falls from static to dynamic, from one 1024th to 1024.</param>
+    /// <returns>The patch with three inputs, the bow's velocity, the bow's grip (its static friction in the units of the waves) and the pitch in hertz for each sample, and one output, the wave that travels towards the bridge.</returns>
+    /// <remarks>
+    /// The string of McIntyre, Schumacher and Woodhouse (1983) as a digital waveguide (Smith): the bow's friction curve and the string's load line meet where one square root says, with no iteration. While the bow's velocity less the waves that reach it is within the grip the bow sticks. With the linear read and a decay below one no sample is above twice the largest grip over one less the decay; when the grip is nought the string only rings down. A pitch is made exactly while both sides of the bow are at least two samples long, that is up to the rate times the place over three; above it the string is held at the nearest the loop can make. A setting outside its range is carried in the patch and refused by `compile`.
+    /// </remarks>
+    let bowedString key read loss decay lowest place contrast slip =
+        ofPrim (
+            Prim.BowedString(
+                key,
+                read,
+                Real32.ofNumber loss,
+                Real32.ofNumber decay,
+                Real32.ofNumber lowest,
+                Real32.ofNumber place,
+                Real32.ofNumber contrast,
+                Real32.ofNumber slip
+            )
+        )
+
+    /// <summary>
     /// A pick-up: what a string gives at a place along it.
     /// </summary>
     /// <param name="key">The name of the node.</param>

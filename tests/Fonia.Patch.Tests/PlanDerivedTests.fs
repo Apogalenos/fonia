@@ -101,6 +101,7 @@ let ``each delay writes its source's slot into its ring`` () =
             | Step.Quantiser _
             | Step.Hold _
             | Step.StringLoop _
+            | Step.BowedString _
             | Step.ModalBank _
             | Step.Pickup _
             | Step.DecoupledFollower _

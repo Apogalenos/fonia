@@ -106,6 +106,44 @@ module PitchDrop =
         | _ -> 2.0 * raised
 
     /// <summary>
+    /// The patch of a gliding sine at a multiple of the written note, taken from the pitch port.
+    /// </summary>
+    /// <param name="scale">The multiple of the note's frequency.</param>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: a sine at the scaled frequency, starting above the written note by the fall and moving straight in pitch to the written note over the drop, then holding the written note.</returns>
+    let private drivenGliding scale { PitchDrop.Fall = fall; Drop = dropTime } =
+        let drop = dropTime / 1.0<s>
+
+        let segments =
+            [ Fonia.Synth.Synth.exponential 0.0 drop (ratio fall) (-(fall / 1.0<cent>) / 1200.0)
+              Fonia.Synth.Synth.straight drop (drop + 60.0) 1.0 1.0 ]
+
+        Pitch.gliding segments
+        |> Fonia.Synth.Synth.gain scale
+        |> Pitch.sine
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and plays the same glide and overtone at the written note.</returns>
+    let sound controls =
+        let patch =
+            match controls.Overtone with
+            | 0.0 -> drivenGliding 1.0 controls
+            | _ -> drivenGliding 1.0 controls |> Fonia.Synth.Synth.mix (drivenGliding 2.0 controls |> Fonia.Synth.Synth.gain controls.Overtone)
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = controls.Decay
+                Sustain = controls.Sustain
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a pitch-drop instrument for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -125,4 +163,5 @@ module PitchDrop =
           Settles = controls.Drop
           Tuned = Tuned.Fundamental
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

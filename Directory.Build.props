@@ -4,7 +4,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <Deterministic>true</Deterministic>
     <Authors>The Fonia Authors</Authors>
-    <Version>1.0.0-alpha.3</Version>
+    <Version>1.0.0-alpha.4</Version>
     <IsPackable>false</IsPackable>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -15,6 +15,15 @@
   </PropertyGroup>
   <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackagedProjects>Fonia;Fonia.Device;Fonia.Device.Android;Fonia.Device.Browser;Fonia.Device.CoreAudio;Fonia.Device.Ios;Fonia.Device.Linux;Fonia.Device.Windows;Fonia.Effects;Fonia.Engine;Fonia.Files;Fonia.Flow;Fonia.Instruments;Fonia.Interface;Fonia.Kernels;Fonia.Music;Fonia.Output;Fonia.Patch;Fonia.Phrase;Fonia.Place;Fonia.Play;Fonia.Primitives;Fonia.Render;Fonia.Resample;Fonia.Surface;Fonia.Synth;Fonia.SystemSounds;Fonia.Ui;Fonia.Ui.FuncUI;Fonia.Units;Fonia.Wav</PackagedProjects>
+  </PropertyGroup>
+  <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src')) And $([System.String]::Copy(';$(PackagedProjects);').Contains(';$(MSBuildProjectName);'))">
+    <IsTrimmable>true</IsTrimmable>
+    <IsAotCompatible>true</IsAotCompatible>
+    <DebugType>portable</DebugType>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <OtherFlags>$(OtherFlags) --reflectionfree</OtherFlags>
   </PropertyGroup>
   <PropertyGroup Condition="'$(MSBuildProjectExtension)' == '.fsproj'">
     <OtherFlags>$(OtherFlags) --warnon:1182</OtherFlags>

@@ -126,6 +126,70 @@ module Drawbar =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The sum of the sines for the bars whose level is not nothing, each at a multiple of the pitch port's frequency.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch of the set bars, or a constant nothing when every bar is nothing.</returns>
+    let private drivenAdditive controls =
+        let bars =
+            [ 0.5, controls.Sub
+              1.5, controls.Quint
+              1.0, controls.Unison
+              2.0, controls.Octave
+              3.0, controls.Twelfth
+              4.0, controls.Fifteenth
+              5.0, controls.Seventeenth
+              6.0, controls.Nineteenth
+              8.0, controls.TwentySecond ]
+
+        let partials =
+            bars
+            |> List.choose (fun (harmonic, level) ->
+                match level with
+                | 0 -> None
+                | _ ->
+                    Some(
+                        Pitch.sine (Pitch.times harmonic)
+                        |> Fonia.Synth.Synth.gain (float level / 8.0)
+                    ))
+
+        partials
+        |> List.fold (fun total next -> total |> Fonia.Synth.Synth.mix next) (Fonia.Synth.Synth.constant 0.0)
+
+    /// <summary>
+    /// The patch of the decaying third harmonic at three times the pitch port's frequency.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: a sine at three times the note under a straight fall from one to nothing over the decay, with a gain of the percussion.</returns>
+    let private drivenPercussion controls =
+        let decay = controls.PercussionDecay / 1.0<s>
+
+        Pitch.sine (Pitch.times 3.0)
+        |> Fonia.Synth.Synth.envelope [ Fonia.Synth.Synth.straight 0.0 decay 1.0 0.0 ]
+        |> Fonia.Synth.Synth.gain controls.Percussion
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and plays the same harmonics at the written note.</returns>
+    let sound controls =
+        let patch =
+            match controls.Percussion with
+            | 0.0 -> drivenAdditive controls
+            | _ -> drivenAdditive controls |> Fonia.Synth.Synth.mix (drivenPercussion controls)
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = 0.01<s>
+                Sustain = 1.0
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a drawbar instrument for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -142,4 +206,5 @@ module Drawbar =
           Settles = 0.0<s>
           Tuned = Tuned.Carrier
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

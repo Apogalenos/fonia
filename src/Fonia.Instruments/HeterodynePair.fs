@@ -130,6 +130,77 @@ module HeterodynePair =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The patch of the tone's frequency before the waver, taken from the pitch port: the note moved by the start's cents and gliding straight in pitch to the note, then holding the note.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch whose value is the frequency of the tone in hertz at each sample, before the waver.</returns>
+    let private drivenSlide controls =
+        let glide = controls.Glide / 1.0<s>
+
+        let segments =
+            [ Fonia.Synth.Synth.exponential 0.0 glide (ratio controls.From) (-(controls.From / 1.0<cent>) / 1200.0)
+              Fonia.Synth.Synth.straight glide (glide + 60.0) 1.0 1.0 ]
+
+        Pitch.gliding segments
+
+    /// <summary>
+    /// The patch of the waver: the pitch port's frequency scaled by the swing of the vibrato in cents, as a sine at the vibrato's rate.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch whose value is the frequency swing of the waver in hertz at each sample.</returns>
+    let private drivenWaver controls =
+        Fonia.Synth.Synth.sine (Fonia.Synth.Synth.hertz (controls.VibratoRate / 1.0<Hz>))
+        |> Fonia.Synth.Synth.ringModulate (Pitch.times (ratio controls.Vibrato - 1.0))
+
+    /// <summary>
+    /// The patch of one harmonic of the tone as the difference of the phases of a variable oscillator driven by the pitch port and the fixed one.
+    /// </summary>
+    /// <param name="multiple">The harmonic's multiple of the tone's frequency.</param>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: the cosine of the harmonic's phase, made by the product-to-sum identity from the two oscillators.</returns>
+    let private drivenPair multiple controls =
+        let pitch =
+            drivenSlide controls
+            |> Fonia.Synth.Synth.mix (drivenWaver controls)
+            |> Fonia.Synth.Synth.gain multiple
+            |> Fonia.Synth.Synth.mix (Fonia.Synth.Synth.constant reference)
+
+        let variable quarter =
+            Fonia.Synth.Synth.constant quarter
+            |> Fonia.Synth.Synth.modulateOperatorAt pitch 1.0
+
+        let fixedOne quarter =
+            Fonia.Synth.Synth.constant quarter
+            |> Fonia.Synth.Synth.modulateOperator (Fonia.Synth.Synth.hertz reference) 1.0
+
+        variable 0.25
+        |> Fonia.Synth.Synth.ringModulate (fixedOne 0.25)
+        |> Fonia.Synth.Synth.mix (variable 0.0 |> Fonia.Synth.Synth.ringModulate (fixedOne 0.0))
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and plays the same harmonics at the written note.</returns>
+    let sound controls =
+        let patch =
+            [ 2.0, controls.Second; 3.0, controls.Third ]
+            |> List.filter (fun (_, share) -> share <> 0.0)
+            |> List.map (fun (multiple, share) ->
+                drivenPair multiple controls |> Fonia.Synth.Synth.gain share)
+            |> List.fold (fun total next -> total |> Fonia.Synth.Synth.mix next) (drivenPair 1.0 controls)
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = 0.01<s>
+                Sustain = 1.0
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a heterodyne pair for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -146,4 +217,5 @@ module HeterodynePair =
           Settles = controls.Glide
           Tuned = Tuned.Fundamental
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

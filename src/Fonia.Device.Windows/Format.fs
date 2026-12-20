@@ -38,6 +38,19 @@ type FormatFault =
     | BlockAlignDisagrees of stated: int * computed: int
     | ByteRateDisagrees of stated: uint32 * computed: uint32
 
+module SampleKind =
+
+    /// <summary>
+    /// The name of a kind of samples, as its case is written.
+    /// </summary>
+    /// <param name="kind">The kind.</param>
+    /// <returns>The case's name, with the tag where the case carries one.</returns>
+    let name kind =
+        match kind with
+        | IeeeFloat -> "IeeeFloat"
+        | IntegerPcm -> "IntegerPcm"
+        | OtherSamples tag -> $"OtherSamples {tag}"
+
 module MixFormat =
 
     open System

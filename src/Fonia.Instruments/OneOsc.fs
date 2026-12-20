@@ -129,6 +129,64 @@ module OneOsc =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The patch of a gliding sine at a multiple of the note, with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="scale">The multiple of the written note's frequency.</param>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch: a sine whose frequency starts above the written note by the offset and moves straight in pitch to the multiple over the glide, then holds it.</returns>
+    let private drivenGliding scale { OneOsc.From = from; Glide = glideTime } =
+        let glide = glideTime / 1.0<s>
+
+        let segments =
+            [ Fonia.Synth.Synth.exponential 0.0 glide (scale * ratio from) (-(from / 1.0<cent>) / 1200.0)
+              Fonia.Synth.Synth.straight glide (glide + 60.0) scale scale ]
+
+        Pitch.gliding segments
+        |> Pitch.sine
+
+    /// <summary>
+    /// The patch of the second and third harmonics whose share is not nothing, added together, with their frequencies taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch of the set harmonics, or None when both shares are nothing.</returns>
+    let private drivenOvertones controls =
+        let made =
+            [ 2.0, controls.Harm2; 3.0, controls.Harm3 ]
+            |> List.filter (fun (_, share) -> share <> 0.0)
+            |> List.map (fun (scale, share) -> drivenGliding scale controls |> Fonia.Synth.Synth.gain share)
+
+        match made with
+        | [] -> None
+        | first :: rest -> Some(List.fold (fun total next -> total |> Fonia.Synth.Synth.mix next) first rest)
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port.</returns>
+    let sound controls =
+        let patch =
+            match drivenOvertones controls with
+            | None -> drivenGliding 1.0 controls
+            | Some harmonics ->
+                let shaped =
+                    match controls.Breath, controls.BreathDepth with
+                    | 0.0<Hz>, _ | _, 0.0 -> harmonics
+                    | _ -> harmonics |> Fonia.Synth.Synth.ringModulate (breathing controls)
+
+                drivenGliding 1.0 controls |> Fonia.Synth.Synth.mix shaped
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = controls.Decay
+                Sustain = controls.Sustain
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a single-sine voice for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -148,4 +206,5 @@ module OneOsc =
           Settles = controls.Glide
           Tuned = Tuned.Fundamental
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

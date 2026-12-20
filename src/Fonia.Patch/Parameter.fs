@@ -316,6 +316,7 @@ module Parameter =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _
@@ -366,6 +367,7 @@ module Parameter =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.Pickup _
         | Prim.ModalBank _
         | Prim.LevelFollower _

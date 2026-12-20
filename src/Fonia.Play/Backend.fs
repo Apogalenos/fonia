@@ -238,7 +238,7 @@ module Backends =
                           FramesPlayed = fun () -> (simulation.Heard()).BlocksAsked |> List.sumBy int64
                           Poll = ignore
                           Release = ignore }
-                | Error fault -> Error(PlatformRefused("simulated", $"%A{fault}")) }
+                | Error fault -> Error(PlatformRefused("simulated", DeviceFault.describe fault)) }
 
     /// <summary>
     /// The rate of a simulated device named by the environment variable: the word simulated, a colon and the rate in hertz.
@@ -300,7 +300,7 @@ module Backends =
                         { Channels = simulation.Device
                           Stated = None
                           Free = ignore }
-                | Error fault -> Error(PlatformRefused("simulated", $"%A{fault}")) }
+                | Error fault -> Error(PlatformRefused("simulated", DeviceFault.describe fault)) }
 
     /// <summary>
     /// The backend of the running system.

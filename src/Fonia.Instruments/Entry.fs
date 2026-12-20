@@ -64,6 +64,8 @@ type Entry =
         Label: Label
         /// The sound of the instrument struck at a note of the standard tuning.
         SoundAt: Note -> Sound
+        /// The same instrument as a sound that carries the pitch port, which a phrase lends the written note to.
+        Played: Sound
     }
 
 module Entry =
@@ -78,4 +80,4 @@ module Entry =
     /// let name = Entry.fullName { Category = Category.Bass; Name = "sub"; Model = "oneOsc"; Range = { Lowest = C1; Home = C2; Highest = C4 }; Ending = Ending.Held 0.5<s>; Settles = 0.0<s>; Tuned = Tuned.Fundamental; Label = Label.Synthetic; SoundAt = fun note -> Synth.sineNote note }
     /// </code>
     /// </example>
-    let fullName entry = $"{entry.Category}.{entry.Name}"
+    let fullName entry = $"{Category.name entry.Category}.{entry.Name}"

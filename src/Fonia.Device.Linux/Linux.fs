@@ -77,5 +77,5 @@ module Linux =
     /// <returns>Unit, or the failure of the interface's own release, as text.</returns>
     let close backend =
         match backend with
-        | OnPulse device -> device.Close() |> Result.mapError (fun failure -> $"%A{failure}")
-        | OnAlsa device -> device.AlsaClose() |> Result.mapError (fun failure -> $"%A{failure}")
+        | OnPulse device -> device.Close() |> Result.mapError Faults.pulseText
+        | OnAlsa device -> device.AlsaClose() |> Result.mapError Faults.alsaText

@@ -121,6 +121,49 @@ module SineChorus =
         |> Synth.level controls.Level
 
     /// <summary>
+    /// The sum of the sines for the voices about the pitch port's frequency and the optional upper sines.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The patch of the voices and upper sines.</returns>
+    let private drivenBank controls =
+        let sides =
+            voices controls
+            |> List.map (fun (offset, amplitude) ->
+                Pitch.sine (Pitch.plus offset)
+                |> Fonia.Synth.Synth.gain amplitude)
+
+        let upper =
+            [ 2.0, controls.Upper; 3.0, controls.Twelfth ]
+            |> List.filter (fun (_, share) -> share <> 0.0)
+            |> List.map (fun (multiple, share) ->
+                Pitch.sine (Pitch.times multiple)
+                |> Fonia.Synth.Synth.gain share)
+
+        (sides @ upper)
+        |> List.fold (fun total next -> total |> Fonia.Synth.Synth.mix next) (Fonia.Synth.Synth.constant 0.0)
+
+    /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port and plays the same voices about the written note.</returns>
+    let sound controls =
+        let patch =
+            match controls.Sway, controls.SwayDepth with
+            | 0.0<Hz>, _ | _, 0.0 -> drivenBank controls
+            | _ -> drivenBank controls |> Fonia.Synth.Synth.ringModulate (swaying controls)
+
+        patch
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = 0.01<s>
+                Sustain = 1.0
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a chorus of sines for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -137,4 +180,5 @@ module SineChorus =
           Settles = 0.0<s>
           Tuned = Tuned.Carrier
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

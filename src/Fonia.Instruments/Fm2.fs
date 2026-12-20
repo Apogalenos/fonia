@@ -100,6 +100,36 @@ module Fm2 =
         | false -> Tuned.Carrier
 
     /// <summary>
+    /// The sound of the instrument that a phrase plays: the same tone with its frequency taken from the pitch port.
+    /// </summary>
+    /// <param name="controls">The controls.</param>
+    /// <returns>The sound, which has the pitch port.</returns>
+    let sound controls =
+        let sweep = controls.Sweep / 1.0<s>
+        let start = controls.Index / (2.0 * System.Math.PI)
+        let settled = controls.Settled / (2.0 * System.Math.PI)
+
+        let segments =
+            [ Fonia.Synth.Synth.straight 0.0 sweep start settled
+              Fonia.Synth.Synth.straight sweep (sweep + 60.0) settled settled ]
+
+        let modulator =
+            Pitch.times controls.Ratio
+            |> Pitch.sine
+            |> Fonia.Synth.Synth.envelope segments
+
+        modulator
+        |> Fonia.Synth.Synth.modulateOperatorAt (Pitch.signal ()) 1.0
+        |> Sound.ofPatch
+        |> Synth.envelope
+            { Envelope.pluck with
+                Attack = controls.Attack
+                Decay = controls.Decay
+                Sustain = controls.Sustain
+                Release = controls.Release }
+        |> Synth.level controls.Level
+
+    /// <summary>
     /// The entry of a two-operator instrument for the list of every instrument.
     /// </summary>
     /// <param name="category">The category it belongs to.</param>
@@ -119,4 +149,5 @@ module Fm2 =
           Settles = controls.Sweep
           Tuned = tuned controls.Ratio
           Label = Label.Synthetic
-          SoundAt = fun note -> at note controls }
+          SoundAt = fun note -> at note controls
+          Played = sound controls }

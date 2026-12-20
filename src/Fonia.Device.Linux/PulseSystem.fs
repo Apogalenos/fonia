@@ -258,7 +258,7 @@ module PulseSystem =
                         settled.Set()
                     | _ -> ())
 
-            pa_context_set_state_callback (context, Marshal.GetFunctionPointerForDelegate notify, 0n)
+            pa_context_set_state_callback (context, Marshal.GetFunctionPointerForDelegate<ContextNotify> notify, 0n)
             pa_threaded_mainloop_start loop |> ignore
             pa_threaded_mainloop_lock loop
             let asked = pa_context_connect (context, 0n, noAutospawn, 0n)
@@ -316,7 +316,7 @@ module PulseSystem =
 
             let asked =
                 locked connection (fun () ->
-                    match pa_context_get_server_info (connection.Context, Marshal.GetFunctionPointerForDelegate callback, 0n) with
+                    match pa_context_get_server_info (connection.Context, Marshal.GetFunctionPointerForDelegate<ServerInfoCallback> callback, 0n) with
                     | 0n -> Error(failedWith ReadServer connection.Context)
                     | operation ->
                         pa_operation_unref operation
@@ -359,7 +359,7 @@ module PulseSystem =
 
             let asked =
                 locked connection (fun () ->
-                    match pa_context_get_sink_info_by_name (connection.Context, name, Marshal.GetFunctionPointerForDelegate callback, 0n) with
+                    match pa_context_get_sink_info_by_name (connection.Context, name, Marshal.GetFunctionPointerForDelegate<SinkInfoCallback> callback, 0n) with
                     | 0n -> Error(failedWith ReadSink connection.Context)
                     | operation ->
                         pa_operation_unref operation
@@ -473,11 +473,11 @@ module PulseSystem =
 
                 let connected =
                     locked connection (fun () ->
-                        pa_stream_set_state_callback (stream, Marshal.GetFunctionPointerForDelegate onState, 0n)
-                        pa_stream_set_underflow_callback (stream, Marshal.GetFunctionPointerForDelegate onUnderflow, 0n)
-                        pa_stream_set_moved_callback (stream, Marshal.GetFunctionPointerForDelegate onMoved, 0n)
-                        pa_stream_set_suspended_callback (stream, Marshal.GetFunctionPointerForDelegate onSuspended, 0n)
-                        pa_stream_set_write_callback (stream, Marshal.GetFunctionPointerForDelegate onWrite, 0n)
+                        pa_stream_set_state_callback (stream, Marshal.GetFunctionPointerForDelegate<StreamNotify> onState, 0n)
+                        pa_stream_set_underflow_callback (stream, Marshal.GetFunctionPointerForDelegate<StreamNotify> onUnderflow, 0n)
+                        pa_stream_set_moved_callback (stream, Marshal.GetFunctionPointerForDelegate<StreamNotify> onMoved, 0n)
+                        pa_stream_set_suspended_callback (stream, Marshal.GetFunctionPointerForDelegate<StreamNotify> onSuspended, 0n)
+                        pa_stream_set_write_callback (stream, Marshal.GetFunctionPointerForDelegate<StreamRequest> onWrite, 0n)
 
                         match pa_stream_connect_playback (stream, 0n, attributes, flags, 0n, 0n) with
                         | 0 -> Ok()

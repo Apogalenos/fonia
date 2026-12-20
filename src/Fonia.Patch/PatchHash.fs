@@ -274,6 +274,22 @@ module PatchHash =
                   real32Bytes decay
                   real32Bytes lowest
                   real32Bytes drive ]
+        | Prim.BowedString(key, read, loss, decay, lowest, place, contrast, slip) ->
+            let readByte =
+                match read with
+                | ReadLinear -> 0uy
+                | ReadCubic -> 1uy
+
+            Array.concat
+                [ [| 36uy |]
+                  keyBytes key
+                  [| readByte |]
+                  real32Bytes loss
+                  real32Bytes decay
+                  real32Bytes lowest
+                  real32Bytes place
+                  real32Bytes contrast
+                  real32Bytes slip ]
         | Prim.Pickup(key, read, position, response, lowest) ->
             let readByte =
                 match read with

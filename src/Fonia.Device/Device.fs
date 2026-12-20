@@ -58,6 +58,24 @@ type DeviceFault =
     | SystemAbsent of name: string
     | DeviceFaulted of exceptionType: string * message: string
 
+module DeviceFault =
+
+    /// <summary>
+    /// Says a fault in words, with the names of its case and of what it carries, without reflection.
+    /// </summary>
+    /// <param name="fault">The fault.</param>
+    /// <returns>The case's name and its payload where it has one.</returns>
+    let describe fault =
+        match fault with
+        | DeviceGone -> "DeviceGone"
+        | FormatRefused _ -> "FormatRefused"
+        | AlreadyStarted -> "AlreadyStarted"
+        | NotStarted -> "NotStarted"
+        | BlockLengthNegative frames -> $"BlockLengthNegative {frames}"
+        | SystemRefused status -> $"SystemRefused {status.Call} {status.Code}"
+        | SystemAbsent name -> $"SystemAbsent {name}"
+        | DeviceFaulted(exceptionType, message) -> $"DeviceFaulted {exceptionType}: {message}"
+
 /// <summary>
 /// What happened to a device that the host should know, taken in order through the port.
 /// </summary>

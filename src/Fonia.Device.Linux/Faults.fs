@@ -39,6 +39,28 @@ module Faults =
         | DropPcm -> "snd_pcm_drop"
         | ClosePcm -> "snd_pcm_close"
 
+    /// <summary>
+    /// Says a failed PulseAudio call in words.
+    /// </summary>
+    /// <param name="failure">The failed call and what it came to.</param>
+    /// <returns>The call's function and the outcome's case with its status.</returns>
+    let pulseText failure =
+        match failure.Outcome with
+        | LibraryAbsent name -> $"{pulseCall failure.FailedCall}: LibraryAbsent {name}"
+        | Returned status -> $"{pulseCall failure.FailedCall}: Returned {PulseStatus.name status}"
+        | NoAnswer -> $"{pulseCall failure.FailedCall}: NoAnswer"
+        | Unreadable what -> $"{pulseCall failure.FailedCall}: Unreadable {what}"
+
+    /// <summary>
+    /// Says a failed ALSA call in words.
+    /// </summary>
+    /// <param name="failure">The failed call and what it came to.</param>
+    /// <returns>The call's function and the outcome's case with its status.</returns>
+    let alsaText failure =
+        match failure.AlsaOutcome with
+        | AlsaLibraryAbsent name -> $"{alsaCall failure.FailedAlsaCall}: AlsaLibraryAbsent {name}"
+        | AlsaReturned status -> $"{alsaCall failure.FailedAlsaCall}: AlsaReturned {AlsaStatus.name status}"
+
     let serverName = "PulseAudio or PipeWire server"
 
     /// <summary>

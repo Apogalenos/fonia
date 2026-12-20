@@ -25,6 +25,7 @@
     <Compile Include="ArcSineCoefficients.fs" />
     <Compile Include="ArcSine.fs" />
     <Compile Include="StringLoop.fs" />
+    <Compile Include="BowedString.fs" />
     <Compile Include="ModalBank.fs" />
     <Compile Include="Pickup.fs" />
   </ItemGroup>

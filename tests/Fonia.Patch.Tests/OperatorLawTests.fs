@@ -607,6 +607,7 @@ let ``the generator reaches recursion fan out sums owners and every arity`` () =
         | Prim.Hold _
         | Prim.StringLoop _
         | Prim.ShapedString _
+        | Prim.BowedString _
         | Prim.ModalBank _
         | Prim.Pickup _
         | Prim.LevelFollower _

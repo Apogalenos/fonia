@@ -96,3 +96,43 @@ module Category =
         | Category.Orchestral
         | Category.Transition
         | Category.Original -> Group.WiderWorld
+
+    /// <summary>
+    /// The name of a category, as its case is written.
+    /// </summary>
+    /// <param name="category">The category.</param>
+    /// <returns>The case's name.</returns>
+    let name category =
+        match category with
+        | Category.Bass -> "Bass"
+        | Category.Lead -> "Lead"
+        | Category.Pad -> "Pad"
+        | Category.Pluck -> "Pluck"
+        | Category.Arp -> "Arp"
+        | Category.Chip -> "Chip"
+        | Category.Ensemble -> "Ensemble"
+        | Category.Texture -> "Texture"
+        | Category.Piano -> "Piano"
+        | Category.Key -> "Key"
+        | Category.Organ -> "Organ"
+        | Category.Mallet -> "Mallet"
+        | Category.Bell -> "Bell"
+        | Category.Guitar -> "Guitar"
+        | Category.ElectricGuitar -> "ElectricGuitar"
+        | Category.BassGuitar -> "BassGuitar"
+        | Category.Harp -> "Harp"
+        | Category.Bowed -> "Bowed"
+        | Category.Strings -> "Strings"
+        | Category.Brass -> "Brass"
+        | Category.Woodwind -> "Woodwind"
+        | Category.FreeReed -> "FreeReed"
+        | Category.Voice -> "Voice"
+        | Category.Drum -> "Drum"
+        | Category.Machine -> "Machine"
+        | Category.Cymbal -> "Cymbal"
+        | Category.Percussion -> "Percussion"
+        | Category.World -> "World"
+        | Category.Early -> "Early"
+        | Category.Orchestral -> "Orchestral"
+        | Category.Transition -> "Transition"
+        | Category.Original -> "Original"

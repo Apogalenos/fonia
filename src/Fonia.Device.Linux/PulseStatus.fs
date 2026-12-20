@@ -177,3 +177,38 @@ module PulseStatus =
         | Io
         | Busy
         | Unrecognised _ -> false
+
+    /// <summary>
+    /// The name of a case, with its code where it carries one, without reflection.
+    /// </summary>
+    /// <param name="status">The status.</param>
+    /// <returns>The case's name.</returns>
+    let name status =
+        match status with
+        | Access -> "Access"
+        | Command -> "Command"
+        | Invalid -> "Invalid"
+        | Exists -> "Exists"
+        | NoEntity -> "NoEntity"
+        | ConnectionRefused -> "ConnectionRefused"
+        | Protocol -> "Protocol"
+        | Timeout -> "Timeout"
+        | AuthKey -> "AuthKey"
+        | Internal -> "Internal"
+        | ConnectionTerminated -> "ConnectionTerminated"
+        | Killed -> "Killed"
+        | InvalidServer -> "InvalidServer"
+        | ModuleInitFailed -> "ModuleInitFailed"
+        | BadState -> "BadState"
+        | NoData -> "NoData"
+        | Version -> "Version"
+        | TooLarge -> "TooLarge"
+        | NotSupported -> "NotSupported"
+        | Unknown -> "Unknown"
+        | NoExtension -> "NoExtension"
+        | Obsolete -> "Obsolete"
+        | NotImplemented -> "NotImplemented"
+        | Forked -> "Forked"
+        | Io -> "Io"
+        | Busy -> "Busy"
+        | Unrecognised code -> $"Unrecognised {code}"
