@@ -19,6 +19,7 @@
     <Compile Include="Seam.fs" />
     <Compile Include="Session.fs" />
     <Compile Include="Control.fs" />
+    <Compile Include="Description.fs" />
     <Compile Include="IosDevice.fs" />
     <Compile Include="UnitSystem.fs" />
   </ItemGroup>

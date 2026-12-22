@@ -206,6 +206,19 @@ module Interop =
             wait (AAudioStream_getState stream)
 
     /// <summary>
+    /// Whether the AAudio library can be loaded: loading it opens no stream and plays nothing.
+    /// </summary>
+    /// <returns>True when the library is present.</returns>
+    let present () =
+        let mutable handle = 0n
+
+        match NativeLibrary.TryLoad(library, &handle) with
+        | false -> false
+        | true ->
+            NativeLibrary.Free handle
+            true
+
+    /// <summary>
     /// Raises the calling thread to the system's urgent audio priority, as the platform's own thread-priority call does.
     /// </summary>
     /// <remarks>
@@ -213,6 +226,13 @@ module Interop =
     /// </remarks>
     let prioritise () =
         setPriority (0, threadIdentifier (), -19) |> ignore
+
+    let description =
+        { Presence =
+            fun () ->
+                match present () with
+                | true -> Ok()
+                | false -> Error { FailedCall = OpenStream; Outcome = LibraryAbsent library } }
 
     let real =
         {

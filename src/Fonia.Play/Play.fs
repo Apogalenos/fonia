@@ -112,6 +112,7 @@ module Audio =
     /// <param name="output">The output.</param>
     /// <param name="sound">The sound.</param>
     /// <returns>Unit when the sound was handed to the output, or why not.</returns>
+    /// <remarks>A sound with no oscillator to pitch keeps its own pitch and is placed all the same.</remarks>
     /// <example>
     /// <code>
     /// let fired = SystemSound.tap |> Audio.fireFrom control output

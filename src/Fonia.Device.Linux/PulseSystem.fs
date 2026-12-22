@@ -81,6 +81,9 @@ module PulseSystem =
     extern nativeint pa_context_get_sink_info_by_name(nativeint context, nativeint name, nativeint callback, nativeint data)
 
     [<DllImport(library)>]
+    extern nativeint pa_proplist_gets(nativeint properties, nativeint key)
+
+    [<DllImport(library)>]
     extern void pa_context_disconnect(nativeint context)
 
     [<DllImport(library)>]
@@ -169,6 +172,35 @@ module PulseSystem =
         match pointer with
         | 0n -> ""
         | _ -> Marshal.PtrToStringUTF8 pointer
+
+    /// <summary>
+    /// Reads a zero-terminated UTF-8 string the library owns, or nothing when it states none.
+    /// </summary>
+    /// <param name="pointer">The address, or zero.</param>
+    /// <returns>The text, or nothing for a null pointer.</returns>
+    let private optionalTextOf pointer =
+        match pointer with
+        | 0n -> None
+        | _ -> Some(textOf pointer)
+
+    /// <summary>
+    /// Reads one property of a proplist the library owns.
+    /// </summary>
+    /// <param name="properties">The proplist, or zero.</param>
+    /// <param name="key">The property's key.</param>
+    /// <returns>The property's value, or nothing when the proplist has none.</returns>
+    let private propertyOf properties key =
+        match properties with
+        | 0n -> None
+        | _ ->
+            let name = Marshal.StringToCoTaskMemUTF8 key
+
+            try
+                match pa_proplist_gets(properties, name) with
+                | 0n -> None
+                | value -> Some(textOf value)
+            finally
+                Marshal.FreeCoTaskMem name
 
     /// <summary>
     /// The failure a call came to, from the context's last error.
@@ -380,6 +412,66 @@ module PulseSystem =
                 Error { FailedCall = ReadSink; Outcome = NoAnswer })
 
     /// <summary>
+    /// Reads a sink by name with its description, sample format and properties, the default sink for an empty name.
+    /// </summary>
+    /// <param name="connection">The connection.</param>
+    /// <param name="sink">The name.</param>
+    /// <returns>What the server says of the sink, nothing when it has no such sink, or the failure.</returns>
+    /// <remarks>The properties are read at `pa_sink_info`'s proplist offset, 344 on the 64-bit layout of libpulse 16 confirmed by the Linux probe.</remarks>
+    let private readSinkDetails connection sink =
+        guarded ReadSink (fun () ->
+            use arrived = new ManualResetEventSlim(false)
+            let reading = ref None
+            let name = if sink = "" then 0n else Marshal.StringToCoTaskMemUTF8 sink
+
+            let detailsOf info =
+                let properties = Marshal.ReadIntPtr(info, 344)
+
+                {
+                    DescribedName = optionalTextOf (Marshal.ReadIntPtr(info, 0))
+                    DescribedDescription = optionalTextOf (Marshal.ReadIntPtr(info, 16))
+                    DescribedFormat = Marshal.ReadInt32(info, 24)
+                    DescribedRate = Marshal.ReadInt32(info, 28)
+                    DescribedChannels = int (Marshal.ReadByte(info, 32))
+                    DescribedDeviceDescription = propertyOf properties "device.description"
+                    DescribedDeviceVendor = propertyOf properties "device.vendor.name"
+                    DescribedDeviceBus = propertyOf properties "device.bus"
+                    DescribedDeviceFormFactor = propertyOf properties "device.form_factor"
+                    DescribedAlsaCard = propertyOf properties "alsa.card"
+                }
+
+            let callback =
+                SinkInfoCallback(fun _ info last _ ->
+                    match last with
+                    | 0 -> Volatile.Write(&reading.contents, Some(detailsOf info))
+                    | _ -> arrived.Set())
+
+            let asked =
+                locked connection (fun () ->
+                    match pa_context_get_sink_info_by_name (connection.Context, name, Marshal.GetFunctionPointerForDelegate<SinkInfoCallback> callback, 0n) with
+                    | 0n -> Error(failedWith ReadSink connection.Context)
+                    | operation ->
+                        pa_operation_unref operation
+                        Ok())
+
+            let answered =
+                match asked with
+                | Ok() -> arrived.Wait waitMilliseconds
+                | Error _ -> true
+
+            GC.KeepAlive callback
+
+            match name with
+            | 0n -> ()
+            | owned -> Marshal.FreeCoTaskMem owned
+
+            match asked, answered, Volatile.Read(&reading.contents) with
+            | Error failure, _, _ -> Error failure
+            | Ok(), true, Some found -> Ok(Some found)
+            | Ok(), true, None -> Ok None
+            | Ok(), false, _ -> Error { FailedCall = ReadSink; Outcome = NoAnswer })
+
+    /// <summary>
     /// The body of the write callback: takes the server's buffer, has the pull fill whole frames of it, and hands it back.
     /// </summary>
     /// <param name="fill">Has the pull fill the samples at an address, and answers the frames it gave.</param>
@@ -558,6 +650,23 @@ module PulseSystem =
         guarded Disconnect (fun () ->
             teardown connection.Loop connection.Context
             Ok())
+
+    /// <summary>
+    /// Reads what the server says of its default sink for describing the output, opening no stream.
+    /// </summary>
+    /// <returns>What the server says, nothing when it has no default sink, or the failure.</returns>
+    /// <remarks>The connection is disconnected and its main loop freed after the read.</remarks>
+    let describeServer () =
+        guarded ReadSink (fun () ->
+            match connectServer ignore with
+            | Error failure -> Error failure
+            | Ok connection ->
+                let reading =
+                    readServerInfo connection
+                    |> Result.bind (fun server -> readSinkDetails connection server.DefaultSinkName)
+
+                disconnectServer connection |> ignore
+                reading)
 
     /// <summary>
     /// Reads the latency the library computes for a stream, while the device still holds the stream.

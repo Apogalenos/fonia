@@ -35,6 +35,7 @@
     <Compile Include="SystemTests.fs" />
     <Compile Include="ContractTests.fs" />
     <Compile Include="NodeTests.fs" />
+    <Compile Include="DescriptionTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../src/Fonia.Device.Browser/js/fonia-web-audio.js*" Link="js/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

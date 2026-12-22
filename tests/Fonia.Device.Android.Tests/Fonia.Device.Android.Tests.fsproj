@@ -29,6 +29,7 @@
     <Compile Include="InteropTests.fs" />
     <Compile Include="SelectionTests.fs" />
     <Compile Include="TapTests.fs" />
+    <Compile Include="DescriptionTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FsCheck.Xunit" />

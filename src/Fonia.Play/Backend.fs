@@ -27,6 +27,8 @@ type OpenedDevice =
         Playing: IDevice
         /// The frames of sound the device has taken so far.
         FramesPlayed: unit -> int64
+        /// Reads the level of every channel of the device itself, from any thread.
+        Levels: unit -> OutputLevels
         /// The host's check for a change the system does not tell, called about once a second while a sound plays; nothing for a backend whose system tells itself.
         Poll: unit -> unit
         /// Releases the device; total and idempotent.
@@ -79,10 +81,12 @@ module Backends =
                 CoreAudioDevice.openDefault request
                 |> Result.mapError CoreAudioRefused
                 |> Result.map (fun opened ->
-                    let spread = Spread.oneChannel level opened
+                    let observed, levels = Metering.observed opened.Port
+                    let spread = Spread.oneChannel level { opened with Port = observed }
 
                     { Playing = spread.Port
                       FramesPlayed = fun () -> (spread.Counts()).FramesGiven
+                      Levels = levels
                       Poll = ignore
                       Release = fun () -> spread.Close() |> ignore }) }
 
@@ -113,10 +117,12 @@ module Backends =
                 Fonia.Device.Linux.Linux.openDevice pulse alsa "default" preferred Fonia.Device.Linux.ServerDefault request
                 |> Result.mapError LinuxRefused
                 |> Result.map (fun opened ->
-                    let spread, played = Spread.oneChannelCounted level (Fonia.Device.Linux.Linux.port opened)
+                    let observed, levels = Metering.observed (Fonia.Device.Linux.Linux.port opened)
+                    let spread, played = Spread.oneChannelCounted level observed
 
                     { Playing = spread
                       FramesPlayed = played
+                      Levels = levels
                       Poll = ignore
                       Release = fun () -> Fonia.Device.Linux.Linux.close opened |> ignore }) }
 
@@ -166,10 +172,12 @@ module Backends =
                 Fonia.Device.Windows.WindowsDevice.openWith calls request
                 |> Result.mapError WindowsRefused
                 |> Result.map (fun opened ->
-                    let spread, played = Spread.oneChannelCounted level opened.Device
+                    let observed, levels = Metering.observed opened.Device
+                    let spread, played = Spread.oneChannelCounted level observed
 
                     { Playing = spread
                       FramesPlayed = played
+                      Levels = levels
                       Poll = opened.Poll
                       Release = fun () -> opened.Close() |> ignore }) }
 
@@ -233,9 +241,12 @@ module Backends =
 
                 match SimulatedDevice.create script request with
                 | Ok simulation ->
+                    let observed, levels = Metering.observed simulation.Device
+
                     Ok
-                        { Playing = simulation.Device
+                        { Playing = observed
                           FramesPlayed = fun () -> (simulation.Heard()).BlocksAsked |> List.sumBy int64
+                          Levels = levels
                           Poll = ignore
                           Release = ignore }
                 | Error fault -> Error(PlatformRefused("simulated", DeviceFault.describe fault)) }

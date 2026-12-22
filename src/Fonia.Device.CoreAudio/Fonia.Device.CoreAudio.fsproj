@@ -16,5 +16,6 @@
     <Compile Include="Interop.fs" />
     <Compile Include="CoreAudioDevice.fs" />
     <Compile Include="Spread.fs" />
+    <Compile Include="Description.fs" />
   </ItemGroup>
 </Project>

@@ -115,6 +115,7 @@ type Watch =
     | WatchDefaultOutput
     | WatchAlive of device: uint32
     | WatchRate of device: uint32
+    | WatchFormat of stream: uint32
 
 /// <summary>
 /// The system's calls as a record of functions: the seam at which the real frameworks, or a fake, are put.
@@ -148,4 +149,71 @@ type SystemCalls =
         Listen: Watch -> PropertyListener -> Result<unit, Failure>
         /// Removes a listener from a property.
         Unlisten: Watch -> PropertyListener -> Result<unit, Failure>
+    }
+
+/// <summary>
+/// The physical format of one output stream of a device: what the hardware itself takes.
+/// </summary>
+type StreamFormat =
+    {
+        /// The stream's identifier.
+        StreamNumber: uint32
+        /// The four characters of the format, `lpcm` for plain samples.
+        FormatCode: string
+        /// Whether the samples are floating numbers.
+        FloatingNumbers: bool
+        /// The channels of a frame of the stream.
+        StreamChannels: int
+        /// The bits of a sample.
+        SampleBits: int
+    }
+
+/// <summary>
+/// A codec of High Definition Audio as the registry of the system lists it.
+/// </summary>
+type Codec =
+    {
+        /// Where the registry places it: the device, the function and the codec's address.
+        CodecLocation: string
+        /// Its vendor identification: the maker in the upper sixteen bits, the device in the lower.
+        CodecNumber: uint32
+    }
+
+/// <summary>
+/// The system's reads for describing the output, each on its own so that one the system refuses costs one detail only.
+/// </summary>
+/// <remarks>
+/// The real record is made by `System.description`; a test makes another that answers what it is told.
+/// </remarks>
+[<NoEquality; NoComparison>]
+type DescriptionCalls =
+    {
+        /// The identifier of the default output device; zero when there is none.
+        DefaultDevice: unit -> Result<uint32, Failure>
+        /// The device's name.
+        NameOf: uint32 -> string option
+        /// The device's maker.
+        MakerOf: uint32 -> string option
+        /// The device's persistent identifier.
+        IdentifierOf: uint32 -> string option
+        /// The four characters of the way the device is connected, as a number.
+        TransportOf: uint32 -> uint32 option
+        /// The nominal rate in hertz.
+        RateOf: uint32 -> float option
+        /// The channels of the output streams, summed.
+        ChannelsOf: uint32 -> int option
+        /// The size of the buffer in frames.
+        BufferOf: uint32 -> int option
+        /// The latency in frames, output scope.
+        LatencyOf: uint32 -> int option
+        /// The safety offset in frames, output scope.
+        SafetyOffsetOf: uint32 -> int option
+        /// The physical formats of the output streams.
+        StreamsOf: uint32 -> StreamFormat list
+        /// The codecs of the computer.
+        Codecs: unit -> Codec list
+        /// Adds a listener on a property.
+        ListenTo: Watch -> PropertyListener -> Result<unit, Failure>
+        /// Removes a listener from a property.
+        UnlistenFrom: Watch -> PropertyListener -> Result<unit, Failure>
     }

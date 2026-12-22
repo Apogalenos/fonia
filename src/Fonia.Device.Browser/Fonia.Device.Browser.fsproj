@@ -18,6 +18,7 @@
   <ItemGroup>
     <Compile Include="Protocol.fs" />
     <Compile Include="Seam.fs" />
+    <Compile Include="Description.fs" />
     <Compile Include="Pump.fs" />
     <Compile Include="EnginePull.fs" />
     <Compile Include="BrowserDevice.fs" />

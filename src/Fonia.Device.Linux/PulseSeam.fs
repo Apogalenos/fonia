@@ -97,6 +97,33 @@ type SinkReading =
     }
 
 /// <summary>
+/// What a sound server says of its default sink for describing the output.
+/// </summary>
+type DescribedSink =
+    {
+        /// The sink's name.
+        DescribedName: string option
+        /// The sink's own description.
+        DescribedDescription: string option
+        /// The format of the sink's samples, as the library numbers it.
+        DescribedFormat: int
+        /// The sink's rate in hertz.
+        DescribedRate: int
+        /// The sink's channels.
+        DescribedChannels: int
+        /// The device.description property of the sink.
+        DescribedDeviceDescription: string option
+        /// The device.vendor.name property of the sink.
+        DescribedDeviceVendor: string option
+        /// The device.bus property of the sink.
+        DescribedDeviceBus: string option
+        /// The device.form_factor property of the sink.
+        DescribedDeviceFormFactor: string option
+        /// The alsa.card property of the sink.
+        DescribedAlsaCard: string option
+    }
+
+/// <summary>
 /// The buffer attributes asked for a playback stream, in bytes; nothing asked leaves the server's default.
 /// </summary>
 type BufferAsk =

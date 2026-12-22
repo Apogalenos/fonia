@@ -362,3 +362,21 @@ let ``a pitched and placed firing equals the offline render of the steerable sou
             frames
 
     sameSamples expected heard
+
+/// <summary>
+/// A sound made of a patch, which has no oscillator to pitch, fired from a control of another size than the reference is heard at its own pitch and at the control's place: bit for bit the offline composition with no argument.
+/// </summary>
+[<Fact>]
+let ``a sound that cannot be pitched is heard at its own pitch from a control of any size`` () =
+    let drawn =
+        Fonia.Synth.Synth.sine (Fonia.Synth.Synth.hertz 440.0)
+        |> Sound.lasting 0.1<s>
+
+    let wide = { Window = window; Bounds = { Region.ofSize 200.0 38.0 with Left = 560.0; Top = 268.0 } }
+    same true (Sizing.cents wide.Bounds <> 0.0<cent>)
+    same (Error NotPitchable) (Pitching.steerable drawn)
+
+    let heard = heardFrom two wide drawn
+    let place = Some(Position.across wide)
+    sameSamples (offlinePlaced [ { Sound = drawn; Frame = preroll; Place = place; Arguments = Map.empty } ] two frames) heard
+    Assert.True(Array.exists (fun sample -> sample <> 0.0f) heard, "the sound was silent")

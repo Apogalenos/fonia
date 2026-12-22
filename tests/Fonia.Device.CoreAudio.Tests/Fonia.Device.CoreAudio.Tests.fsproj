@@ -27,6 +27,7 @@
     <Compile Include="EdgeFaultTests.fs" />
     <Compile Include="CallbackAllocationTests.fs" />
     <Compile Include="ContractTests.fs" />
+    <Compile Include="DescriptionTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FsCheck.Xunit" />

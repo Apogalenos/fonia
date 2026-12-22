@@ -66,6 +66,19 @@ module SessionSystem =
                 Route = route
             }
 
+    let description =
+        { Session = readSession
+          PortType =
+            fun () ->
+                AVAudioSession.SharedInstance().CurrentRoute.Outputs
+                |> Array.tryHead
+                |> Option.map (fun port -> string port.PortType)
+          PortName =
+            fun () ->
+                AVAudioSession.SharedInstance().CurrentRoute.Outputs
+                |> Array.tryHead
+                |> Option.map (fun port -> port.PortName) }
+
     /// <summary>
     /// Observes the session's notifications, and takes the observation away.
     /// </summary>

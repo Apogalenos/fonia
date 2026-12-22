@@ -32,6 +32,7 @@
     <Compile Include="AlsaEventsTests.fs" />
     <Compile Include="LinuxSelectorTests.fs" />
     <Compile Include="LinuxFaultTests.fs" />
+    <Compile Include="DescriptionTests.fs" />
     <Compile Include="PulseSubject.fs" />
     <Compile Include="AlsaSubject.fs" />
     <Compile Include="ContractTests.fs" />

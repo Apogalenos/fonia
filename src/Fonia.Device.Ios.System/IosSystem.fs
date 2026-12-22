@@ -12,6 +12,8 @@ module IosSystem =
         let observe, unobserve = SessionSystem.observation ()
         UnitSystem.over SessionSystem.activate SessionSystem.deactivate SessionSystem.readSession observe unobserve
 
+    let description = SessionSystem.description
+
     /// <summary>
     /// Opens the output of this iOS device or simulator.
     /// </summary>

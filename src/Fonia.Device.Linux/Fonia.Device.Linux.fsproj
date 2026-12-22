@@ -22,5 +22,7 @@
     <Compile Include="Alsa.fs" />
     <Compile Include="AlsaSystem.fs" />
     <Compile Include="Linux.fs" />
+    <Compile Include="Description.fs" />
+    <Compile Include="DescriptionSystem.fs" />
   </ItemGroup>
 </Project>

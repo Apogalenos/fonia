@@ -6,6 +6,18 @@ open System.Threading
 
 module System =
 
+    [<Literal>]
+    let private VariantText = 31
+
+    [<Literal>]
+    let private VariantInteger = 3
+
+    [<Literal>]
+    let private VariantUnsignedInteger = 19
+
+    [<Literal>]
+    let private VariantBlob = 65
+
     /// <summary>
     /// Makes the result of a call from the code it returned.
     /// </summary>
@@ -187,6 +199,167 @@ module System =
 
                     Com.release client
                     reading)))
+
+    /// <summary>
+    /// Runs a function over a property key in native memory.
+    /// </summary>
+    /// <param name="bytes">The sixteen bytes of the key's identifier.</param>
+    /// <param name="number">The key's number.</param>
+    /// <param name="work">What is done with the address of the key.</param>
+    /// <returns>What the work returns.</returns>
+    let private withKey bytes number work =
+        withCells 20 (fun memory ->
+            bytes |> Array.iteri (fun index value -> Marshal.WriteByte(memory, index, value))
+            Marshal.WriteInt32(memory, 16, number)
+            work memory)
+
+    /// <summary>
+    /// Reads a text variant.
+    /// </summary>
+    /// <param name="memory">The address of the variant.</param>
+    /// <returns>The text, or nothing when the variant holds no text or its pointer is null.</returns>
+    let private variantText memory =
+        match int (Marshal.ReadInt16 memory) = VariantText with
+        | false -> None
+        | true ->
+            match Marshal.ReadIntPtr(memory, 8) with
+            | 0n -> None
+            | pointer -> Some(Marshal.PtrToStringUni pointer)
+
+    /// <summary>
+    /// Reads an integer variant.
+    /// </summary>
+    /// <param name="memory">The address of the variant.</param>
+    /// <returns>The number, or nothing when the variant holds no signed or unsigned integer.</returns>
+    let private variantNumber memory =
+        match int (Marshal.ReadInt16 memory) with
+        | VariantInteger
+        | VariantUnsignedInteger -> Some(Marshal.ReadInt32(memory, 8))
+        | _ -> None
+
+    /// <summary>
+    /// Reads a blob variant as bytes.
+    /// </summary>
+    /// <param name="memory">The address of the variant.</param>
+    /// <returns>The bytes, or nothing when the variant holds no blob of a positive size or its pointer is null.</returns>
+    let private variantBlob memory =
+        match int (Marshal.ReadInt16 memory) = VariantBlob with
+        | false -> None
+        | true ->
+            let size = Marshal.ReadInt32(memory, 8)
+            let data = Marshal.ReadIntPtr(memory, 8 + IntPtr.Size)
+
+            match size > 0 && data <> 0n with
+            | false -> None
+            | true ->
+                let bytes = Array.zeroCreate<byte> size
+                Marshal.Copy(data, bytes, 0, size)
+                Some bytes
+
+    /// <summary>
+    /// Reads one property of a property store and clears the variant after the read.
+    /// </summary>
+    /// <param name="store">The property store pointer.</param>
+    /// <param name="key">The sixteen bytes of the key's identifier.</param>
+    /// <param name="number">The key's number.</param>
+    /// <param name="read">What reads the variant.</param>
+    /// <returns>What the read answered, or nothing when the call refuses the read or the variant is not of the kind read.</returns>
+    let private propertyValue store key number read =
+        withKey key number (fun address ->
+            withCells (8 + 2 * IntPtr.Size) (fun value ->
+                let get = Com.methodOf<CodeOfThisTwoPointers> store Identifiers.Slots.propertyStoreGetValue
+                let code = get.Invoke(store, address, value)
+
+                match Hresult.isFailure code with
+                | true -> None
+                | false ->
+                    let answer = read value
+                    Native.PropVariantClear value |> ignore
+                    answer))
+
+    /// <summary>
+    /// Opens the property store of a device for reading.
+    /// </summary>
+    /// <param name="device">The device pointer.</param>
+    /// <returns>The property store pointer, or the failure.</returns>
+    let private storeOf device =
+        withCells 8 (fun cell ->
+            let openStore = Com.methodOf<CodeOfThisAccessPointer> device Identifiers.Slots.deviceOpenPropertyStore
+            let code = openStore.Invoke(device, uint32 Identifiers.ReadAccess, cell)
+            outcomeOf ReadEndpoint code |> Result.map (fun () -> Marshal.ReadIntPtr cell))
+
+    /// <summary>
+    /// Reads one property of the default render endpoint's property store.
+    /// </summary>
+    /// <param name="key">The sixteen bytes of the key's identifier.</param>
+    /// <param name="number">The key's number.</param>
+    /// <param name="read">What reads the variant.</param>
+    /// <returns>What the read answered, or nothing when the endpoint, the store or the property cannot be read.</returns>
+    let private propertyOf key number read =
+        match guarded ReadEndpoint (fun () ->
+                withDefaultDevice ReadEndpoint (fun device ->
+                    storeOf device
+                    |> Result.map (fun store ->
+                        let value = propertyValue store key number read
+                        Com.release store
+                        value)))
+        with
+        | Ok value -> value
+        | Error _ -> None
+
+    /// <summary>
+    /// A read of one property of the default render endpoint's property store.
+    /// </summary>
+    /// <param name="key">The sixteen bytes of the key's identifier.</param>
+    /// <param name="number">The key's number.</param>
+    /// <param name="read">What reads the variant.</param>
+    /// <returns>The read.</returns>
+    let private propertyReader key number read () = propertyOf key number read
+
+    /// <summary>
+    /// Reads the mix format of the default render endpoint without initialising a stream.
+    /// </summary>
+    /// <returns>The mix format, or nothing when the client or its format cannot be read.</returns>
+    let private mixFormatOf () =
+        match guarded ReadEndpoint (fun () ->
+                withDefaultDevice ReadEndpoint (fun device ->
+                    clientOf ReadEndpoint device
+                    |> Result.bind (fun client ->
+                        let format = mixOf client
+                        Com.release client
+                        format)))
+        with
+        | Ok format -> Some format
+        | Error _ -> None
+
+    /// <summary>
+    /// Reads the default device period of the default render endpoint without initialising a stream.
+    /// </summary>
+    /// <returns>The period in units of a hundred nanoseconds, or nothing when the client or its period cannot be read.</returns>
+    let private devicePeriodOf () =
+        match guarded ReadEndpoint (fun () ->
+                withDefaultDevice ReadEndpoint (fun device ->
+                    clientOf ReadEndpoint device
+                    |> Result.bind (fun client ->
+                        let period = periodsOf client |> Result.map fst
+                        Com.release client
+                        period)))
+        with
+        | Ok period -> Some period
+        | Error _ -> None
+
+    let description =
+        {
+            DefaultDevice = fun () -> guarded ReadEndpoint (fun () -> withDefaultDevice ReadEndpoint (fun _ -> Ok()))
+            NameOf = propertyReader (Identifiers.friendlyNameKey.ToByteArray()) Identifiers.friendlyNameNumber variantText
+            MakerOf = propertyReader (Identifiers.friendlyNameKey.ToByteArray()) Identifiers.manufacturerNumber variantText
+            EnumeratorOf = propertyReader (Identifiers.friendlyNameKey.ToByteArray()) Identifiers.enumeratorNameNumber variantText
+            FormFactorOf = propertyReader (Identifiers.endpointFormFactorKey.ToByteArray()) Identifiers.formFactorNumber variantNumber
+            DeviceFormatOf = propertyReader (Identifiers.audioEngineDeviceFormatKey.ToByteArray()) Identifiers.deviceFormatNumber variantBlob
+            InstanceIdOf = propertyReader (Identifiers.deviceInstanceIdKey.ToByteArray()) Identifiers.instanceIdNumber variantText
+            MixFormatOf = mixFormatOf
+            DevicePeriodOf = devicePeriodOf
+        }
 
     /// <summary>
     /// Asks the client whether it takes a format in shared mode as it stands.

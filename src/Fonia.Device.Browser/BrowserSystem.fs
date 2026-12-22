@@ -273,6 +273,27 @@ module BrowserSystem =
         }
 
     /// <summary>
+    /// The reads for describing the browser's output through a page: one suspended context is made, read and closed.
+    /// </summary>
+    /// <param name="page">What the page offers.</param>
+    /// <returns>The reads.</returns>
+    /// <remarks>The context connects no node, resumes nothing and plays nothing; it is closed after its figures are read.</remarks>
+    let descriptionOf page =
+        { Output =
+            fun () ->
+                match page.Create() with
+                | Error fault -> Error fault
+                | Ok context ->
+                    let reading =
+                        { ContextRate = context.Rate
+                          ContextChannels = context.MaxChannels
+                          ContextBaseLatency = context.BaseLatency
+                          ContextOutputLatency = context.OutputLatency() }
+
+                    context.Close() |> ignore
+                    Ok reading }
+
+    /// <summary>
     /// The version the script says it is, read through a call that must cross to the page and back.
     /// </summary>
     /// <returns>The version, or the page's refusal.</returns>

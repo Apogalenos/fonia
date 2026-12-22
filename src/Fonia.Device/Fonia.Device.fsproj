@@ -8,6 +8,7 @@
     <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" />
     <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
     <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
+    <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Latency.fs" />
@@ -16,7 +17,10 @@
     <Compile Include="Tap.fs" />
     <Compile Include="Ring.fs" />
     <Compile Include="BlockQueue.fs" />
+    <Compile Include="OutputDescription.fs" />
+    <Compile Include="Following.fs" />
     <Compile Include="SimulatedDevice.fs" />
+    <Compile Include="Metering.fs" />
     <Compile Include="RenderLoop.fs" />
     <Compile Include="Mailbox.fs" />
     <Compile Include="LateStage.fs" />

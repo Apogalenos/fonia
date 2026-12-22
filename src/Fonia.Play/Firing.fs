@@ -15,7 +15,6 @@ type FireFault =
     | DefinitionNotMade of fault: OfflineFault
     | NotAdmitted of fault: PlayerFault
     | NotDelivered of fault: PlayerFault
-    | NotPitched of fault: PitchFault
 
 /// <summary>
 /// What an application output is made with.
@@ -87,6 +86,8 @@ type AudioOutput =
             Release: unit -> unit
             /// <summary>Whether the output places a sound, and how.</summary>
             Placing: Placing
+            /// <summary>Reads the level of every channel of the device.</summary>
+            Levels: unit -> OutputLevels
         }
 
 module Firing =
@@ -276,13 +277,14 @@ module Firing =
         |> PlayFault.NotPrepared
 
     /// <summary>
-    /// Makes an output over a device already opened.
+    /// Makes an output over a device of one channel whose levels are read elsewhere.
     /// </summary>
     /// <param name="settings">The settings.</param>
     /// <param name="release">What releases the device when the output is closed.</param>
+    /// <param name="levels">What reads the level of every channel of the device behind.</param>
     /// <param name="device">The device, of one channel.</param>
     /// <returns>The output, or why the player was not started.</returns>
-    let over settings release device =
+    let private overMeasured settings release levels device =
         let layout = StandardLayout.mono |> Result.defaultWith (fun _ -> failwith "the mono layout was refused")
 
         let playerSettings =
@@ -303,7 +305,20 @@ module Firing =
                   Settings = settings
                   Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
                   Placing = Unplaced
+                  Levels = levels
                   Release = release }))
+
+    /// <summary>
+    /// Makes an output over a device already opened.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="release">What releases the device when the output is closed.</param>
+    /// <param name="device">The device, of one channel.</param>
+    /// <returns>The output, or why the player was not started.</returns>
+    /// <remarks>The levels of the output are those of the frames this device is handed.</remarks>
+    let over settings release device =
+        let observed, levels = Metering.observed device
+        overMeasured settings release levels observed
 
     /// <summary>
     /// Opens the device of a backend and makes an output over it.
@@ -315,7 +330,7 @@ module Firing =
         match backend.Open(Request.automatic 7UL) with
         | Error fault -> Error(NoDevice fault)
         | Ok opened ->
-            match over settings opened.Release opened.Playing with
+            match overMeasured settings opened.Release opened.Levels opened.Playing with
             | Error fault ->
                 opened.Release()
                 Error fault
@@ -348,6 +363,13 @@ module Firing =
     let fire sound output =
         let clock = Player.clock output.Player
         fireAtFrame (int64 clock.ClockRendered) sound output
+
+    /// <summary>
+    /// The level of every channel of the output's device over the last fifty milliseconds.
+    /// </summary>
+    /// <param name="output">The output.</param>
+    /// <returns>The levels; the floor on every channel once the output is closed.</returns>
+    let levels output = output.Levels()
 
     /// <summary>
     /// Closes an output: stops the player and releases the device.
@@ -427,6 +449,8 @@ module Firing =
                               ListenerKeepVersions = 1024
                               ListenerRecord = 1024 })))
 
+            let observed, levels = Metering.observed device
+
             Engine.createDelivering WithVoices rate settings.Voices settings.StealSeconds Definitions.empty
             |> Result.mapError (EngineNotMade >> OfflineFault.EngineRefused >> PlayFault.NotPrepared)
             |> Result.bind (fun engine ->
@@ -446,7 +470,7 @@ module Firing =
                                   PlacedListener = madeListener
                                   PlacedAdmissible = settings.Admissible }
                                 engine
-                                device
+                                observed
                             |> Result.mapError PlayerRefused
                             |> Result.map (fun player ->
                                 { Player = player
@@ -454,6 +478,7 @@ module Firing =
                                   Settings = settings
                                   Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
                                   Placing = placingOf layout
+                                  Levels = levels
                                   Release = release })))))
 
     /// <summary>
@@ -521,17 +546,16 @@ module Firing =
     /// <param name="sound">The sound.</param>
     /// <param name="output">The output.</param>
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    /// <remarks>A sound with no oscillator to pitch keeps its own pitch and is placed all the same.</remarks>
     let fireFromAtFrame frame control sound output =
         let cents = Sizing.cents control.Bounds
 
-        match cents = 0.0<cent> with
-        | true -> firePlacedEvents frame (placeOf output control) sound Map.empty output
-        | false ->
-            match Pitching.steerable sound with
-            | Error fault -> Error(NotPitched fault)
-            | Ok steerable ->
-                let name, value = Pitching.argument cents steerable
-                firePlacedEvents frame (placeOf output control) steerable.SteeredSound (Map [ ParameterName name, float32 value ]) output
+        match cents = 0.0<cent>, Pitching.steerable sound with
+        | true, _
+        | false, Error NotPitchable -> firePlacedEvents frame (placeOf output control) sound Map.empty output
+        | false, Ok steerable ->
+            let name, value = Pitching.argument cents steerable
+            firePlacedEvents frame (placeOf output control) steerable.SteeredSound (Map [ ParameterName name, float32 value ]) output
 
     /// <summary>
     /// Fires a sound now, placed where a control is and pitched by its size.
@@ -540,6 +564,7 @@ module Firing =
     /// <param name="sound">The sound.</param>
     /// <param name="output">The output.</param>
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
+    /// <remarks>A sound with no oscillator to pitch keeps its own pitch and is placed all the same.</remarks>
     let fireFrom control sound output =
         let clock = Player.clock output.Player
         fireFromAtFrame (int64 clock.ClockRendered) control sound output

@@ -52,6 +52,12 @@ type CodeOfEndpointRequest = delegate of nativeint * int * int * nativeint -> in
 type CodeOfActivation = delegate of nativeint * nativeint * uint32 * nativeint * nativeint -> int
 
 /// <summary>
+/// The shape of IMMDevice::OpenPropertyStore: the access mode and the pointer that receives the property store.
+/// </summary>
+[<UnmanagedFunctionPointer(CallingConvention.StdCall)>]
+type CodeOfThisAccessPointer = delegate of nativeint * uint32 * nativeint -> int
+
+/// <summary>
 /// The shape of IAudioClient::Initialize: the share mode, the stream flags, the buffer duration, the periodicity, the format and the session identifier.
 /// </summary>
 [<UnmanagedFunctionPointer(CallingConvention.StdCall)>]
@@ -85,6 +91,9 @@ module Native =
 
     [<DllImport(ole32)>]
     extern void CoTaskMemFree(nativeint memory)
+
+    [<DllImport(ole32)>]
+    extern int PropVariantClear(nativeint value)
 
     [<DllImport(kernel32, SetLastError = true)>]
     extern nativeint CreateEventW(nativeint attributes, int manualReset, int initial, nativeint name)

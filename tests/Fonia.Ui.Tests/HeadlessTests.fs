@@ -128,3 +128,18 @@ let ``the soft strength is quieter`` () =
         energyOf 2 0 heard
 
     Assert.True(energyWith SoundStrength.Soft < energyWith SoundStrength.Normal)
+
+/// <summary>
+/// A click on a button of the size applications use, which is not the reference size, is heard for every system sound.
+/// </summary>
+[<AvaloniaFact>]
+let ``every system sound is heard from a wide button`` () =
+    let isSilent name =
+        let output, source = applicationOutput ()
+        let window, button = windowWith 300.0 281.0 200.0 38.0 (fun each -> Fonia.Ui.Sound.SetOnClick(each, name))
+        let heard = clicked button source
+        Firing.close output |> ignore
+        window.Close()
+        energyOf 2 0 heard = 0.0
+
+    same [] (System.Enum.GetValues<SystemSoundName>() |> List.ofArray |> List.filter isSilent)

@@ -32,6 +32,7 @@
     <Compile Include="WindowsSubject.fs" />
     <Compile Include="KitTests.fs" />
     <Compile Include="ContractTests.fs" />
+    <Compile Include="DescriptionTests.fs" />
     <Compile Include="AllocationTests.fs" />
   </ItemGroup>
   <ItemGroup>

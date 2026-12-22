@@ -13,6 +13,15 @@ module Identifiers =
     let propertyStoreInterface = Guid "886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"
     let floatSubFormat = Guid "00000003-0000-0010-8000-00AA00389B71"
     let friendlyNameKey = Guid "A45C254E-DF1C-4EFD-8020-67D146A850E0"
+    let endpointFormFactorKey = Guid "1DA5D803-D492-4EDD-8C23-E0C0FFEE7F0E"
+    let audioEngineDeviceFormatKey = Guid "F19F064D-082C-4E27-BC73-6882A1BB8E4C"
+    let deviceInstanceIdKey = Guid "78C34FC8-104A-4ACA-9EA4-524D52996E57"
+    let manufacturerNumber = 13
+    let friendlyNameNumber = 14
+    let enumeratorNameNumber = 24
+    let formFactorNumber = 0
+    let deviceFormatNumber = 0
+    let instanceIdNumber = 256
 
     module Slots =
         let release = 2
@@ -57,3 +66,6 @@ module Identifiers =
 
     [<Literal>]
     let SilentBufferFlag = 2
+
+    [<Literal>]
+    let ReadAccess = 0

@@ -51,7 +51,7 @@ dotnet add package Fonia.Ui.FuncUI --prerelease
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-beta.1" />
+<PackageReference Include="Fonia" Version="1.0.0-beta.2" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
@@ -171,7 +171,7 @@ Every control gets its own place and its own pitch. A sound takes its place from
 
 **Place.** Fonia lays the window on a flat virtual screen one metre in front of the listener, 0.5 m either side of straight ahead and 0.3 m up and down. The centre of a control, relative to the centre of its window, gives the place of its sound. The centre of the window is straight ahead, and a control outside the window sounds at the edge of the screen. 0.5 m at one metre is 26.6 degrees, inside a pair of loudspeakers at 30 degrees. Two loudspeakers carry left and right, a layout with loudspeakers above the horizon carries up and down as well, and on headphones the point is rendered for the two ears.
 
-**Pitch.** The size of a control is the mean of its width and height, in the units of the toolkit: twice as wide and as tall is twice the size. The pitch drops by 300 cents for each doubling of the size, from a reference size of 64, in whole cents and within plus or minus 400 cents. A control twice as large in both directions sounds a minor third lower, and the range spans a major third either way. Controls of equal size sound at the same pitch.
+**Pitch.** The size of a control is the mean of its width and height, in the units of the toolkit: twice as wide and as tall is twice the size. The pitch drops by 300 cents for each doubling of the size, from a reference size of 64, in whole cents and within plus or minus 400 cents. A control twice as large in both directions sounds a minor third lower, and the range spans a major third either way. Controls of equal size sound at the same pitch. A sound drawn from several parts, such as `SystemSound.tick`, has no single pitch to move: it keeps its own on a control of any size, and takes its place all the same.
 
 <p align="center">
   <picture>
@@ -827,7 +827,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-beta.1" />
+    <PackageReference Include="Fonia" Version="1.0.0-beta.2" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />
@@ -1095,6 +1095,69 @@ match StandardLayout.sevenPointOneFour with
 </details>
 
 It prints `30000 frames of 12 channels`.
+
+## What the output tells
+
+A program reads the details of the output it plays on, and the level of every channel while it plays. `Output.describe` reads the details and opens nothing. `Output.levels` gives each channel its peak and its root mean square in decibels of full scale, over the last fifty milliseconds; a silent channel reads -120 dB. `Output.follow` tells the details again each time the default output or its format changes.
+
+<details open>
+<summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
+
+```fsharp
+open Fonia
+open Fonia.Music
+
+let details = Output.describe ()
+printfn "%A" details
+
+let meters = Audio.openOutput () |> Result.defaultWith (fun fault -> failwith $"%A{fault}")
+Synth.sawNote A4 |> Audio.fire meters |> ignore
+System.Threading.Thread.Sleep 100
+let levels = meters |> Output.levels
+printfn "%A" levels
+meters |> Audio.closeOutput |> ignore
+```
+
+</details>
+
+<details>
+<summary><img src="assets/readme/tab-csharp.svg" height="30" alt="C#"></summary>
+
+In C# the same functions are on `OutputModule`:
+
+```csharp output
+using Fonia;
+using Fonia.Music;
+
+var details = OutputModule.describe();
+var output = Audio.openOutput().ResultValue;
+Audio.fire(output, Synth.sawNote(NoteNames.A4));
+Thread.Sleep(100);
+var levels = OutputModule.levels(output);
+Audio.closeOutput(output);
+```
+
+</details>
+
+What `Output.describe` answers on a Mac with its built-in line output:
+
+```text
+Ok { DeviceName = Some "Built-in Line Output"
+     DeviceMaker = Some "Apple Inc."
+     Chip = ChipNamed ("Realtek", "ALC1220")
+     Connection = BuiltIn
+     Frequency = Some 44100
+     HardwareSamples = WholeSamples 24
+     HardwareChannels = Some 2
+     Program = Some { ProgramFrequency = 44100
+                      ProgramChannels = 2
+                      ProgramSamples = FloatingSamples 32 }
+     HardwareBuffer = Some 512
+     Delay = Some { DelayFrames = 621
+                    DelayTime = 0.01408163265 } }
+```
+
+What a system does not state reads `None`, `ChipNotStated`, `ConnectionNotStated` or `SampleFormatNotStated`.
 
 ## How much it can play
 

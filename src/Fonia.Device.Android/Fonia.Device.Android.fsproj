@@ -23,6 +23,7 @@
     <Compile Include="Tuning.fs" />
     <Compile Include="Loop.fs" />
     <Compile Include="AaudioDevice.fs" />
+    <Compile Include="Description.fs" />
     <Compile Include="Interop.fs" />
     <Compile Include="Selection.fs" />
     <Compile Include="Tap.fs" />

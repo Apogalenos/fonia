@@ -32,6 +32,8 @@
     <Compile Include="ContractTests.fs" />
     <Compile Include="LatencyTests.fs" />
     <Compile Include="TapTests.fs" />
+    <Compile Include="MeteringTests.fs" />
+    <Compile Include="FollowingTests.fs" />
     <Compile Include="AllocationCollection.fs" />
     <Compile Include="RingSupport.fs" />
     <Compile Include="RingModelTests.fs" />

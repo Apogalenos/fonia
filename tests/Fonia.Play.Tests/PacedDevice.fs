@@ -107,6 +107,7 @@ let paced rate giving =
         Ok
             { Playing = device
               FramesPlayed = fun () -> int64 (lock heard (fun () -> heard.Count))
+              Levels = snd (Metering.observed device)
               Poll = ignore
               Release = fun () -> Interlocked.Increment(&released.contents) |> ignore }
 
@@ -158,6 +159,7 @@ let endingAs rate state =
 
         Ok
             { Playing = device
+              Levels = snd (Metering.observed device)
               FramesPlayed = fun () -> 0L
               Poll = ignore
               Release = ignore }

@@ -61,6 +61,7 @@ let private nameOfWatch watch =
     | WatchDefaultOutput -> "default"
     | WatchAlive device -> $"alive {device}"
     | WatchRate device -> $"rate {device}"
+    | WatchFormat stream -> $"format {stream}"
 
 /// <summary>
 /// Makes a fake of the system that reports a device and fails the calls it is told to.
