@@ -327,7 +327,10 @@ let private repositoryRoot () =
 
     upward AppContext.BaseDirectory
 
-let private exemptedConstants = []
+let private exemptedConstants =
+    [ "src/Fonia.Instruments/Signal.fs",
+      "let acceptedSoundsRate = 48000",
+      "the rate the accepted sounds are made at: the resonances and noises of the instruments are worked out at it and the result is converted to any device's rate; it is neither a rate the library prefers nor a limit" ]
 
 /// <summary>
 /// Every line of every source file under `src` that writes one of the five verified rates as a literal outside documentation lines.

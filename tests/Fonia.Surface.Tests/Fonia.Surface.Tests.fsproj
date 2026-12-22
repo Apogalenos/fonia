@@ -22,6 +22,7 @@
     <Compile Include="OnlyFoniaOpened.fs" />
     <Compile Include="PortTests.fs" />
     <Compile Include="OscillatorTests.fs" />
+    <Compile Include="AdditiveOscillatorTests.fs" />
     <Compile Include="FilterTests.fs" />
     <Compile Include="DetuneTests.fs" />
     <Compile Include="LiftTests.fs" />

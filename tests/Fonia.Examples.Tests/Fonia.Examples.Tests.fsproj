@@ -7,6 +7,7 @@
     <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
     <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
     <ProjectReference Include="../../src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Instruments/Fonia.Instruments.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../ChildRunSupport/ChildRun.fs" Link="ChildRun.fs" />

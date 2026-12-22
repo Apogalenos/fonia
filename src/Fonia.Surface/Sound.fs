@@ -19,6 +19,9 @@ type Waveform =
     | Sine
     | Saw
     | Triangle
+    | AdditiveSaw
+    | AdditivePulse of duty: float
+    | AdditiveTriangle
 
 /// <summary>
 /// Where a stage reads a quantity from: a port a score can steer, or a fixed quantity written in the line.
@@ -35,6 +38,7 @@ type Source<[<Measure>] 'u> =
 type Origin =
     | Oscillator of Waveform * Source<Hz>
     | Lifted of Fonia.Patch.Patch
+    | Lasting of patch: Fonia.Patch.Patch * seconds: float<s>
 
 /// <summary>
 /// What is done to a sound after it starts.
@@ -149,6 +153,19 @@ module Sound =
     let ofPatch patch = starting (Origin.Lifted patch)
 
     /// <summary>
+    /// Makes a sound of a patch that falls silent by itself, with the time it lasts.
+    /// </summary>
+    /// <param name="seconds">The seconds after which the patch is silent.</param>
+    /// <param name="patch">The patch, with no input and one output.</param>
+    /// <returns>The sound, whose length is the seconds and the ring of the stages after it.</returns>
+    /// <example>
+    /// <code>
+    /// let sound = patch |&gt; Sound.lasting 0.4&lt;s&gt; |&gt; Audio.play
+    /// </code>
+    /// </example>
+    let lasting seconds patch = starting (Origin.Lasting(patch, seconds))
+
+    /// <summary>
     /// The seconds a length in beats lasts at a tempo.
     /// </summary>
     /// <param name="beats">The length in beats.</param>
@@ -256,12 +273,15 @@ module Sound =
     /// </code>
     /// </example>
     let length sound =
-        match sound.Origin with
-        | Origin.Lifted _ -> SoundLength.Holds
-        | Origin.Oscillator _ ->
-            match sound.Stages |> List.fold (fun ending stage -> endedBy ending stage) None with
+        let within known =
+            match sound.Stages |> List.fold (fun ending stage -> endedBy ending stage) known with
             | Some seconds -> SoundLength.Lasts(seconds * 1.0<s>)
             | None -> SoundLength.Holds
+
+        match sound.Origin with
+        | Origin.Lifted _ -> SoundLength.Holds
+        | Origin.Lasting(_, seconds) -> within (Some(seconds / 1.0<s>))
+        | Origin.Oscillator _ -> within None
 
     /// <summary>
     /// The factor a pitch is multiplied by to rise by a number of cents.
@@ -299,6 +319,9 @@ module Sound =
         | Waveform.Sine -> Fonia.Synth.Synth.sine frequency
         | Waveform.Saw -> Fonia.Synth.Synth.saw frequency
         | Waveform.Triangle -> Fonia.Synth.Synth.triangle frequency
+        | Waveform.AdditiveSaw -> Fonia.Synth.Synth.additiveSaw frequency
+        | Waveform.AdditiveTriangle -> Fonia.Synth.Synth.additiveTriangle frequency
+        | Waveform.AdditivePulse duty -> Fonia.Synth.Synth.additivePulse duty frequency
 
     /// <summary>
     /// The older oscillator of a waveform whose frequency is a signal.
@@ -311,6 +334,9 @@ module Sound =
         | Waveform.Sine -> Fonia.Synth.Synth.sineAt pitch
         | Waveform.Saw -> Fonia.Synth.Synth.sawAt pitch
         | Waveform.Triangle -> Fonia.Synth.Synth.triangleAt pitch
+        | Waveform.AdditiveSaw -> Fonia.Synth.Synth.additiveSawAt pitch
+        | Waveform.AdditiveTriangle -> Fonia.Synth.Synth.additiveTriangleAt pitch
+        | Waveform.AdditivePulse duty -> Fonia.Synth.Synth.additivePulseAt duty pitch
 
     /// <summary>
     /// One oscillator of a source raised by a number of cents.
@@ -514,7 +540,8 @@ module Sound =
         let start =
             match sound.Origin with
             | Origin.Oscillator(waveform, source) -> Oscillating(waveform, source)
-            | Origin.Lifted patch -> Built patch
+            | Origin.Lifted patch
+            | Origin.Lasting(patch, _) -> Built patch
 
         let finished =
             sound.Stages

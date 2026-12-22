@@ -44,7 +44,8 @@ module Pitching =
 
             Ok { SteeredSound = rebuilt; SteeredPort = pitchPort }
         | Origin.Oscillator(_, Source.Driven port) -> Ok { SteeredSound = sound; SteeredPort = port }
-        | Origin.Lifted _ -> Error NotPitchable
+        | Origin.Lifted _
+        | Origin.Lasting _ -> Error NotPitchable
 
     /// <summary>
     /// The start argument that raises a steerable sound by a number of cents.

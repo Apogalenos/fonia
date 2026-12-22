@@ -113,6 +113,72 @@ module Synth =
     let triangleNote note = triangleAt (Note.frequency Tuning.standard note)
 
     /// <summary>
+    /// An additive saw oscillator whose pitch is a port: the note's saw as a sum of partials.
+    /// </summary>
+    /// <param name="pitch">The port, in hertz.</param>
+    /// <returns>The sound.</returns>
+    let additiveSaw pitch = Sound.starting (Origin.Oscillator(Waveform.AdditiveSaw, Source.Driven pitch))
+
+    /// <summary>
+    /// An additive saw oscillator at a fixed frequency.
+    /// </summary>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The sound.</returns>
+    let additiveSawAt frequency = Sound.starting (Origin.Oscillator(Waveform.AdditiveSaw, Source.Held frequency))
+
+    /// <summary>
+    /// An additive saw oscillator at the frequency of a note in the standard tuning (concert A at 440 hertz).
+    /// </summary>
+    /// <param name="note">The note.</param>
+    /// <returns>The sound.</returns>
+    let additiveSawNote note = additiveSawAt (Note.frequency Tuning.standard note)
+
+    /// <summary>
+    /// An additive triangle oscillator whose pitch is a port: the note's triangle as its sum of odd partials.
+    /// </summary>
+    /// <param name="pitch">The port, in hertz.</param>
+    /// <returns>The sound.</returns>
+    let additiveTriangle pitch = Sound.starting (Origin.Oscillator(Waveform.AdditiveTriangle, Source.Driven pitch))
+
+    /// <summary>
+    /// An additive triangle oscillator at a fixed frequency.
+    /// </summary>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The sound.</returns>
+    let additiveTriangleAt frequency = Sound.starting (Origin.Oscillator(Waveform.AdditiveTriangle, Source.Held frequency))
+
+    /// <summary>
+    /// An additive triangle oscillator at the frequency of a note in the standard tuning (concert A at 440 hertz).
+    /// </summary>
+    /// <param name="note">The note.</param>
+    /// <returns>The sound.</returns>
+    let additiveTriangleNote note = additiveTriangleAt (Note.frequency Tuning.standard note)
+
+    /// <summary>
+    /// An additive pulse oscillator whose pitch is a port: the note's pulse as two readings of the saw sum.
+    /// </summary>
+    /// <param name="duty">The duty as a fraction of the period, strictly between nothing and one.</param>
+    /// <param name="pitch">The port, in hertz.</param>
+    /// <returns>The sound.</returns>
+    let additivePulse duty pitch = Sound.starting (Origin.Oscillator(Waveform.AdditivePulse duty, Source.Driven pitch))
+
+    /// <summary>
+    /// An additive pulse oscillator at a fixed frequency.
+    /// </summary>
+    /// <param name="duty">The duty as a fraction of the period, strictly between nothing and one.</param>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The sound.</returns>
+    let additivePulseAt duty frequency = Sound.starting (Origin.Oscillator(Waveform.AdditivePulse duty, Source.Held frequency))
+
+    /// <summary>
+    /// An additive pulse oscillator at the frequency of a note in the standard tuning (concert A at 440 hertz).
+    /// </summary>
+    /// <param name="duty">The duty as a fraction of the period, strictly between nothing and one.</param>
+    /// <param name="note">The note.</param>
+    /// <returns>The sound.</returns>
+    let additivePulseNote duty note = additivePulseAt duty (Note.frequency Tuning.standard note)
+
+    /// <summary>
     /// Replaces the oscillator of a sound by one oscillator for each offset in cents, added together.
     /// </summary>
     /// <param name="offsets">The offsets, at least one; an offset of nothing is the oscillator as it stands.</param>

@@ -449,6 +449,41 @@ module Patch =
     let triangle key tuning = ofPrim (Prim.Triangle(key, tuning))
 
     /// <summary>
+    /// An additive saw, the note's saw as a sum of partials.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="tuning">The frequency.</param>
+    /// <returns>The patch with no input and one output.</returns>
+    let additiveSaw key tuning = ofPrim (Prim.AdditiveWave(key, AdditiveShape.AdditiveSaw, tuning))
+
+    /// <summary>
+    /// An additive pulse, the note's pulse as two readings of the saw sum plus its mean.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="fraction">The duty as a fraction of the period, strictly between nothing and one.</param>
+    /// <param name="tuning">The frequency.</param>
+    /// <returns>The patch with no input and one output.</returns>
+    /// <remarks>
+    /// The patch carries the steps the fraction rounds to (`Duty.create`); a fraction no duty has is carried as no steps and
+    /// refused by `compile` with every other fault.
+    /// </remarks>
+    let additivePulse key fraction tuning =
+        let steps =
+            match Duty.create fraction with
+            | Ok(Duty.Duty found) -> found
+            | Error _ -> 0u
+
+        ofPrim (Prim.AdditiveWave(key, AdditiveShape.AdditivePulse steps, tuning))
+
+    /// <summary>
+    /// An additive triangle, the note's triangle as its sum of odd partials.
+    /// </summary>
+    /// <param name="key">The name of the node.</param>
+    /// <param name="tuning">The frequency.</param>
+    /// <returns>The patch with no input and one output.</returns>
+    let additiveTriangle key tuning = ofPrim (Prim.AdditiveWave(key, AdditiveShape.AdditiveTriangle, tuning))
+
+    /// <summary>
     /// An additive bank.
     /// </summary>
     /// <param name="key">The name of the node.</param>
@@ -653,9 +688,26 @@ module Patch =
     /// <param name="clip">The clip, held by the patch as a value.</param>
     /// <returns>The patch with no input and one output.</returns>
     /// <remarks>
-    /// Two patches that hold equal clips are equal and intern as one node, and the hash covers the samples. A clip at another rate than the render's is refused by `compile` (`ClipRateRefused`): nothing resamples it, and a resampler is the option of rule C of ADR-0004's addition and is not built.
+    /// Two patches that hold equal clips are equal and intern as one node, and the hash covers the samples. A clip at another rate than the render's is refused by `compile` (`ClipRateRefused`); the engine converts the clips of a definition to its own rate before it compiles (`Patch.mapClips`).
     /// </remarks>
     let sampleSource clip = ofPrim (Prim.SampleSource clip)
+
+    /// <summary>
+    /// A patch with every clip it holds replaced by what a function makes of it.
+    /// </summary>
+    /// <param name="change">The function of a clip.</param>
+    /// <param name="patch">The patch.</param>
+    /// <returns>The patch with the new clips, in the same shape.</returns>
+    let mapClips change patch =
+        let changed node =
+            match node.Prim with
+            | Prim.SampleSource clip -> { node with Prim = Prim.SampleSource(change clip) }
+            | _ -> node
+
+        settle
+            { Inputs = patch.InputCount
+              Outputs = patch.OutputNodes
+              Nodes = patch.Table |> List.map changed }
 
     /// <summary>
     /// A parameter port: a named value that whoever renders the patch lends a block of, one value for each sample.

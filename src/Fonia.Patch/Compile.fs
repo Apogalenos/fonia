@@ -36,6 +36,7 @@ module Compile =
         | Prim.Saw(key, tuning) -> sweeping tuning |> Option.map (fun moved -> Prim.Saw(key, moved))
         | Prim.Triangle(key, tuning) -> sweeping tuning |> Option.map (fun moved -> Prim.Triangle(key, moved))
         | Prim.Pulse(key, duty, tuning) -> sweeping tuning |> Option.map (fun moved -> Prim.Pulse(key, duty, moved))
+        | Prim.AdditiveWave(key, shape, tuning) -> sweeping tuning |> Option.map (fun moved -> Prim.AdditiveWave(key, shape, moved))
         | Prim.Operator(key, tuning, index) ->
             sweeping tuning |> Option.map (fun moved -> Prim.Operator(key, moved, index))
         | Prim.Input _
@@ -96,6 +97,7 @@ module Compile =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _ -> None
 

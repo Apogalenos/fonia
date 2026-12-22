@@ -35,10 +35,7 @@ module SystemSound =
         |> Delay.echo { Delay.slapback with Time = Interval.Seconds 0.06<s>; Feedback = 0.4 }
         |> Synth.level 0.246
 
-    let tick =
-        Synth.sineNote A6
-        |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.035<s> }
-        |> Synth.level 0.395
+    let tick = Drawing.sound Recreated.tick |> Synth.level 0.6
 
     let keyStroke =
         Synth.triangleNote D5
@@ -54,11 +51,9 @@ module SystemSound =
         |> Synth.level 0.16
 
     let success =
-        Synth.triangleNote C5
-        |> Synth.detune [ 0.0<cent>; 400.0<cent>; 700.0<cent> ]
-        |> Synth.envelope { Envelope.pluck with Attack = 0.004<s>; Decay = 0.25<s> }
-        |> Reverb.hall { Reverb.small with Decay = 0.35<s>; Wet = 0.25 }
-        |> Synth.level 0.088
+        Drawing.sound Recreated.success
+        |> Reverb.hall { Reverb.small with Decay = 0.85<s>; Wet = 0.075 }
+        |> Synth.level 0.184
 
     let failure =
         Synth.triangleNote A4
@@ -96,24 +91,11 @@ module SystemSound =
         |> Delay.echo { Delay.slapback with Time = Interval.Seconds 0.09<s>; Feedback = 0.3 }
         |> Synth.level 0.238
 
-    let correct =
-        Synth.sineNote C6
-        |> Synth.detune [ 0.0<cent>; 700.0<cent> ]
-        |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.125<s> }
-        |> Synth.level 0.154
+    let correct = Drawing.sound Recreated.correct |> Synth.level 0.218
 
-    let wrong =
-        Synth.sineNote B5
-        |> Synth.detune [ 0.0<cent>; 100.0<cent> ]
-        |> Synth.envelope { Envelope.pluck with Attack = 0.004<s>; Decay = 0.15<s> }
-        |> Filter.lowPassAt 3000.0<Hz> (Q 0.7)
-        |> Synth.level 0.147
+    let wrong = Drawing.sound Recreated.wrong |> Synth.level 0.113
 
-    let add =
-        Synth.triangleNote G5
-        |> Synth.detune [ 0.0<cent>; 700.0<cent> ]
-        |> Synth.envelope { Envelope.pluck with Attack = 0.004<s>; Decay = 0.078<s> }
-        |> Synth.level 0.235
+    let add = Drawing.sound Recreated.add |> Synth.level 0.182
 
     let remove =
         Synth.triangleNote F5
@@ -122,10 +104,7 @@ module SystemSound =
         |> Filter.lowPassAt 1800.0<Hz> (Q 0.7)
         |> Synth.level 0.245
 
-    let edit =
-        Synth.triangleNote F5
-        |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.03<s> }
-        |> Synth.level 0.409
+    let edit = Drawing.sound Recreated.edit |> Synth.level 0.184
 
     let save =
         Synth.sineNote G4
@@ -214,14 +193,7 @@ module SystemSound =
         |> Filter.lowPassAt 900.0<Hz> (Q 0.7)
         |> Synth.level 0.216
 
-    let alarm =
-        Synth.sawNote C6
-        |> Synth.detune [ 0.0<cent>; 600.0<cent> ]
-        |> Synth.envelope { Envelope.pluck with Attack = 0.004<s>; Decay = 0.06<s> }
-        |> Filter.lowPassAt 3000.0<Hz> (Q 0.7)
-        |> Delay.echo { Delay.slapback with Time = Interval.Seconds 0.35<s>; Feedback = 0.7 }
-        |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.8<s> }
-        |> Synth.level 0.269
+    let alarm = Drawing.sound Recreated.alarm |> Synth.level 0.185
 
     let timerStart =
         Synth.triangleNote B6
@@ -269,12 +241,7 @@ module SystemSound =
         |> Reverb.hall { Reverb.small with Decay = 0.35<s>; Wet = 0.3 }
         |> Synth.level 0.075
 
-    let scan =
-        Synth.sineNote Gs3
-        |> Synth.envelope { Envelope.pluck with Attack = 0.052<s>; Decay = 0.032<s> }
-        |> Delay.echo { Delay.slapback with Time = Interval.Seconds 0.09<s>; Feedback = 0.15 }
-        |> Reverb.hall { Reverb.small with Decay = 0.18<s>; Wet = 0.12 }
-        |> Synth.level 0.332
+    let scan = Drawing.sound Recreated.scan |> Synth.level 0.177
 
     let capture =
         Synth.triangleNote Ds4
@@ -378,6 +345,37 @@ module SystemSound =
         |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.3<s> }
         |> Synth.level 0.404
 
+    let bleep = Drawing.sound Recreated.bleep |> Synth.level 0.236
+
+    let clack = Drawing.sound Recreated.clack |> Synth.level 0.498
+
+    let tack = Drawing.sound Recreated.tack |> Synth.level 0.297
+
+    let info = Drawing.sound Recreated.info |> Synth.level 0.371
+
+    let error = Drawing.sound Recreated.error |> Synth.level 0.107
+
+    let beep = Drawing.sound Recreated.beep |> Synth.level 0.326
+
+    let woo = Drawing.sound Recreated.woo |> Synth.level 0.454
+
+    let foop = Drawing.sound Recreated.foop |> Synth.level 0.494
+
+    let tuck = Drawing.sound Recreated.tuck |> Synth.level 0.233
+
+    let woah = Drawing.sound Recreated.woah |> Synth.level 0.153
+
+    let fatal = Drawing.sound Recreated.fatal |> Synth.level 0.191
+
+    let flock = Drawing.sound Recreated.flock |> Synth.level 0.227
+
+    let sha = Drawing.sound Recreated.sha |> Synth.level 0.18
+
+    let spin =
+        Drawing.sound Recreated.spin
+        |> Delay.echo { Delay.slapback with Time = Interval.Seconds 0.22<s>; Feedback = 0.32; Wet = 1.0 }
+        |> Synth.level 0.152
+
     let all =
         [ "tap", tap
           "press", press
@@ -434,4 +432,18 @@ module SystemSound =
           "resume", resume
           "cancel", cancel
           "refresh", refresh
-          "transfer", transfer ]
+          "transfer", transfer
+          "bleep", bleep
+          "clack", clack
+          "tack", tack
+          "info", info
+          "error", error
+          "beep", beep
+          "woo", woo
+          "foop", foop
+          "tuck", tuck
+          "woah", woah
+          "fatal", fatal
+          "flock", flock
+          "sha", sha
+          "spin", spin ]

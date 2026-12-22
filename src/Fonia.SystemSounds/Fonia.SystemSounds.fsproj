@@ -15,6 +15,8 @@
     <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Drawing.fs" />
+    <Compile Include="Recreated.fs" />
     <Compile Include="SystemSound.fs" />
   </ItemGroup>
 </Project>

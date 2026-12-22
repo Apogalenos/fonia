@@ -386,6 +386,27 @@ module Build =
                 (fun pitch a -> Step.Triangle(pitch, a.Cell, a.Output))
                 (fun a -> Step.DrivenTriangle(rate, source 0 a, a.Cell, a.Output))
             |> Result.map Some
+        | Prim.AdditiveWave(_, shape, tuning) ->
+            let duty =
+                match shape with
+                | AdditiveShape.AdditivePulse steps ->
+                    Duty.ofThreshold steps
+                    |> Result.mapError (fun fault -> [ DutyRefused(index, fault) ])
+                    |> Result.map ignore
+                | AdditiveShape.AdditiveSaw
+                | AdditiveShape.AdditiveTriangle -> Ok()
+
+            let maker =
+                match tuning with
+                | Tuning.Steady(Real64.Real64 hertz) ->
+                    Ok(fun a -> Step.AdditiveWave(shape, rate, PartialFrequency.Steady(hertz * 1.0<hertz>), a.Cell, a.Output))
+                | Tuning.Sweeping line ->
+                    rampOf rate index Whole line
+                    |> Result.map (fun ramp -> fun a -> Step.AdditiveWave(shape, rate, PartialFrequency.Sweeping ramp, a.Cell, a.Output))
+                | Tuning.Driven ->
+                    Ok(fun a -> Step.DrivenAdditiveWave(shape, rate, source 0 a, a.Cell, a.Output))
+
+            Validated.map2 (fun () made -> Some made) duty maker
         | Prim.Bank(_, partials) ->
             partials
             |> List.indexed

@@ -196,6 +196,24 @@ module Score =
         written, portsOf written.WrittenKey
 
     /// <summary>
+    /// A clip at the rate of the engine: the clip itself at its own rate, and converted from any other.
+    /// </summary>
+    /// <param name="rate">The rate of the engine in hertz.</param>
+    /// <param name="clip">The clip.</param>
+    /// <returns>The clip to compile.</returns>
+    /// <remarks>At equal rates nothing is copied or computed, so the samples are the clip's bit for bit. Two rates with no conversion leave the clip as it is, and `compile` refuses it with both rates.</remarks>
+    let private atRate rate clip =
+        match Clip.rate clip = rate with
+        | true -> clip
+        | false ->
+            match Fonia.Resample.Plan.make Fonia.Resample.Quality.standard (Clip.rate clip) rate with
+            | Ok plan ->
+                Array.init (Clip.length clip) (fun index -> Clip.sampleAt (int64 index) clip)
+                |> Fonia.Resample.Conversion.whole plan
+                |> Clip.ofSamples rate
+            | Error _ -> clip
+
+    /// <summary>
     /// Makes one engine definition from a written one, reporting every fault of rendering, compiling and release together.
     /// </summary>
     /// <param name="rate">The sample rate in hertz.</param>
@@ -206,7 +224,7 @@ module Score =
 
         let rendered =
             RenderSpecification.create
-                { RenderDraft.Patch = written.WrittenPatch
+                { RenderDraft.Patch = written.WrittenPatch |> Patch.mapClips (atRate rate)
                   RateHertz = rate
                   LengthSamples = 0L
                   Moves = []

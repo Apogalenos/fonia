@@ -596,6 +596,7 @@ let ``the generator reaches recursion fan out sums owners and every arity`` () =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _
         | Prim.ModulatedDelay _

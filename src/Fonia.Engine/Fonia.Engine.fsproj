@@ -9,6 +9,7 @@
     <ProjectReference Include="../Fonia.Place/Fonia.Place.fsproj" />
     <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" />
     <ProjectReference Include="../Fonia.Render/Fonia.Render.fsproj" />
+    <ProjectReference Include="../Fonia.Resample/Fonia.Resample.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Event.fs" />

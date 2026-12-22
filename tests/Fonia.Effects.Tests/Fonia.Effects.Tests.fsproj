@@ -33,6 +33,7 @@
     <Compile Include="InputFedHashTests.fs" />
     <Compile Include="WholeEffectTests.fs" />
     <Compile Include="ChainTests.fs" />
+    <Compile Include="AdditiveVoiceTests.fs" />
     <Compile Include="AnyRateTests.fs" />
     <Compile Include="FlowInSoundTests.fs" />
     <Compile Include="FlowAgainstOlderTests.fs" />

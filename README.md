@@ -51,15 +51,14 @@ dotnet add package Fonia.Ui.FuncUI --prerelease
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-alpha.4" />
+<PackageReference Include="Fonia" Version="1.0.0-beta.1" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
 Windows), each with its XML documentation, and builds on `FSharp.Core`. The browser, Android and iOS backends come as
 `Fonia.Device.Browser`, `Fonia.Device.Android` and `Fonia.Device.Ios`, for the host program you write; each builds on
-`Fonia`. `Fonia.SystemSounds` adds the built-in system sounds, `Fonia.Instruments` the built-in instruments, and
-`Fonia.Ui` brings Fonia to Avalonia applications, with `Fonia.Ui.FuncUI` for FuncUI; each builds on
-`Fonia`.
+`Fonia`. `Fonia.SystemSounds` adds the built-in system sounds, `Fonia.Instruments` the instruments, and `Fonia.Ui`
+brings Fonia to Avalonia applications, with `Fonia.Ui.FuncUI` for FuncUI; each builds on `Fonia`.
 
 ## Play a simple sound
 
@@ -213,7 +212,9 @@ Audio.fireFrom(control, output, SystemSound.tap);
 
 ## System sounds
 
-Fonia comes with ready-made sounds for the small moments of an interface: a tap, a success, a failure, a notification, a lock. They are synthesised from Fonia's own oscillators, envelopes and effects, and each is an ordinary sound, so anything you can do to a sound, you can do to them. A short sound plays for its own length. Seven families of eight, 56 in all:
+Fonia comes with ready-made sounds for the small moments of an interface: a tap, a success, a failure, a notification, a lock. They are synthesised from Fonia's own oscillators, envelopes and effects, and each is an ordinary sound, so anything you can do to a sound, you can do to them. A short sound plays for its own length.
+
+There are 70 in all, in eight families. Seven are grouped by what has happened in your application; the eighth, Characters, has more colour, for wherever you want it. `SystemSound.all` lists every sound with its name, for a program that offers a choice or keeps one in its settings.
 
 | Family | Sounds |
 |---|---|
@@ -224,11 +225,12 @@ Fonia comes with ready-made sounds for the small moments of an interface: a tap,
 | Time | alarm, timerStart, timerDone, countdown, snooze, hour, urgent, allClear |
 | Devices | scan, capture, connect, disconnect, lock, unlock, charging, batteryLow |
 | Progress | start, step, complete, pause, resume, cancel, refresh, transfer |
+| Characters | bleep, clack, tack, info, error, beep, woo, foop, tuck, woah, fatal, flock, sha, spin |
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/system-sounds-dark.svg">
-    <img src="assets/readme/system-sounds-light.svg" width="880" alt="Waveforms of eight of the system sounds: tap, toggleOn, success, failure, notify, timerDone, connect and complete, each plotted over its own length, from 43 to 411 milliseconds.">
+    <img src="assets/readme/system-sounds-light.svg" width="880" alt="Waveforms of eight of the system sounds: tap, toggleOn, success, failure, notify, timerDone, connect and complete, each plotted over its own length, from 43 to 602 milliseconds.">
   </picture>
 </p>
 
@@ -266,62 +268,90 @@ var hall = Audio.play(Reverb.hall(Reverb.small, Strength.strong(SystemSound.alar
 
 ## Instruments
 
-`Fonia.Instruments` is a growing library of ready-made instruments, every one synthesised: basses, leads, pads,
-plucks, keys, organs, bells, drum machines and theremins. An instrument is a typed value named `Category.instrument`. Pick one,
-give it a note, and you have an ordinary sound to play, place or send through any effect.
+`Fonia.Instruments` brings two banks of instruments, ready to play: eleven acoustic and electric ones, and twenty-seven
+synths. Every note is computed as you ask for it, from strings, wood, air and circuits, so there are no recordings to
+ship and each instrument answers to how hard you play it.
 
-| Category | Instruments |
-|---|---|
-| Bass | digi, growl, sampler, sub, driveSub, mist, drone, droneDark, glide |
-| Lead | whistle, glass, crystal, brassy, drop, slide |
-| Pad | glass, plasma, copper, polar, glacier, lull |
-| Pluck | plink, plunk, thorn, spike, icicle, shard, glimmer, shine |
-| Arp | carillon, spangle, sparkle, cascade, tracer |
-| Chip | kick, bell, ting, zip |
-| Ensemble | peal, suspire |
-| Key | fm, fmBell, fmFull, fmSoft, fmBright |
-| Organ | drawbar, gospel, jazz, blues, perc, droneRank, pipe, pipeFlute, pipeReed, pipeFull, pipeBaroque, pipeRomantic, chapel, cathedral, positif, portative, mixture, echo |
-| Bell | iceBell, arc, digitalChime, doorChime |
-| Machine | sine, click, boom, gated, blip, sub, zap |
-| Early | theremin, thereminDeep |
-| Transition | laser |
+An instrument's note is an ordinary sound: play it, or send it through any of Fonia's effects. `Instrument.phrase`
+takes several notes, each with its time, and the two grand pianos have a sustaining pedal.
 
 <details open>
 <summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
 
-```fsharp excerpt
+```fsharp instruments
 open Fonia
 open Fonia.Music
-open Fonia.Instruments
 
-Key.fmBell |> Fm2.at C4 |> Audio.play
+Acoustic.acousticGrandPiano |> Instrument.note C4 2.0<s> |> Audio.play
 
-Organ.jazz |> Drawbar.at G3 |> Audio.play
+Synths.warmBass |> Instrument.softly |> Instrument.note E2 1.0<s> |> Audio.play
 
-{ Bass.sampler with Decay = 0.4<s> } |> SineDrop.at A1 |> Audio.play
+Synths.snare |> Instrument.hit |> Audio.play
+
+Acoustic.acousticGrandPiano
+|> Instrument.pedal 0.0<s> 2.0<s>
+|> Instrument.phrase
+    [ Played.at 0.0<s> C3 0.2<s>
+      Played.at 0.3<s> G3 0.2<s>
+      Played.at 0.6<s> E4 0.8<s> ]
+|> Reverb.hall Reverb.small
+|> Audio.play
 ```
 
 </details>
 
-An instrument also plays a tune. Its `sound` form follows the notes a phrase writes, so a melody, a bass line or a drum hit is one line each:
+<details>
+<summary><img src="assets/readme/tab-csharp.svg" height="30" alt="C#"></summary>
+
+In C#, the functions of `Instrument` are in `InstrumentModule`:
+
+```csharp instruments
+using Fonia;
+using Fonia.Music;
+
+var grand = Audio.play(InstrumentModule.note(NoteNames.C4, 2.0, Acoustic.acousticGrandPiano));
+
+var bass = Audio.play(InstrumentModule.note(NoteNames.E2, 1.0, InstrumentModule.softly(Synths.warmBass)));
+
+var snare = Audio.play(InstrumentModule.hit(Synths.snare));
+```
+
+</details>
+
+`Acoustic.all` and `Synths.all` list the instruments, for a program that offers a choice.
 
 <details open>
-<summary><img src="assets/readme/tab-fsharp.svg" height="30" alt="F#"></summary>
+<summary><b>Acoustic and electric</b></summary>
 
-```fsharp excerpt
-let organ = Organ.jazz |> Drawbar.sound
-
-[ Phrase.note organ C4 1.0<beat>
-  Phrase.note organ E4 1.0<beat>
-  Phrase.note organ G4 2.0<beat> ]
-
-Phrase.hit (Machine.boom |> SineDrop.sound) C2
-```
+| Instrument | Name |
+|---|---|
+| Grand Piano | `Acoustic.acousticGrandPiano` |
+| Grand Piano, dark | `Acoustic.acousticGrandPianoDark` |
+| Bright Piano | `Acoustic.brightAcousticPiano` |
+| Electric Grand | `Acoustic.electricGrandPiano` |
+| Electric Piano | `Acoustic.electricPiano1` |
+| Marimba | `Acoustic.marimba` |
+| Nylon Guitar | `Acoustic.acousticGuitarNylon` |
+| Steel Guitar | `Acoustic.acousticGuitarSteel` |
+| Cello | `Acoustic.cello` |
+| Clarinet | `Acoustic.clarinet` |
+| Flute | `Acoustic.flute` |
 
 </details>
 
-Every control of an instrument is a named, typed field, so shaping your own is one record copy, and
-`Instruments.all` lists every instrument with its category and range for programs that browse them.
+<details open>
+<summary><b>Synths</b></summary>
+
+| Family | Names in `Synths` |
+|---|---|
+| Basses | warmBass, tightBass, acidBass, growlBass, woodBass, punchBass, pluckedBass |
+| Leads | wideLead, stackedLead, hollowLead |
+| Pads | lushPad, bloomPad, ensemblePad, darkPad, polyPad |
+| Plucks | brightPluck, pluckedString, roundPluck, singingPluck |
+| Keys | arpKeys, electricKeys, tineKeys, organ |
+| Drums and effects | snare, hat, air, riser |
+
+</details>
 
 ## What a sound goes through
 
@@ -797,7 +827,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-alpha.4" />
+    <PackageReference Include="Fonia" Version="1.0.0-beta.1" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />

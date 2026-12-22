@@ -33,7 +33,8 @@ module Footprint =
         | Prim.Operator _
         | Prim.Saw _
         | Prim.Pulse _
-        | Prim.Triangle _ -> [ Phase.zero ]
+        | Prim.Triangle _
+        | Prim.AdditiveWave _ -> [ Phase.zero ]
         | Prim.Bank(_, partials) -> partials |> List.map (fun partial -> Phase.ofSteps partial.StartSteps)
         | Prim.Input _
         | Prim.ParameterPort _
@@ -101,6 +102,7 @@ module Footprint =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _
         | Prim.ModulatedDelay _
@@ -149,6 +151,7 @@ module Footprint =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _
         | Prim.ModulatedDelay _
@@ -219,6 +222,7 @@ module Footprint =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Biquad _
         | Prim.StateVariableFilter _
@@ -288,4 +292,5 @@ module Footprint =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _ -> 0

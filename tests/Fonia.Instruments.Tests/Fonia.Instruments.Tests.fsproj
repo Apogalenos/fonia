@@ -1,39 +1,28 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Description>Checks the built-in instruments against the rules of the library: range, level, a clean start and end, pitch, the same bits, length, distinctness, and each model against the closed form of its tone.</Description>
+    <Description>Checks the instruments against stored samples, and their names, ranges, levels, ends and rates.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Fonia.Instruments/Fonia.Instruments.fsproj" />
     <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
-    <ProjectReference Include="../../src/Fonia.Phrase/Fonia.Phrase.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
     <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
-    <ProjectReference Include="../../src/Fonia.Analysis/Fonia.Analysis.fsproj" />
     <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
     <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
     <ProjectReference Include="../../src/Fonia.Units/Fonia.Units.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Wav/Fonia.Wav.fsproj" />
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../SoundRenderSupport/RenderSound.fs" Link="RenderSound.fs" />
-    <Compile Include="../Fonia.SystemSounds.Tests/SetMeasures.fs" Link="SetMeasures.fs" />
-    <Compile Include="NoteRender.fs" />
-    <Compile Include="Measures.fs" />
-    <Compile Include="SineDropTests.fs" />
-    <Compile Include="Fm2Tests.fs" />
-    <Compile Include="DrawbarTests.fs" />
-    <Compile Include="DroneRankTests.fs" />
-    <Compile Include="PipeRankTests.fs" />
-    <Compile Include="AdditivePluckTests.fs" />
-    <Compile Include="CrystalAddTests.fs" />
-    <Compile Include="PitchDropTests.fs" />
-    <Compile Include="Fm4Tests.fs" />
-    <Compile Include="OneOscTests.fs" />
-    <Compile Include="SineChorusTests.fs" />
-    <Compile Include="HeterodynePairTests.fs" />
-    <Compile Include="PhraseTests.fs" />
-    <Compile Include="LibraryRulesTests.fs" />
+    <Compile Include="../Fonia.Play.Tests/PacedDevice.fs" Link="PacedDevice.fs" />
+    <Compile Include="InstrumentTests.fs" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="StoredHashes.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Vectors.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Phrases.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Shading.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />

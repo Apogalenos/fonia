@@ -247,3 +247,19 @@ let ``an impulse gives the coefficients of the table exactly`` () =
 
             if BitConverter.SingleToInt32Bits expected <> BitConverter.SingleToInt32Bits value then
                 Assert.Fail $"{inRate} to {outRate}: output {output} is {value}, expected {expected}"))
+
+/// <summary>
+/// A whole signal converted at once is what the same signal gives in one block followed by the flush, for every length at the edges, and covers the same time rounded up.
+/// </summary>
+[<Fact>]
+let ``a whole signal is converted as in pieces and covers the same time`` () =
+    for inRate, outRate in [ 48000, 44100; 48000, 96000; 44100, 48000; 48000, 48000 ] do
+        let plan = standardPlan inRate outRate
+
+        for length in [ 0; 1; 2; 7; 1023; 1024; 1025; 4801 ] do
+            let signal = Array.init length (fun index -> float32 (index % 31) * 0.03f)
+            let whole = Conversion.whole plan signal
+            let pieces = convertInPieces plan [ signal; Array.zeroCreate (Plan.latency plan) ]
+
+            same (int ((int64 length * int64 outRate + int64 inRate - 1L) / int64 inRate)) whole.Length
+            same (Array.map BitConverter.SingleToInt32Bits pieces) (Array.map BitConverter.SingleToInt32Bits whole)

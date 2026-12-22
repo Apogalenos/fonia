@@ -63,6 +63,20 @@ type SystemSoundName =
     | Cancel = 53
     | Refresh = 54
     | Transfer = 55
+    | Bleep = 56
+    | Clack = 57
+    | Tack = 58
+    | Info = 59
+    | Error = 60
+    | Beep = 61
+    | Woo = 62
+    | Foop = 63
+    | Tuck = 64
+    | Woah = 65
+    | Fatal = 66
+    | Flock = 67
+    | Sha = 68
+    | Spin = 69
 
 /// <summary>
 /// How strongly a sound of a control is played, for a XAML file.

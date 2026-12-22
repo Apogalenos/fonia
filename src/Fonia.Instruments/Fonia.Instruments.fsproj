@@ -2,53 +2,42 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>Fonia.Instruments</PackageId>
-    <Description>Ready-made synthesised instruments for Fonia: basses, leads, pads, plucks, keys, organs, bells and drum machines, each a typed value you play at a note in one line and shape by its named controls.</Description>
+    <Description>Instruments for Fonia, computed from formulae with no recordings: grand, bright and electric pianos, guitars, marimba, cello, clarinet, flute, and a bank of synth basses, leads, pads, plucks, keys, drums and effects. Play a note or a phrase in one line.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Fonia/Fonia.fsproj" />
     <ProjectReference Include="../Fonia.Units/Fonia.Units.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Music/Fonia.Music.fsproj" PrivateAssets="all" />
-    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />
-    <ProjectReference Include="../Fonia.Synth/Fonia.Synth.fsproj" PrivateAssets="all" />
-    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" PrivateAssets="all" />
-    <ProjectReference Include="../Fonia.Flow/Fonia.Flow.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Kernels/Fonia.Kernels.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Primitives/Fonia.Primitives.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Render/Fonia.Render.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Wav/Fonia.Wav.fsproj" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../README.md" Pack="true" PackagePath="/" />
     <None Include="../../assets/logo/fonia-128.png" Pack="true" PackagePath="/" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Category.fs" />
-    <Compile Include="Entry.fs" />
-    <Compile Include="Pitch.fs" />
-    <Compile Include="SineDrop.fs" />
-    <Compile Include="Fm2.fs" />
-    <Compile Include="Drawbar.fs" />
-    <Compile Include="Ranks.fs" />
-    <Compile Include="DroneRank.fs" />
-    <Compile Include="PipeRank.fs" />
-    <Compile Include="AdditivePluck.fs" />
-    <Compile Include="CrystalAdd.fs" />
-    <Compile Include="PitchDrop.fs" />
-    <Compile Include="Fm4.fs" />
-    <Compile Include="OneOsc.fs" />
-    <Compile Include="SineChorus.fs" />
-    <Compile Include="HeterodynePair.fs" />
-    <Compile Include="Bass.fs" />
-    <Compile Include="Lead.fs" />
-    <Compile Include="Pad.fs" />
-    <Compile Include="Pluck.fs" />
-    <Compile Include="Arp.fs" />
-    <Compile Include="Chip.fs" />
-    <Compile Include="Ensemble.fs" />
-    <Compile Include="Key.fs" />
-    <Compile Include="Organ.fs" />
-    <Compile Include="Bell.fs" />
-    <Compile Include="Machine.fs" />
-    <Compile Include="Early.fs" />
-    <Compile Include="Transition.fs" />
-    <Compile Include="Instruments.fs" />
-    <Compile Include="Audition.fs" />
+    <InternalsVisibleTo Include="Fonia.Instruments.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Voice.fs" />
+    <Compile Include="Signal.fs" />
+    <Compile Include="Performing.fs" />
+    <Compile Include="Shading.fs" />
+    <Compile Include="Grand.fs" />
+    <Compile Include="Electric.fs" />
+    <Compile Include="Timbres.fs" />
+    <Compile Include="Guitar.fs" />
+    <Compile Include="Hands.fs" />
+    <Compile Include="Circuit.fs" />
+    <Compile Include="Waves.fs" />
+    <Compile Include="Synthesis.fs" />
+    <Compile Include="Circuits.fs" />
+    <Compile Include="Instrument.fs" />
+    <Compile Include="Acoustic.fs" />
+    <Compile Include="Synths.fs" />
   </ItemGroup>
 </Project>

@@ -44,6 +44,7 @@ module Liveness =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Delay _ -> 0
 
     /// <summary>
@@ -87,6 +88,7 @@ module Liveness =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _ -> []
 

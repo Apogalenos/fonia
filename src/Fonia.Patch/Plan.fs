@@ -31,11 +31,13 @@ type Step =
     | Saw of pitch: Pitch * cell: int * output: int
     | Pulse of duty: Duty * pitch: Pitch * cell: int * output: int
     | Triangle of pitch: Pitch * cell: int * output: int
+    | AdditiveWave of shape: AdditiveShape * rate: SampleRate * frequency: PartialFrequency * cell: int * output: int
     | DrivenSine of rate: SampleRate * frequency: int * cell: int * output: int
     | DrivenOperator of rate: SampleRate * index: float32 * modulator: int * frequency: int * cell: int * output: int
     | DrivenSaw of rate: SampleRate * frequency: int * cell: int * output: int
     | DrivenPulse of duty: Duty * rate: SampleRate * frequency: int * cell: int * output: int
     | DrivenTriangle of rate: SampleRate * frequency: int * cell: int * output: int
+    | DrivenAdditiveWave of shape: AdditiveShape * rate: SampleRate * frequency: int * cell: int * output: int
     | Bank of bank: Bank * firstCell: int * firstScratch: int * secondScratch: int * output: int
     | Delay of ring: int * length: int * source: int * output: int
     | ModulatedDelay of rate: SampleRate * ring: int * range: DelayRange * driving: int * source: int * output: int
@@ -176,11 +178,13 @@ module Plan =
         | Step.Saw _
         | Step.Pulse _
         | Step.Triangle _
+        | Step.AdditiveWave _
         | Step.DrivenSine _
         | Step.DrivenOperator _
         | Step.DrivenSaw _
         | Step.DrivenPulse _
         | Step.DrivenTriangle _
+        | Step.DrivenAdditiveWave _
         | Step.Bank _ -> None
 
     /// <summary>
@@ -223,11 +227,13 @@ module Plan =
         | Step.Saw _
         | Step.Pulse _
         | Step.Triangle _
+        | Step.AdditiveWave _
         | Step.DrivenSine _
         | Step.DrivenOperator _
         | Step.DrivenSaw _
         | Step.DrivenPulse _
         | Step.DrivenTriangle _
+        | Step.DrivenAdditiveWave _
         | Step.Bank _
         | Step.Delay _ -> None
 
@@ -271,11 +277,13 @@ module Plan =
         | Step.Saw _
         | Step.Pulse _
         | Step.Triangle _
+        | Step.AdditiveWave _
         | Step.DrivenSine _
         | Step.DrivenOperator _
         | Step.DrivenSaw _
         | Step.DrivenPulse _
         | Step.DrivenTriangle _
+        | Step.DrivenAdditiveWave _
         | Step.Bank _
         | Step.Delay _ -> None
 

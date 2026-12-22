@@ -13,6 +13,7 @@
     <Project Path="src/Fonia.Engine/Fonia.Engine.fsproj" />
     <Project Path="src/Fonia.Files/Fonia.Files.fsproj" />
     <Project Path="src/Fonia.Flow/Fonia.Flow.fsproj" />
+    <Project Path="src/Fonia.Instruments/Fonia.Instruments.fsproj" />
     <Project Path="src/Fonia.Kernels/Fonia.Kernels.fsproj" />
     <Project Path="src/Fonia.Music/Fonia.Music.fsproj" />
     <Project Path="src/Fonia.Resample/Fonia.Resample.fsproj" />
@@ -28,7 +29,6 @@
     <Project Path="src/Fonia.Ui/Fonia.Ui.fsproj" />
     <Project Path="src/Fonia.Ui.FuncUI/Fonia.Ui.FuncUI.fsproj" />
     <Project Path="src/Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
-    <Project Path="src/Fonia.Instruments/Fonia.Instruments.fsproj" />
     <Project Path="src/Fonia.Synth/Fonia.Synth.fsproj" />
     <Project Path="src/Fonia.Units/Fonia.Units.fsproj" />
     <Project Path="src/Fonia.Wav/Fonia.Wav.fsproj" />
@@ -51,6 +51,7 @@
     <Project Path="tests/Fonia.Trimmed/Fonia.Trimmed.fsproj" />
     <Project Path="tests/Fonia.Files.Tests/Fonia.Files.Tests.fsproj" />
     <Project Path="tests/Fonia.Flow.Tests/Fonia.Flow.Tests.fsproj" />
+    <Project Path="tests/Fonia.Instruments.Tests/Fonia.Instruments.Tests.fsproj" />
     <Project Path="tests/Fonia.Kernels.Tests/Fonia.Kernels.Tests.fsproj" />
     <Project Path="tests/Fonia.Music.Tests/Fonia.Music.Tests.fsproj" />
     <Project Path="tests/Fonia.Resample.Tests/Fonia.Resample.Tests.fsproj" />
@@ -64,7 +65,6 @@
     <Project Path="tests/Fonia.Interface.Tests/Fonia.Interface.Tests.fsproj" />
     <Project Path="tests/Fonia.Ui.Tests/Fonia.Ui.Tests.fsproj" />
     <Project Path="tests/Fonia.SystemSounds.Tests/Fonia.SystemSounds.Tests.fsproj" />
-    <Project Path="tests/Fonia.Instruments.Tests/Fonia.Instruments.Tests.fsproj" />
     <Project Path="tests/Fonia.Synth.Tests/Fonia.Synth.Tests.fsproj" />
     <Project Path="tests/Fonia.Units.Tests/Fonia.Units.Tests.fsproj" />
     <Project Path="tests/Fonia.Vectors/Fonia.Vectors.fsproj" />

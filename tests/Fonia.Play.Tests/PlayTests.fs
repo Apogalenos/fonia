@@ -125,3 +125,32 @@ let ``a sound that ends by itself is played to its end and is the first frames o
             let heard = device.Heard()
             same (patternsOf (Array.sub expected 0 wanted)) (patternsOf (Array.sub heard 0 wanted))
             same true (heard.Length < 2 * rate)
+
+/// <summary>
+/// A sound holding a recording made at 48 000 Hz plays on a device of another rate: it lasts as long, and every frame away from its two ends is the closed form of its sine at the device's rate.
+/// </summary>
+[<Fact>]
+let ``a recording plays at its pitch and length whatever the rate of the device`` () =
+    let sine rate hertz index = 0.5 * sin (2.0 * System.Math.PI * hertz * float index / float rate)
+    let clip = Fonia.Primitives.Clip.ofSamples 48000 (Array.init 24000 (sine 48000 1000.0 >> float32))
+    let sound = Fonia.Patch.Patch.sampleSource clip |> Sound.lasting 0.5<s>
+
+    for rate in [ 44100; 48000; 96000 ] do
+        let device = paced rate true
+        same (Ok()) (Playing.sound device.Backend settings sound)
+
+        let heard = device.Heard()
+        let frames = rate / 2
+        same true (heard.Length >= frames)
+
+        let apart =
+            seq { 400 .. frames - 400 }
+            |> Seq.map (fun index -> abs (float heard[index] - sine rate 1000.0 index))
+            |> Seq.max
+
+        Assert.InRange(apart, 0.0, 1e-5)
+        same true (Array.sub heard frames (heard.Length - frames) |> Array.forall (fun sample -> sample = 0.0f))
+
+        match Playing.preparedSound settings sound rate with
+        | Ok(_, length) -> same frames length
+        | Error fault -> failwith $"%A{fault}"

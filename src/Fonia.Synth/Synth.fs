@@ -60,6 +60,31 @@ module Synth =
     let pulse duty frequency = Patch.pulse (NodeKey.named "pulse") duty (steady frequency)
 
     /// <summary>
+    /// Builds an additive saw oscillator at a frequency: the note's saw as a sum of partials.
+    /// </summary>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The patch.</returns>
+    let additiveSaw frequency = Patch.additiveSaw (NodeKey.named "additive-saw") (steady frequency)
+
+    /// <summary>
+    /// Builds an additive triangle oscillator at a frequency: the note's triangle as its sum of odd partials.
+    /// </summary>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The patch.</returns>
+    let additiveTriangle frequency = Patch.additiveTriangle (NodeKey.named "additive-triangle") (steady frequency)
+
+    /// <summary>
+    /// Builds an additive pulse oscillator with a duty at a frequency: the note's pulse as two readings of the saw sum.
+    /// </summary>
+    /// <param name="duty">The duty as a fraction of the period.</param>
+    /// <param name="frequency">The frequency.</param>
+    /// <returns>The patch.</returns>
+    /// <remarks>
+    /// A duty outside the open interval from nothing to one is carried as no steps and refused by `compile` with every other fault.
+    /// </remarks>
+    let additivePulse duty frequency = Patch.additivePulse (NodeKey.named "additive-pulse") duty (steady frequency)
+
+    /// <summary>
     /// Builds a sine oscillator whose frequency is a signal in hertz, the piped patch: one definition played at any pitch.
     /// </summary>
     /// <param name="pitch">The patch whose output is the frequency of each sample, such as `Synth.parameter "pitch" Frequency 440.0`.</param>
@@ -91,6 +116,28 @@ module Synth =
     /// <param name="pitch">The patch whose output is the frequency of each sample.</param>
     /// <returns>The patch.</returns>
     let pulseAt duty pitch = Operators.sequence pitch (Patch.pulse (NodeKey.named "pulse") duty Tuning.Driven)
+
+    /// <summary>
+    /// Builds an additive saw oscillator whose frequency is a signal in hertz, the piped patch.
+    /// </summary>
+    /// <param name="pitch">The patch whose output is the frequency of each sample.</param>
+    /// <returns>The patch.</returns>
+    let additiveSawAt pitch = Operators.sequence pitch (Patch.additiveSaw (NodeKey.named "additive-saw") Tuning.Driven)
+
+    /// <summary>
+    /// Builds an additive triangle oscillator whose frequency is a signal in hertz, the piped patch.
+    /// </summary>
+    /// <param name="pitch">The patch whose output is the frequency of each sample.</param>
+    /// <returns>The patch.</returns>
+    let additiveTriangleAt pitch = Operators.sequence pitch (Patch.additiveTriangle (NodeKey.named "additive-triangle") Tuning.Driven)
+
+    /// <summary>
+    /// Builds an additive pulse oscillator with a duty whose frequency is a signal in hertz, the piped patch.
+    /// </summary>
+    /// <param name="duty">The duty as a fraction of the period.</param>
+    /// <param name="pitch">The patch whose output is the frequency of each sample.</param>
+    /// <returns>The patch.</returns>
+    let additivePulseAt duty pitch = Operators.sequence pitch (Patch.additivePulse (NodeKey.named "additive-pulse") duty Tuning.Driven)
 
     /// <summary>
     /// Builds a signal from a flow: the value of the flow at each sample of the sound's own clock, from its start.

@@ -87,11 +87,13 @@ let ``each delay writes its source's slot into its ring`` () =
             | Step.Saw _
             | Step.Pulse _
             | Step.Triangle _
+            | Step.AdditiveWave _
             | Step.DrivenSine _
             | Step.DrivenOperator _
             | Step.DrivenSaw _
             | Step.DrivenPulse _
             | Step.DrivenTriangle _
+            | Step.DrivenAdditiveWave _
             | Step.Bank _
             | Step.ModulatedDelay _
             | Step.Biquad _

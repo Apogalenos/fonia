@@ -225,6 +225,7 @@ module Validation =
             | Prim.Saw _
             | Prim.Pulse _
             | Prim.Triangle _
+            | Prim.AdditiveWave _
             | Prim.Bank _
             | Prim.Delay _ -> []
 
@@ -278,6 +279,7 @@ module Validation =
             | Prim.Saw _
             | Prim.Pulse _
             | Prim.Triangle _
+            | Prim.AdditiveWave _
             | Prim.Delay _
             | Prim.ModulatedDelay _
             | Prim.Biquad _
@@ -332,6 +334,7 @@ module Validation =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _
         | Prim.ModulatedDelay _

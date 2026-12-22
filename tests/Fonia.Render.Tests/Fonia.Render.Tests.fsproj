@@ -32,6 +32,8 @@
     <Compile Include="DelayCallAllocationTests.fs" />
     <Compile Include="DelayCallTests.fs" />
     <Compile Include="KernelAgreementTests.fs" />
+    <Compile Include="AdditiveWaveTests.fs" />
+    <Compile Include="AdditiveTablesTests.fs" />
     <Compile Include="../Fonia.Patch.Tests/PatchGen.fs" Link="PatchGen.fs" />
     <Compile Include="ClosedPatchGen.fs" />
     <Compile Include="ParameterPortStepTests.fs" />

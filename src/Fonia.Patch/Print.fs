@@ -273,6 +273,14 @@ module Print =
         | Prim.Pulse(key, steps, tuning) ->
             $"pulse {formatKey key} duty {steps.ToString(CultureInfo.InvariantCulture)} {formatTuning tuning}"
         | Prim.Triangle(key, tuning) -> $"triangle {formatKey key} {formatTuning tuning}"
+        | Prim.AdditiveWave(key, shape, tuning) ->
+            let shapeText =
+                match shape with
+                | AdditiveShape.AdditiveSaw -> "saw"
+                | AdditiveShape.AdditivePulse steps -> $"pulse duty {steps.ToString(CultureInfo.InvariantCulture)}"
+                | AdditiveShape.AdditiveTriangle -> "triangle"
+
+            $"additive-{shapeText} {formatKey key} {formatTuning tuning}"
         | Prim.Bank(key, partials) ->
             let shown = partials |> List.map formatPartial |> String.concat "; "
             $"bank {formatKey key} [{shown}]"

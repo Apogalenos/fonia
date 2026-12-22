@@ -23,6 +23,5 @@ Fonia.Loss
 Fonia.Surface
 Fonia.Interface
 Fonia.SystemSounds
-Fonia.Instruments
 Fonia.Phrase
 Fonia.Fit

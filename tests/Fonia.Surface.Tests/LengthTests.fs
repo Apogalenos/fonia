@@ -97,6 +97,19 @@ let ``a held saw, a pad, a sustained pluck and a lifted patch hold`` () =
     same SoundLength.Holds (Fonia.Synth.Synth.sine (Fonia.Synth.Synth.hertz 220.0) |> Sound.ofPatch |> Sound.length)
 
 /// <summary>
+/// Checks that a patch that says how long it lasts gives that length, that a level keeps it and that an echo adds its repeats.
+/// </summary>
+[<Fact>]
+let ``a patch that says how long it lasts has that length`` () =
+    let sound = Fonia.Synth.Synth.sine (Fonia.Synth.Synth.hertz 220.0) |> Sound.lasting 0.4<s>
+    same (SoundLength.Lasts 0.4<s>) (Sound.length sound)
+    same (SoundLength.Lasts 0.4<s>) (sound |> Synth.level 0.5 |> Sound.length)
+
+    match sound |> Delay.echo { Delay.slapback with Feedback = 0.1 } |> Sound.length with
+    | SoundLength.Lasts seconds -> Assert.Equal(0.4 + 4.0 * 0.12, seconds / 1.0<s>, 9)
+    | SoundLength.Holds -> Assert.Fail "the echo of a sound that ends holds"
+
+/// <summary>
 /// Checks that the earlier of two envelopes that end ends the sound, and that an envelope that ends after an echo cuts the echo off.
 /// </summary>
 [<Fact>]

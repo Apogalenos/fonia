@@ -340,7 +340,8 @@ module Parameter =
         | Prim.Sine(_, tuning)
         | Prim.Saw(_, tuning)
         | Prim.Triangle(_, tuning)
-        | Prim.Pulse(_, _, tuning) -> tuningReadings Whole tuning
+        | Prim.Pulse(_, _, tuning)
+        | Prim.AdditiveWave(_, _, tuning) -> tuningReadings Whole tuning
         | Prim.Operator(_, tuning, Real32.Real32 index) ->
             tuningReadings Whole tuning @ [ { Field = whole ModulationIndex; Value = float index } ]
         | Prim.Bank(_, partials) -> partials |> List.indexed |> List.collect (fun (position, partial) -> partialReadings position partial)
@@ -392,6 +393,7 @@ module Parameter =
         | Prim.Saw(_, tuning)
         | Prim.Triangle(_, tuning)
         | Prim.Pulse(_, _, tuning)
+        | Prim.AdditiveWave(_, _, tuning)
         | Prim.Operator(_, tuning, _) -> ofTuning Whole tuning
         | Prim.Bank(_, partials) ->
             partials

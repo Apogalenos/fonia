@@ -336,6 +336,14 @@ module PatchHash =
         | Prim.Pulse(key, steps, tuning) ->
             Array.concat [ [| 13uy |]; keyBytes key; unsigned32 steps; tuningBytes tuning ]
         | Prim.Triangle(key, tuning) -> Array.concat [ [| 14uy |]; keyBytes key; tuningBytes tuning ]
+        | Prim.AdditiveWave(key, shape, tuning) ->
+            let shapeBytes =
+                match shape with
+                | AdditiveShape.AdditiveSaw -> [| 0uy |]
+                | AdditiveShape.AdditivePulse steps -> Array.concat [ [| 1uy |]; unsigned32 steps ]
+                | AdditiveShape.AdditiveTriangle -> [| 2uy |]
+
+            Array.concat [ [| 35uy |]; keyBytes key; shapeBytes; tuningBytes tuning ]
         | Prim.Bank(key, partials) -> Array.concat [ [| 15uy |]; keyBytes key; listed partialBytes partials ]
         | Prim.Delay(key, seconds) -> Array.concat [ [| 16uy |]; keyBytes key; real64Bytes seconds ]
 

@@ -507,11 +507,13 @@ let private slotsNamed step =
     | Step.Sine(_, _, output)
     | Step.Saw(_, _, output)
     | Step.Triangle(_, _, output) -> [ output ]
+    | Step.AdditiveWave(_, _, _, _, output) -> [ output ]
     | Step.Operator(_, _, modulator, _, output) -> [ modulator; output ]
     | Step.Pulse(_, _, _, output) -> [ output ]
     | Step.DrivenSine(_, frequency, _, output)
     | Step.DrivenSaw(_, frequency, _, output)
     | Step.DrivenTriangle(_, frequency, _, output) -> [ frequency; output ]
+    | Step.DrivenAdditiveWave(_, _, frequency, _, output) -> [ frequency; output ]
     | Step.DrivenOperator(_, _, modulator, frequency, _, output) -> [ modulator; frequency; output ]
     | Step.DrivenPulse(_, _, frequency, _, output) -> [ frequency; output ]
     | Step.Bank(_, _, first, second, output) -> [ first; second; output ]

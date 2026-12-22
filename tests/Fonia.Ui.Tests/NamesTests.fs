@@ -33,4 +33,4 @@ let ``every XAML name gives its system sound`` () =
 [<Fact>]
 let ``a value outside the list gives no sound`` () =
     Assert.True((Placement.soundOf (enum<SystemSoundName> -1) |> Option.isNone))
-    Assert.True((Placement.soundOf (enum<SystemSoundName> 56) |> Option.isNone))
+    Assert.True((Placement.soundOf (enum<SystemSoundName> 70) |> Option.isNone))

@@ -219,3 +219,17 @@ module Conversion =
                 { History = Span(workspace.Work, 0, history).ToArray()
                   Ahead = ahead
                   Phase = phase }
+
+    /// <summary>
+    /// A whole signal at the plan's output rate, from its first sample.
+    /// </summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="input">The samples at the input rate.</param>
+    /// <returns>A new array of as many samples as cover the same time, rounded up, the first at the time of the input's first.</returns>
+    /// <remarks>The signal is followed by as much silence as the filter looks ahead, and the output is made to the length the step states, so the step has no block to refuse.</remarks>
+    let whole plan input =
+        let padded = Array.append input (Array.create (Plan.latency plan) 0.0f)
+        let start = Stream.start plan
+        let output = Array.zeroCreate (outputCount plan start padded.Length)
+        step plan (Workspace.make plan) start (ReadOnlySpan padded) (Span output) |> ignore
+        output

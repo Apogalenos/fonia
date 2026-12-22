@@ -13,6 +13,7 @@
     <Compile Include="SampleSource.fs" />
     <Compile Include="Pitch.fs" />
     <Compile Include="DrivenIncrements.fs" />
+    <Compile Include="AdditiveShape.fs" />
     <Compile Include="SineOscillator.fs" />
     <Compile Include="PhaseOffset.fs" />
     <Compile Include="PhaseModulation.fs" />

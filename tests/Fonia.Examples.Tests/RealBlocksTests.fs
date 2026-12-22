@@ -192,7 +192,7 @@ let ``the blocks of the README together use every definition and keep the layout
 /// </summary>
 /// <returns>The text of the project file.</returns>
 let private csharpProject () =
-    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-alpha.4\" />"
+    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-beta.1\" />"
 
     let shown =
         fencesIn "xml" (repositoryText "README.md")
@@ -399,3 +399,40 @@ let ``the application lines of the README in C# run over a simulated device`` ()
     let _, code, output = runCsharp "application-lines-csharp" program
     ranCleanly code output
     same true (output.Contains "ran")
+
+/// <summary>
+/// The instrument lines of the README in F# run in order over a simulated device and every one plays.
+/// </summary>
+[<Fact>]
+let ``the instrument lines of the README in F# play over a simulated device`` () =
+    let blocks =
+        fencesIn "fsharp" (repositoryText "README.md")
+        |> List.filter (fun fence -> fence.Kind = Untagged "fsharp instruments")
+
+    same 1 (List.length blocks)
+
+    let lines =
+        Regex.Split(blocks[0].Text, "\n")
+        |> Array.toList
+        |> List.map (fun line -> line.Replace("|> Audio.play", "|> Audio.play |> printfn \"played: %A\""))
+
+    let _, code, output = interpret "instruments" lines
+    ranCleanly code output
+    same 5 (Array.length (Regex.Split(output, "played: Ok \\(\\)")))
+
+/// <summary>
+/// The instrument lines of the README in C# compile and play over a simulated device as a program of their own.
+/// </summary>
+[<Fact>]
+let ``the instrument lines of the README in C# play over a simulated device`` () =
+    let blocks =
+        fencesIn "csharp" (repositoryText "README.md")
+        |> List.filter (fun fence -> fence.Kind = Untagged "csharp instruments")
+
+    same 1 (List.length blocks)
+
+    let _, code, output =
+        runCsharp "csharp-instruments" (blocks[0].Text + "\nConsole.WriteLine($\"played: {grand.IsOk && bass.IsOk && snare.IsOk}\");\n")
+
+    ranCleanly code output
+    same true (output.Contains "played: True")

@@ -406,6 +406,7 @@ type Prim =
     | Saw of key: NodeKey * tuning: Tuning
     | Pulse of key: NodeKey * duty: uint32 * tuning: Tuning
     | Triangle of key: NodeKey * tuning: Tuning
+    | AdditiveWave of key: NodeKey * shape: AdditiveShape * tuning: Tuning
     | Bank of key: NodeKey * partials: PartialSpec list
     | Delay of key: NodeKey * seconds: Real64
     | StringLoop of key: NodeKey * read: StringRead * loss: Real32 * decay: Real32 * lowest: Real32
@@ -465,7 +466,8 @@ module Prim =
         | Prim.Sine(_, tuning)
         | Prim.Saw(_, tuning)
         | Prim.Pulse(_, _, tuning)
-        | Prim.Triangle(_, tuning) -> Tuning.sources tuning
+        | Prim.Triangle(_, tuning)
+        | Prim.AdditiveWave(_, _, tuning) -> Tuning.sources tuning
         | Prim.Operator(_, tuning, _) -> 1 + Tuning.sources tuning
         | Prim.Gain _
         | Prim.RampedGain _
@@ -515,6 +517,7 @@ module Prim =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _ -> true
 
@@ -561,6 +564,7 @@ module Prim =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _ -> false
 
     /// <summary>
@@ -613,6 +617,7 @@ module Prim =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _ -> None
 
@@ -644,6 +649,7 @@ module Prim =
         | Prim.Saw(key, _)
         | Prim.Pulse(key, _, _)
         | Prim.Triangle(key, _)
+        | Prim.AdditiveWave(key, _, _)
         | Prim.Bank(key, _)
         | Prim.Delay(key, _) -> Some key
         | Prim.Input _
@@ -690,6 +696,7 @@ module Prim =
         | Prim.Saw(_, tuning) -> Prim.Saw(newKey, tuning)
         | Prim.Pulse(_, duty, tuning) -> Prim.Pulse(newKey, duty, tuning)
         | Prim.Triangle(_, tuning) -> Prim.Triangle(newKey, tuning)
+        | Prim.AdditiveWave(_, shape, tuning) -> Prim.AdditiveWave(newKey, shape, tuning)
         | Prim.Bank(_, partials) -> Prim.Bank(newKey, partials)
         | Prim.Delay(_, length) -> Prim.Delay(newKey, length)
         | Prim.Input _
@@ -747,6 +754,7 @@ module Prim =
         | Prim.Saw _
         | Prim.Pulse _
         | Prim.Triangle _
+        | Prim.AdditiveWave _
         | Prim.Bank _
         | Prim.Delay _ -> AudioRate
 

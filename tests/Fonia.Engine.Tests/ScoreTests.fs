@@ -376,3 +376,20 @@ let ``a score written with the surface equals the events of its stored script`` 
     same (List.map (describe versionText) expected) (List.map (describe versionText) written)
     same (List.map _.Sequence expected) (List.map _.Sequence written)
     same (List.map _.At expected) (List.map _.At written)
+
+/// <summary>
+/// A definition of a sound holding a clip is made at any engine rate the converter serves, whatever rate the clip was recorded at, and refused with both rates where there is no conversion.
+/// </summary>
+[<Fact>]
+let ``a definition of a clip at another rate is made and one with no conversion is refused`` () =
+    let written recorded =
+        Score.definition 1 1 0.01 (Patch.sampleSource (Clip.ofSamples recorded (Array.init 64 (fun index -> float32 index / 64.0f))))
+
+    for recorded in [ 8000; 44100; 48000; 96000 ] do
+        for rate in [ 44100; 48000; 96000 ] do
+            Assert.True((Score.definitions rate [ written recorded ]).IsOk, $"{recorded} at {rate}")
+
+    for recorded in [ 44101; 0 ] do
+        match Score.definitions 48000 [ written recorded ] with
+        | Error [ PatchRefused(_, [ ClipRateRefused(_, refused, 48000) ]) ] -> same recorded refused
+        | other -> Assert.Fail $"expected the rate refusal, got %A{other}"

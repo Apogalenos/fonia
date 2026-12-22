@@ -123,6 +123,7 @@ let kindOf prim =
     | Prim.Saw _ -> "saw"
     | Prim.Pulse _ -> "pulse"
     | Prim.Triangle _ -> "triangle"
+    | Prim.AdditiveWave _ -> "additive-wave"
     | Prim.Bank _ -> "bank"
     | Prim.Delay _ -> "delay"
     | Prim.ModulatedDelay _ -> "modulated-delay"
@@ -182,6 +183,7 @@ let delaySamplesOf prim =
     | Prim.Saw _
     | Prim.Pulse _
     | Prim.Triangle _
+    | Prim.AdditiveWave _
     | Prim.Bank _
     | Prim.ModulatedDelay _
     | Prim.Biquad _

@@ -398,6 +398,29 @@ module Stepping =
 
                 State.writeCell cell next state
                 walk workspace ports state clock length envelopes rest
+            | Step.AdditiveWave(shape, rate, frequency, cell, output) ->
+                let next =
+                    AdditiveWave.fillLanes
+                        shape
+                        rate
+                        frequency
+                        (State.cellAt cell state)
+                        clock
+                        (Workspace.written output length workspace)
+
+                State.writeCell cell next state
+                walk workspace ports state clock length envelopes rest
+            | Step.DrivenAdditiveWave(shape, rate, frequency, cell, output) ->
+                let next =
+                    AdditiveWave.fillDrivenLanes
+                        shape
+                        rate
+                        (Workspace.readMemory frequency length workspace)
+                        (State.cellAt cell state)
+                        (Workspace.written output length workspace)
+
+                State.writeCell cell next state
+                walk workspace ports state clock length envelopes rest
             | Step.Bank(bank, firstCell, firstScratch, secondScratch, output) ->
                 let next =
                     AdditiveBank.fillLanes
