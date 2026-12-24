@@ -47,17 +47,23 @@ module RenderThread =
     /// <param name="outbox">Where the thread leaves the journal of each turn that recorded something.</param>
     /// <param name="stopped">Says whether the thread is to finish.</param>
     /// <param name="block">The block the engine writes to.</param>
+    /// <param name="urgency">The platform's means to run the thread ahead of others.</param>
+    /// <param name="hurry">Where the thread stands with them.</param>
     /// <param name="engine">The engine before the turn.</param>
     /// <returns>The engine at the end, or the fault that ended the loop.</returns>
     [<TailCall>]
-    let rec private turns rendered settings lent writer inbox outbox stopped block engine =
+    let rec private turns rendered settings lent writer inbox outbox stopped block urgency hurry engine =
         match stopped () with
-        | true -> Ok engine
+        | true ->
+            Urgency.leave urgency hurry
+            Ok engine
         | false ->
             let struct (entered, lentNow, entries) = RenderLoop.arrive (Mailbox.takeAll inbox) engine lent
 
             match RenderLoop.turn lentNow settings.Largest block (settings.RoomSeen(Ring.free writer)) [] entered with
-            | Error fault -> Error fault
+            | Error fault ->
+                Urgency.leave urgency hurry
+                Error fault
             | Ok made ->
                 FrameCell.write rendered (int64 (Engine.clock made.Next))
                 Ring.write writer (Span<float32>.op_Implicit (block.Span.Slice(0, made.Written))) |> ignore
@@ -72,11 +78,12 @@ module RenderThread =
                 | 0 -> pause ()
                 | _ -> ()
 
-                turns rendered settings lentNow writer inbox outbox stopped block made.Next
+                turns rendered settings lentNow writer inbox outbox stopped block urgency (Urgency.turned urgency (made.Written = 0) hurry) made.Next
 
     /// <summary>
     /// Starts the render thread.
     /// </summary>
+    /// <param name="urgency">The platform's means to run the thread ahead of others, taken at its start and given back at its end or while it cannot rest.</param>
     /// <param name="rendered">The cell the thread writes the engine's clock to after each turn, before the frames go to the ring.</param>
     /// <param name="settings">The settings.</param>
     /// <param name="lent">The buffers lent to the engine.</param>
@@ -93,11 +100,11 @@ module RenderThread =
     /// list a take of arrived events makes; none when nothing arrived and nothing was recorded. Events are never
     /// lost at a stop: the caller shuts the inbox and enters what was left into the engine this task returns.
     /// </remarks>
-    let startReporting rendered settings lent writer inbox outbox stopped engine =
+    let startUrgently urgency rendered settings lent writer inbox outbox stopped engine =
         let work =
             new Task<Result<Engine, AdvanceFault>>(
                 Func<Result<Engine, AdvanceFault>>(fun () ->
-                    turns rendered settings lent writer inbox outbox stopped (Memory<float32>(Array.zeroCreate<float32> (max 1 settings.Largest))) engine),
+                    turns rendered settings lent writer inbox outbox stopped (Memory<float32>(Array.zeroCreate<float32> (max 1 settings.Largest))) urgency (Urgency.enter urgency) engine),
                 TaskCreationOptions.LongRunning
             )
 
@@ -116,17 +123,23 @@ module RenderThread =
     /// <param name="outbox">Where the thread leaves the journal of each turn that recorded something.</param>
     /// <param name="stopped">Says whether the thread is to finish.</param>
     /// <param name="block">The block the engine writes its one-channel output to.</param>
+    /// <param name="urgency">The platform's means to run the thread ahead of others.</param>
+    /// <param name="hurry">Where the thread stands with them.</param>
     /// <param name="engine">The engine before the turn.</param>
     /// <returns>The engine at the end, or the fault that ended the loop.</returns>
     [<TailCall>]
-    let rec private queuedTurns rendered settings lent bedStore writer inbox outbox stopped block engine =
+    let rec private queuedTurns rendered settings lent bedStore writer inbox outbox stopped block urgency hurry engine =
         match stopped () with
-        | true -> Ok engine
+        | true ->
+            Urgency.leave urgency hurry
+            Ok engine
         | false ->
             let struct (entered, lentNow, entries) = RenderLoop.arrive (Mailbox.takeAll inbox) engine lent
 
             match RenderLoop.turnQueued lentNow bedStore settings.Largest block writer [] entered with
-            | Error fault -> Error fault
+            | Error fault ->
+                Urgency.leave urgency hurry
+                Error fault
             | Ok made ->
                 FrameCell.write rendered (int64 (Engine.clock made.Next))
 
@@ -140,11 +153,12 @@ module RenderThread =
                 | 0 -> pause ()
                 | _ -> ()
 
-                queuedTurns rendered settings lentNow bedStore writer inbox outbox stopped block made.Next
+                queuedTurns rendered settings lentNow bedStore writer inbox outbox stopped block urgency (Urgency.turned urgency (made.Published = 0) hurry) made.Next
 
     /// <summary>
     /// Starts the render thread that publishes to the block queue.
     /// </summary>
+    /// <param name="urgency">The platform's means to run the thread ahead of others, taken at its start and given back at its end or while it cannot rest.</param>
     /// <param name="rendered">The cell the thread writes the engine's clock to after each turn.</param>
     /// <param name="settings">The settings; the room the ring has is not used.</param>
     /// <param name="lent">The buffers lent to the engine.</param>
@@ -156,11 +170,11 @@ module RenderThread =
     /// <param name="engine">The engine at the start.</param>
     /// <returns>A task that ends with the engine or the fault that stopped the thread; its thread is its own and ends with it.</returns>
     /// <remarks>A turn takes what arrived, renders what the queue has free blocks for up to the largest block, publishes the blocks, leaves the journal if it holds an entry, and waits when it published nothing (a full queue).</remarks>
-    let startQueuedReporting rendered settings lent bedStore writer inbox outbox stopped engine =
+    let startQueuedUrgently urgency rendered settings lent bedStore writer inbox outbox stopped engine =
         let work =
             new Task<Result<Engine, QueuedFault>>(
                 Func<Result<Engine, QueuedFault>>(fun () ->
-                    queuedTurns rendered settings lent bedStore writer inbox outbox stopped (Memory<float32>(Array.zeroCreate<float32> (max 1 settings.Largest))) engine),
+                    queuedTurns rendered settings lent bedStore writer inbox outbox stopped (Memory<float32>(Array.zeroCreate<float32> (max 1 settings.Largest))) urgency (Urgency.enter urgency) engine),
                 TaskCreationOptions.LongRunning
             )
 
@@ -177,6 +191,6 @@ module RenderThread =
     /// <param name="outbox">Where the thread leaves the journal of each turn that recorded something.</param>
     /// <param name="stopped">Says whether the thread is to finish.</param>
     /// <param name="engine">The engine at the start.</param>
-    /// <returns>The thread's task, as startReporting gives it.</returns>
+    /// <returns>The thread's task, as startUrgently gives it; the thread runs in its ordinary place.</returns>
     let start settings lent writer inbox outbox stopped engine =
-        startReporting (FrameCell.make 0L) settings lent writer inbox outbox stopped engine
+        startUrgently Urgency.none (FrameCell.make 0L) settings lent writer inbox outbox stopped engine

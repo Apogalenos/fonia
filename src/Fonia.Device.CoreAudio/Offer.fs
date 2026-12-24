@@ -14,6 +14,7 @@ type SystemEvent =
     | StartRefused of failure: Failure
     | StopRefused of failure: Failure
     | CallbackStillInside
+    | HandingRefused of failure: Failure
     | CallbackFaulted of exceptionType: string * message: string
 
 module Offer =
@@ -59,7 +60,7 @@ module Offer =
     /// <param name="event">The event.</param>
     /// <returns>The port's event, or nothing for an event that is the backend's own account of a refused call and has no place in the port.</returns>
     /// <remarks>
-    /// A change of the default device is DefaultOutputChanged; a change of the rate is FormatChanged with the destination the device reports now; a device that is no longer alive or cannot be read is DeviceRemoved; a source that threw is CallbackFaulted. A refused start or stop and a callback still inside the source are told by the failure to the tools, and the port gives the host their effect in its state and its faults.
+    /// A change of the default device is DefaultOutputChanged; a change of the rate is FormatChanged with the destination the device reports now; a device that is no longer alive or cannot be read, or whose queue takes no more buffers, is DeviceRemoved; a source that threw is CallbackFaulted. A refused start or stop and a callback still inside the source are told by the failure to the tools, and the port gives the host their effect in its state and its faults.
     /// </remarks>
     let portEvent now event =
         match event with
@@ -69,7 +70,8 @@ module Offer =
             | Ok reading -> Some(Fonia.Device.DeviceEvent.FormatChanged(destination reading))
             | Error _ -> None
         | DeviceNotAlive
-        | DeviceUnreadable _ -> Some Fonia.Device.DeviceEvent.DeviceRemoved
+        | DeviceUnreadable _
+        | HandingRefused _ -> Some Fonia.Device.DeviceEvent.DeviceRemoved
         | CallbackFaulted(exceptionType, message) -> Some(Fonia.Device.DeviceEvent.CallbackFaulted(exceptionType, message))
         | StartRefused _
         | StopRefused _
@@ -78,14 +80,20 @@ module Offer =
     /// <summary>
     /// What the system reports of the latency of the device it opened.
     /// </summary>
+    /// <param name="queued">The frames handed over and not yet heard, or zero before the device plays.</param>
     /// <param name="reading">What the system reported when the device was opened.</param>
-    /// <returns>The figures the system gives, each with what it covers: the device's buffer, its latency and its safety offset in frames; a figure of zero is left out, since the system then says nothing; nothing reported when no figure is left.</returns>
+    /// <returns>The figures the system gives, each with what it covers: the device's buffer, its latency and its safety offset in frames, then what waits in the queue before those, so that the whole is what is handed over and not yet heard; a figure of zero is left out, since the system then says nothing; nothing reported when no figure is left.</returns>
     /// <remarks>
-    /// The three are properties of the device (kAudioDevicePropertyBufferFrameSize, kAudioDevicePropertyLatency and kAudioDevicePropertySafetyOffset, output scope). They are a reading made once, at opening: the device is opened on its own buffer size and does not change it. The device is always opened with these read, so the answer is never "not yet known".
+    /// The first three are properties of the device (kAudioDevicePropertyBufferFrameSize, kAudioDevicePropertyLatency and kAudioDevicePropertySafetyOffset, output scope). They are a reading made once, at opening: the device is opened on its own buffer size and does not change it. The device is always opened with these read, so the answer is never "not yet known".
     /// </remarks>
-    let latency reading =
+    let latency queued reading =
+        let waiting = queued - reading.BufferFrames - reading.LatencyFrames - reading.SafetyOffsetFrames
+
         let figures =
-            [ Covers.Buffer, reading.BufferFrames; Covers.Device, reading.LatencyFrames; Covers.SafetyOffset, reading.SafetyOffsetFrames ]
+            [ Covers.Buffer, reading.BufferFrames
+              Covers.Device, reading.LatencyFrames
+              Covers.SafetyOffset, reading.SafetyOffsetFrames
+              Covers.Queue, waiting ]
             |> List.filter (fun (_, frames) -> frames > 0)
             |> List.map (fun (covers, frames) -> { Covers = covers; Amount = InFrames frames })
 

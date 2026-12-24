@@ -341,6 +341,13 @@ module BrowserDevice =
                                                 let taken = List.rev events.Value
                                                 events.Value <- []
                                                 taken
+                                            /// <summary>What the device holds of the sound it was handed.</summary>
+                                            /// <returns>The reading.</returns>
+                                            member _.Ahead() = PlaysAsAsked
+                                            /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                            /// <param name="frames">The frames of a turn.</param>
+                                            /// <returns>The means.</returns>
+                                            member _.Urgency _ = Urgency.none
                                             /// <summary>What the context reports of its latency.</summary>
                                             /// <returns>The answer: not yet known while the context is suspended.</returns>
                                             member _.Latency() =

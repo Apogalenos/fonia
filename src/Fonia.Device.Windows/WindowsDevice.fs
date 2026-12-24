@@ -1,5 +1,7 @@
 namespace Fonia.Device.Windows
 
+open System
+open System.Diagnostics
 open System.Threading
 open Fonia.Output
 open Fonia.Device
@@ -159,6 +161,17 @@ module WindowsDevice =
         max timing.LeastWaitMilliseconds (2 * int ((period + 9_999L) / 10_000L))
 
     /// <summary>
+    /// The length of the endpoint's buffer to ask for.
+    /// </summary>
+    /// <param name="period">The default period in units of a hundred nanoseconds.</param>
+    /// <param name="asked">The sound to be held ahead.</param>
+    /// <returns>The length in units of a hundred nanoseconds: the default period, which the system rounds up to its own buffer, when nothing is asked, and otherwise the length asked and never less than three periods.</returns>
+    let bufferDuration period asked =
+        match asked with
+        | AheadAutomatic -> period
+        | AheadOf _ -> max (3L * period) (int64 (ceil (AheadRequest.seconds 0.0 asked * 1.0e7)))
+
+    /// <summary>
     /// What the opening does once the client is made and the format is taken: makes the event, binds it, reads the buffer and the latency and gets the render client; any failure releases what was made.
     /// </summary>
     /// <param name="calls">The system's calls.</param>
@@ -191,18 +204,43 @@ module WindowsDevice =
                 )
 
     /// <summary>
+    /// The means to run a thread by the multimedia scheduler's characteristics, as the loop of the device runs.
+    /// </summary>
+    /// <param name="calls">The system's calls.</param>
+    /// <returns>The means, for one thread: the cell of how to leave is written and read by that thread only.</returns>
+    let private urgencyOf calls =
+        let entered = ref None
+
+        { Raise =
+            fun () ->
+                match calls.Enter() with
+                | Ok scope when scope.Refused.IsNone ->
+                    entered.Value <- Some scope
+                    true
+                | Ok scope ->
+                    scope.Leave()
+                    false
+                | Error _ -> false
+          Lower =
+            fun () ->
+                entered.Value |> Option.iter (fun scope -> scope.Leave())
+                entered.Value <- None
+          Milliseconds = fun () -> Environment.TickCount64 }
+
+    /// <summary>
     /// Makes the opened device over a stream that is ready: the phase, the loop's context, and the functions of the port.
     /// </summary>
     /// <param name="timing">The bounds of the waits.</param>
     /// <param name="calls">The system's calls.</param>
     /// <param name="reading">What the endpoint reported.</param>
+    /// <param name="asked">The sound to be held ahead.</param>
     /// <param name="granted">The format granted.</param>
     /// <param name="client">The audio client.</param>
     /// <param name="signal">The event.</param>
     /// <param name="stream">The stream's calls.</param>
     /// <param name="streamReading">What the system granted of the stream.</param>
     /// <returns>The opened device.</returns>
-    let private assemble timing calls reading granted client signal stream streamReading =
+    let private assemble timing calls reading asked granted client signal stream streamReading =
         let shared = Loop.make granted.GrantedChannels reading.Mix.Channels streamReading.BufferFrames
         let events = Mailbox.make ()
         let portEvents = Mailbox.make ()
@@ -216,6 +254,11 @@ module WindowsDevice =
 
         let worker = ref None
 
+        let handing =
+            match asked with
+            | AheadAutomatic -> ValueNone
+            | AheadOf _ -> ValueSome(AheadCells.make granted.GrantedRate)
+
         let context =
             {
                 Shared = shared
@@ -224,9 +267,12 @@ module WindowsDevice =
                 WaitMilliseconds = waitMilliseconds timing reading.DefaultPeriod
                 SilentWaitLimit = timing.SilentWaitLimit
                 Post = post
+                Handing = handing
+                BeyondFrames = int (float streamReading.LatencyHns * float granted.GrantedRate / 1.0e7)
             }
 
         let stopClient () =
+            handing |> ValueOption.iter (fun cells -> AheadCells.stopped cells (Stopwatch.GetTimestamp()))
             stream.Wake()
 
             match Volatile.Read(&worker.contents) |> Option.map (fun running -> running.Join timing.JoinMilliseconds) with
@@ -264,6 +310,7 @@ module WindowsDevice =
                 | false -> start source
                 | true ->
                     Volatile.Write(&shared.SilentWaits.contents, 0)
+                    handing |> ValueOption.iter AheadCells.starting
 
                     match calls.Start client with
                     | Ok() ->
@@ -366,6 +413,16 @@ module WindowsDevice =
                     /// <summary>The events of the port since the last call.</summary>
                     /// <returns>The events, oldest first, each once.</returns>
                     member _.TakeEvents() = Mailbox.takeAll portEvents
+                    /// <summary>What the device holds of the sound it was handed.</summary>
+                    /// <returns>The reading.</returns>
+                    member _.Ahead() =
+                        match handing with
+                        | ValueNone -> PlaysAsAsked
+                        | ValueSome cells -> AheadCells.read cells (Stopwatch.GetTimestamp())
+                    /// <summary>The platform's means to run a thread ahead of others.</summary>
+                    /// <param name="frames">The frames of a turn.</param>
+                    /// <returns>The means.</returns>
+                    member _.Urgency _ = urgencyOf calls
                     /// <summary>What the system reports of the latency of the stream.</summary>
                     /// <returns>The latency the system gave when the stream was opened.</returns>
                     member _.Latency() = latency reading streamReading }
@@ -382,10 +439,11 @@ module WindowsDevice =
     /// </summary>
     /// <param name="calls">The system's calls.</param>
     /// <param name="reading">What the endpoint reported.</param>
+    /// <param name="asked">The sound to be held ahead.</param>
     /// <param name="granted">The format granted, for the refusal that carries it.</param>
     /// <param name="client">The audio client.</param>
     /// <returns>The event, the stream's calls and what the system granted, or why not; a failure leaves the client released and the event closed.</returns>
-    let private negotiate calls reading granted client =
+    let private negotiate calls reading asked granted client =
         let refuse failure =
             calls.ReleaseClient client
 
@@ -393,7 +451,7 @@ module WindowsDevice =
             | true -> Error(ClientFormatRefused granted)
             | false -> Error(SystemFailed failure)
 
-        match calls.Supports client reading.Mix |> Result.bind (fun () -> calls.Initialise client reading.Mix reading.DefaultPeriod) with
+        match calls.Supports client reading.Mix |> Result.bind (fun () -> calls.Initialise client reading.Mix (bufferDuration reading.DefaultPeriod asked)) with
         | Error failure -> refuse failure
         | Ok() ->
             match streamOn calls client reading with
@@ -413,7 +471,7 @@ module WindowsDevice =
     /// <param name="request">What the caller asks for.</param>
     /// <returns>The opened device, or why not; a failure leaves nothing acquired.</returns>
     /// <remarks>
-    /// The device offers the mix format's rate and channels and float32; the grant is the pure grant of that offer. A grant of fewer channels than the endpoint's is served by the backend's own channel map (one channel is copied to every channel, several fill the first ones and the rest are silent), because the shared-mode engine takes the mix format and the system's converter is not used. The client is initialised with the mix format exactly as the endpoint reported it, shared, event driven, with the default period as the buffer duration; a client that says it would play something else in its place (S_FALSE, unsupported) is a refusal of the format. The loop's thread is made at start, not here. Nothing is called in a turn of the loop that opening did not make ready.
+    /// The device offers the mix format's rate and channels and float32; the grant is the pure grant of that offer. A grant of fewer channels than the endpoint's is served by the backend's own channel map (one channel is copied to every channel, several fill the first ones and the rest are silent), because the shared-mode engine takes the mix format and the system's converter is not used. The client is initialised with the mix format exactly as the endpoint reported it, shared, event driven, with the default period as the buffer duration, or the length the request asks to be held ahead; a client that says it would play something else in its place (S_FALSE, unsupported) is a refusal of the format. The loop's thread is made at start, not here. Nothing is called in a turn of the loop that opening did not make ready.
     /// </remarks>
     let openTimed timing calls request =
         match calls.Read() with
@@ -427,9 +485,9 @@ module WindowsDevice =
                 match calls.Activate() with
                 | Error failure -> Error(SystemFailed failure)
                 | Ok client ->
-                    match negotiate calls reading granted client with
+                    match negotiate calls reading request.AskedAhead granted client with
                     | Error fault -> Error fault
-                    | Ok(signal, stream, streamReading) -> Ok(assemble timing calls reading granted client signal stream streamReading)
+                    | Ok(signal, stream, streamReading) -> Ok(assemble timing calls reading request.AskedAhead granted client signal stream streamReading)
 
     /// <summary>
     /// Opens the default render endpoint of this machine with the standard bounds.

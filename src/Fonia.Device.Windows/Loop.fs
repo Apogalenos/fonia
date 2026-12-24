@@ -1,6 +1,7 @@
 namespace Fonia.Device.Windows
 
 open System
+open System.Diagnostics
 open System.Threading
 open Fonia.Device
 
@@ -89,6 +90,10 @@ type LoopContext =
         SilentWaitLimit: int
         /// Posts an event for the host.
         Post: SystemEvent -> unit
+        /// What is told of the sound handed over, for a stream asked to hold sound ahead; nothing for the endpoint's own buffer.
+        Handing: AheadCells voption
+        /// The frames between the system's buffer and the ear.
+        BeyondFrames: int
     }
 
 module Loop =
@@ -362,11 +367,46 @@ module Loop =
         flags
 
     /// <summary>
+    /// Says, before the source is asked, how long the buffer lasts, and counts a buffer found empty that had held sound.
+    /// </summary>
+    /// <param name="context">What the turn works with.</param>
+    /// <param name="now">The moment the padding was read.</param>
+    /// <param name="padding">The frames the buffer still holds.</param>
+    let private look context now padding =
+        match context.Handing with
+        | ValueNone -> ()
+        | ValueSome cells ->
+            match AheadCells.read cells now with
+            | PlaysAsAsked
+            | PlaysAhead(_, _, Int32.MaxValue, _) -> ()
+            | PlaysAhead _ ->
+                match padding with
+                | 0 -> AheadCells.ranOut cells
+                | _ -> ()
+
+                AheadCells.lasts cells now (padding + context.BeyondFrames)
+
+    /// <summary>
+    /// Says what was handed over in a turn.
+    /// </summary>
+    /// <param name="context">What the turn works with.</param>
+    /// <param name="now">The moment the padding was read.</param>
+    /// <param name="given">The frames the source gave.</param>
+    /// <param name="room">The frames handed over.</param>
+    let private tell context now given room =
+        match context.Handing with
+        | ValueNone -> ()
+        | ValueSome cells ->
+            AheadCells.lasts cells now (context.BufferFrames + context.BeyondFrames)
+            AheadCells.handed cells given room
+
+    /// <summary>
     /// Plays one buffer's worth: reads the padding, takes what has room, fills it and gives it back.
     /// </summary>
     /// <param name="context">What the turn works with.</param>
     let private play context =
         let shared = context.Shared
+        let now = Stopwatch.GetTimestamp()
         let struct (paddingCode, padding) = context.Stream.Padding()
 
         match Hresult.isFailure paddingCode with
@@ -381,14 +421,17 @@ module Loop =
                 match room with
                 | 0 -> Volatile.Write(&shared.FullCount.contents, next (Volatile.Read(&shared.FullCount.contents)))
                 | _ ->
+                    look context now padding
                     let struct (takeCode, address) = context.Stream.Take room
 
                     match takeCode with
                     | refused when Hresult.isFailure refused -> fail context TakeBuffer refused
                     | _ when address = 0n -> fail context TakeBuffer (Hresult.code NullPointer)
                     | _ ->
+                        let before = Volatile.Read(&shared.GivenCount.contents)
                         let flags = fill shared { Frames = room; Address = address }
                         let giveCode = context.Stream.Give room flags
+                        tell context now (int (Volatile.Read(&shared.GivenCount.contents) - before)) room
 
                         match Hresult.isFailure giveCode with
                         | true -> fail context GiveBuffer giveCode

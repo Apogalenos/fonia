@@ -2,6 +2,8 @@ namespace Fonia.Device.CoreAudio
 
 open System
 open System.Runtime.InteropServices
+open Microsoft.FSharp.NativeInterop
+open Fonia.Device
 
 module Native =
 
@@ -37,6 +39,42 @@ module Native =
 
     [<DllImport(audioToolbox)>]
     extern int AudioOutputUnitStop(nativeint unit)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueNewOutput(nativeint format, nativeint returned, nativeint context, nativeint loop, nativeint mode, uint32 flags, nativeint queue)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueAllocateBuffer(nativeint queue, uint32 bytes, nativeint buffer)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueEnqueueBufferWithParameters(nativeint queue, nativeint buffer, uint32 packets, nativeint descriptions, uint32 trimmedAtStart, uint32 trimmedAtEnd, uint32 parameters, nativeint values, nativeint start, nativeint actualStart)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueGetCurrentTime(nativeint queue, nativeint timeline, nativeint time, nativeint discontinuity)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueStart(nativeint queue, nativeint start)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueStop(nativeint queue, byte immediate)
+
+    [<DllImport(audioToolbox)>]
+    extern int AudioQueueDispose(nativeint queue, byte immediate)
+
+    [<Literal>]
+    let system = "/usr/lib/libSystem.B.dylib"
+
+    [<DllImport(system)>]
+    extern nativeint pthread_self()
+
+    [<DllImport(system)>]
+    extern uint32 pthread_mach_thread_np(nativeint thread)
+
+    [<DllImport(system)>]
+    extern int thread_policy_set(uint32 thread, uint32 flavour, nativeint policy, uint32 count)
+
+    [<DllImport(system)>]
+    extern int mach_timebase_info(nativeint info)
 
     [<DllImport(coreAudio)>]
     extern int AudioObjectGetPropertyData(uint32 target, nativeint address, uint32 qualifierSize, nativeint qualifier, nativeint size, nativeint data)
@@ -225,35 +263,16 @@ module System =
                                         }))))))))
 
     /// <summary>
-    /// Makes an instance of the default output unit.
+    /// Makes an output queue on the default output device.
     /// </summary>
-    /// <returns>The instance, or the failure.</returns>
-    let private newUnit () =
-        guarded NewUnit (fun () ->
-            withMemory 28 (fun block ->
-                Marshal.WriteInt32(block, 0, code "auou")
-                Marshal.WriteInt32(block, 4, code "def ")
-                Marshal.WriteInt32(block, 8, code "appl")
-
-                match Native.AudioComponentFindNext(0n, block) with
-                | 0n -> Error { FailedCall = NewUnit; Outcome = Returned(Unrecognised 0) }
-                | found ->
-                    let cell = block + 20n
-
-                    Native.AudioComponentInstanceNew(found, cell)
-                    |> outcomeOf NewUnit
-                    |> Result.map (fun () -> Marshal.ReadIntPtr cell)))
-
-    /// <summary>
-    /// Sets the format the application hands the unit: float32, interleaved, packed.
-    /// </summary>
-    /// <param name="handle">The unit.</param>
     /// <param name="rate">The rate in hertz.</param>
     /// <param name="channels">The channels.</param>
-    /// <returns>Unit, or the failure.</returns>
-    let private setFormat handle rate channels =
-        guarded SetClientFormat (fun () ->
-            withMemory 40 (fun format ->
+    /// <param name="returned">The delegate, kept alive by the caller for as long as the queue lives.</param>
+    /// <returns>The queue, or the failure.</returns>
+    /// <remarks>The queue calls the delegate on a thread of its own, since no run loop is named.</remarks>
+    let private newQueue rate channels returned =
+        guarded NewQueue (fun () ->
+            withMemory 48 (fun format ->
                 Marshal.WriteInt64(format, 0, BitConverter.DoubleToInt64Bits rate)
                 Marshal.WriteInt32(format, 8, code "lpcm")
                 Marshal.WriteInt32(format, 12, 1 ||| 8)
@@ -262,20 +281,103 @@ module System =
                 Marshal.WriteInt32(format, 24, 4 * channels)
                 Marshal.WriteInt32(format, 28, channels)
                 Marshal.WriteInt32(format, 32, 32)
-                Native.AudioUnitSetProperty(handle, 8u, 1u, 0u, format, 40u) |> outcomeOf SetClientFormat))
+
+                Native.AudioQueueNewOutput(format, Marshal.GetFunctionPointerForDelegate<BufferReturned> returned, 0n, 0n, 0n, 0u, format + 40n)
+                |> outcomeOf NewQueue
+                |> Result.map (fun () -> Marshal.ReadIntPtr(format, 40))))
 
     /// <summary>
-    /// Sets the render callback of the unit.
+    /// Makes a buffer of a queue.
     /// </summary>
-    /// <param name="handle">The unit.</param>
-    /// <param name="callback">The delegate, kept alive by the caller for as long as the unit lives.</param>
-    /// <returns>Unit, or the failure.</returns>
-    let private setCallback handle callback =
-        guarded SetRenderCallback (fun () ->
-            withMemory 16 (fun record ->
-                Marshal.WriteIntPtr(record, 0, Marshal.GetFunctionPointerForDelegate<RenderCallback> callback)
-                Marshal.WriteIntPtr(record, 8, 0n)
-                Native.AudioUnitSetProperty(handle, 23u, 0u, 0u, record, 16u) |> outcomeOf SetRenderCallback))
+    /// <param name="queue">The queue.</param>
+    /// <param name="bytes">The bytes it holds.</param>
+    /// <returns>The buffer, or the failure.</returns>
+    let private allocate queue bytes =
+        guarded AllocateBuffer (fun () ->
+            withMemory 8 (fun cell ->
+                Native.AudioQueueAllocateBuffer(queue, uint32 bytes, cell)
+                |> outcomeOf AllocateBuffer
+                |> Result.map (fun () -> Marshal.ReadIntPtr cell)))
+
+    /// <summary>
+    /// Hands a buffer to a queue.
+    /// </summary>
+    /// <param name="queue">The queue.</param>
+    /// <param name="buffer">The buffer.</param>
+    /// <param name="start">The sample time it begins at, or not a number for after the last one.</param>
+    /// <returns>The status and the sample time it begins at.</returns>
+    /// <remarks>The two time stamps of 64 bytes are on the stack: this runs for every buffer.</remarks>
+    let private enqueue queue buffer start =
+        let stamps = NativePtr.toNativeInt (NativePtr.stackalloc<int64> 16)
+        Span<byte>(stamps.ToPointer(), 128).Clear()
+
+        let wanted =
+            match Double.IsNaN start with
+            | true -> 0n
+            | false ->
+                Marshal.WriteInt64(stamps, 0, BitConverter.DoubleToInt64Bits start)
+                Marshal.WriteInt32(stamps, 56, 1)
+                stamps
+
+        let status = Native.AudioQueueEnqueueBufferWithParameters(queue, buffer, 0u, 0n, 0u, 0u, 0u, 0n, wanted, stamps + 64n)
+        struct (status, BitConverter.Int64BitsToDouble(Marshal.ReadInt64(stamps, 64)))
+
+    /// <summary>
+    /// Starts a queue, again after a short wait for as long as the system says that it is busy with a change of its hardware.
+    /// </summary>
+    /// <param name="queue">The queue.</param>
+    /// <param name="tries">The tries left.</param>
+    /// <returns>The status of the last try.</returns>
+    /// <remarks>AudioQueue.h asks for this of a caller that is answered kAudioQueueErr_CannotStartYet.</remarks>
+    [<TailCall>]
+    let rec private started queue tries =
+        match Native.AudioQueueStart(queue, 0n), tries with
+        | -66665, left when left > 1 ->
+            Threading.Thread.Sleep 10
+            started queue (left - 1)
+        | status, _ -> status
+
+    /// <summary>
+    /// The sample time of a queue that is heard now.
+    /// </summary>
+    /// <param name="queue">The queue.</param>
+    /// <returns>The status and the time.</returns>
+    let private now queue =
+        let stamp = NativePtr.toNativeInt (NativePtr.stackalloc<int64> 8)
+        Span<byte>(stamp.ToPointer(), 64).Clear()
+        let status = Native.AudioQueueGetCurrentTime(queue, 0n, stamp, 0n)
+        struct (status, BitConverter.Int64BitsToDouble(Marshal.ReadInt64 stamp))
+
+    /// <summary>
+    /// Runs the calling thread by the system's time constraint policy: so much work in each period, done before the period ends, and interruptible.
+    /// </summary>
+    /// <param name="milliseconds">The period: the length of the sound a turn makes.</param>
+    /// <returns>Whether the system agreed.</returns>
+    /// <remarks>
+    /// The work stated is half the period, held to fifty milliseconds, the most the system takes. The numbers are in ticks of the system's clock, whose length `mach_timebase_info` gives as a fraction of nanoseconds.
+    /// </remarks>
+    let private constrained milliseconds =
+        withMemory 24 (fun memory ->
+            match Native.mach_timebase_info memory with
+            | 0 ->
+                let ticks = 1.0e6 * float (Marshal.ReadInt32(memory, 4)) / float (Marshal.ReadInt32 memory)
+                let period = max 1.0 (min 100.0 milliseconds)
+                Marshal.WriteInt32(memory, 8, int (period * ticks))
+                Marshal.WriteInt32(memory, 12, int (min 50.0 (period / 2.0) * ticks))
+                Marshal.WriteInt32(memory, 16, int (period * ticks))
+                Marshal.WriteInt32(memory, 20, 1)
+                Native.thread_policy_set(Native.pthread_mach_thread_np (Native.pthread_self ()), 2u, memory + 8n, 4u) = 0
+            | _ -> false)
+
+    /// <summary>
+    /// The means to run a thread that makes sound ahead of ordinary ones.
+    /// </summary>
+    /// <param name="milliseconds">The length of the sound the thread makes in a turn.</param>
+    /// <returns>The means: the time constraint policy, and the standard policy to give it back.</returns>
+    let private urgency milliseconds =
+        { Raise = fun () -> constrained milliseconds
+          Lower = fun () -> Native.thread_policy_set(Native.pthread_mach_thread_np (Native.pthread_self ()), 1u, 0n, 0u) |> ignore
+          Milliseconds = fun () -> Environment.TickCount64 }
 
     /// <summary>
     /// The object and the property a watch is placed on.
@@ -308,14 +410,14 @@ module System =
     let real =
         {
             Read = read
-            New = newUnit
-            SetFormat = setFormat
-            SetCallback = setCallback
-            Initialise = fun handle -> guarded InitialiseUnit (fun () -> Native.AudioUnitInitialize handle |> outcomeOf InitialiseUnit)
-            Start = fun handle -> guarded StartUnit (fun () -> Native.AudioOutputUnitStart handle |> outcomeOf StartUnit)
-            Stop = fun handle -> guarded StopUnit (fun () -> Native.AudioOutputUnitStop handle |> outcomeOf StopUnit)
-            Uninitialise = fun handle -> guarded UninitialiseUnit (fun () -> Native.AudioUnitUninitialize handle |> outcomeOf UninitialiseUnit)
-            Dispose = fun handle -> guarded DisposeUnit (fun () -> Native.AudioComponentInstanceDispose handle |> outcomeOf DisposeUnit)
+            New = newQueue
+            Allocate = allocate
+            Enqueue = enqueue
+            Now = now
+            Start = fun queue -> guarded StartQueue (fun () -> started queue 20 |> outcomeOf StartQueue)
+            Stop = fun queue -> guarded StopQueue (fun () -> Native.AudioQueueStop(queue, 1uy) |> outcomeOf StopQueue)
+            Dispose = fun queue -> guarded DisposeQueue (fun () -> Native.AudioQueueDispose(queue, 1uy) |> outcomeOf DisposeQueue)
+            Urgency = urgency
             Listen = listening AddListener (fun object address listener context -> Native.AudioObjectAddPropertyListener(object, address, listener, context))
             Unlisten = listening RemoveListener (fun object address listener context -> Native.AudioObjectRemovePropertyListener(object, address, listener, context))
         }

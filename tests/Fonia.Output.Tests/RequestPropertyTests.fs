@@ -64,6 +64,7 @@ let private requests =
                 AskedChannels = channels
                 AskedEncoding = encoding
                 AskedDither = dither
+                AskedAhead = AheadAutomatic
                 SpecificationSeed = seed
             }
     }
@@ -83,6 +84,7 @@ let private askingExactly seed grant =
             match grant.GrantedDither with
             | Undithered -> DitherNone
             | TriangularFrom _ -> DitherTriangular
+        AskedAhead = AheadAutomatic
         SpecificationSeed = seed
     }
 

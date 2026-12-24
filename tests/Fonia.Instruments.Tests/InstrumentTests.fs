@@ -283,10 +283,10 @@ let ``every instrument ends in silence`` () =
     |> Assert.Empty
 
 /// <summary>
-/// Checks that the eleven acoustic instruments are reachable by name.
+/// Checks that the twelve acoustic instruments are reachable by name.
 /// </summary>
 [<Fact>]
-let ``the eleven acoustic instruments are reachable by name`` () =
+let ``the twelve acoustic instruments are reachable by name`` () =
     Assert.Equal<string list>(
         [ "Acoustic Grand Piano"
           "Acoustic Grand Piano (dark)"
@@ -296,6 +296,7 @@ let ``the eleven acoustic instruments are reachable by name`` () =
           "Marimba"
           "Acoustic Guitar (nylon)"
           "Acoustic Guitar (steel)"
+          "Electric Bass (finger)"
           "Cello"
           "Clarinet"
           "Flute" ],
@@ -330,7 +331,7 @@ let ``a note outside the range is the note of the same name inside it`` outside 
 /// </summary>
 [<Fact>]
 let ``every range runs upwards`` () =
-    for instrument in Acoustic.all @ Synths.all do
+    for instrument in Acoustic.all @ Synths.all @ [ Drums.bassDrum; Drums.snare; Drums.closedHiHat ] do
         let lowest, highest = Instrument.range instrument
         let (Note.Number low) = lowest
         let (Note.Number high) = highest
@@ -360,7 +361,7 @@ let ``an empty phrase has no samples`` () =
 /// </summary>
 [<Fact>]
 let ``a drum needs no note and a longer hold gives a longer sound`` () =
-    for instrument in [ Synths.snare; Synths.hat; Synths.riser ] do
+    for instrument in [ Synths.snare; Synths.hat; Synths.riser; Drums.bassDrum; Drums.snare; Drums.closedHiHat ] do
         Assert.True((instrument |> Instrument.hit |> Sound.length).IsLasts, Instrument.name instrument)
 
     let lasting seconds =

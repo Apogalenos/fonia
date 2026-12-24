@@ -709,4 +709,5 @@ module PulseSystem =
             ClosePlayback = closePlayback
             DisconnectServer = disconnectServer
             ReadStreamLatency = readLatency
+            Urgency = UrgencySystem.urgency
         }

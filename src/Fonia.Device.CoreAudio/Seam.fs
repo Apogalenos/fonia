@@ -1,5 +1,7 @@
 namespace Fonia.Device.CoreAudio
 
+open Fonia.Device
+
 /// <summary>
 /// The shape of the render callback of an output unit: the context, the action flags, the time stamp, the bus, the frames asked for and the list of buffers to fill; it answers a status, zero for success.
 /// </summary>
@@ -11,18 +13,21 @@ type RenderCallback = delegate of nativeint * nativeint * nativeint * uint32 * u
 type PropertyListener = delegate of uint32 * uint32 * nativeint * nativeint -> int
 
 /// <summary>
+/// The shape of the function an audio queue calls when it has done with a buffer: the context, the queue and the buffer.
+/// </summary>
+type BufferReturned = delegate of nativeint * nativeint * nativeint -> unit
+
+/// <summary>
 /// The calls the backend makes of the system, named for the failure that reports them.
 /// </summary>
 type Call =
     | ReadDefaultOutput
-    | NewUnit
-    | SetClientFormat
-    | SetRenderCallback
-    | InitialiseUnit
-    | StartUnit
-    | StopUnit
-    | UninitialiseUnit
-    | DisposeUnit
+    | NewQueue
+    | AllocateBuffer
+    | EnqueueBuffer
+    | StartQueue
+    | StopQueue
+    | DisposeQueue
     | AddListener
     | RemoveListener
 
@@ -32,18 +37,16 @@ module Call =
     /// The name of the system function a call is made through, as the headers write it.
     /// </summary>
     /// <param name="call">The call.</param>
-    /// <returns>The function's name; the two property settings of the unit say which property.</returns>
+    /// <returns>The function's name.</returns>
     let name call =
         match call with
         | ReadDefaultOutput -> "AudioObjectGetPropertyData"
-        | NewUnit -> "AudioComponentInstanceNew"
-        | SetClientFormat -> "AudioUnitSetProperty(StreamFormat)"
-        | SetRenderCallback -> "AudioUnitSetProperty(SetRenderCallback)"
-        | InitialiseUnit -> "AudioUnitInitialize"
-        | StartUnit -> "AudioOutputUnitStart"
-        | StopUnit -> "AudioOutputUnitStop"
-        | UninitialiseUnit -> "AudioUnitUninitialize"
-        | DisposeUnit -> "AudioComponentInstanceDispose"
+        | NewQueue -> "AudioQueueNewOutput"
+        | AllocateBuffer -> "AudioQueueAllocateBuffer"
+        | EnqueueBuffer -> "AudioQueueEnqueueBufferWithParameters"
+        | StartQueue -> "AudioQueueStart"
+        | StopQueue -> "AudioQueueStop"
+        | DisposeQueue -> "AudioQueueDispose"
         | AddListener -> "AudioObjectAddPropertyListener"
         | RemoveListener -> "AudioObjectRemovePropertyListener"
 
@@ -60,14 +63,12 @@ module Call =
         | ReadDefaultOutput
         | AddListener
         | RemoveListener -> "CoreAudio"
-        | NewUnit
-        | SetClientFormat
-        | SetRenderCallback
-        | InitialiseUnit
-        | StartUnit
-        | StopUnit
-        | UninitialiseUnit
-        | DisposeUnit -> "AudioToolbox"
+        | NewQueue
+        | AllocateBuffer
+        | EnqueueBuffer
+        | StartQueue
+        | StopQueue
+        | DisposeQueue -> "AudioToolbox"
 
 /// <summary>
 /// What a call of the system came to when it did not succeed.
@@ -122,29 +123,29 @@ type Watch =
 /// </summary>
 /// <remarks>
 /// The real record is made by `System.real` over `DllImport`; a test makes another that answers what it is told and
-/// calls the delegates itself, from a thread of its own. A handle is the system's instance of the output unit, a plain number here.
+/// calls the delegates itself, from a thread of its own. A handle is the system's reference to the queue or to a buffer of it, a plain number here. The two calls made for every buffer answer numbers in a struct, since a result would be an allocation.
 /// </remarks>
 [<NoEquality; NoComparison>]
 type SystemCalls =
     {
         /// Reads the default output device's properties.
         Read: unit -> Result<DeviceReading, Failure>
-        /// Makes an instance of the default output unit.
-        New: unit -> Result<nativeint, Failure>
-        /// Sets the client format of the unit: float32, interleaved, at the rate in hertz and with the channels.
-        SetFormat: nativeint -> float -> int -> Result<unit, Failure>
-        /// Sets the render callback of the unit.
-        SetCallback: nativeint -> RenderCallback -> Result<unit, Failure>
-        /// Initialises the unit.
-        Initialise: nativeint -> Result<unit, Failure>
-        /// Starts the unit: the callback is called from then on, on a thread of the system's.
+        /// Makes an output queue on the default output device for float32, interleaved, at the rate in hertz and with the channels, that gives each buffer back to the function when it has played it.
+        New: float -> int -> BufferReturned -> Result<nativeint, Failure>
+        /// Makes a buffer of a number of bytes for a queue; it lives as long as the queue.
+        Allocate: nativeint -> int -> Result<nativeint, Failure>
+        /// Hands a buffer to a queue, to be played after the last one handed over, or no sooner than a sample time of the queue when one is given that is a number: the status, and the sample time it begins at.
+        Enqueue: nativeint -> nativeint -> float -> struct (int * float)
+        /// The sample time of the queue that is heard now: the status, and the time.
+        Now: nativeint -> struct (int * float)
+        /// Starts the queue: buffers are played and given back from then on, on a thread of the system's.
         Start: nativeint -> Result<unit, Failure>
-        /// Stops the unit.
+        /// Stops the queue at once and drops what it holds.
         Stop: nativeint -> Result<unit, Failure>
-        /// Uninitialises the unit.
-        Uninitialise: nativeint -> Result<unit, Failure>
-        /// Disposes the instance.
+        /// Disposes the queue and its buffers.
         Dispose: nativeint -> Result<unit, Failure>
+        /// The means to run a thread that makes sound ahead of ordinary ones, for the milliseconds of sound it makes in a turn.
+        Urgency: float -> Urgency
         /// Adds a listener on a property.
         Listen: Watch -> PropertyListener -> Result<unit, Failure>
         /// Removes a listener from a property.

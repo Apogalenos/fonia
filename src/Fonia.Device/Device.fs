@@ -11,7 +11,7 @@ open Fonia.Output
 /// thread of its own; a push device calls it from the write loop the backend runs inside its start. The source fills
 /// the span from index zero and says how many frames it wrote; a device pads the rest with silence, so a source that
 /// has less than was asked for needs no special case. A source allocates nothing, takes no lock and blocks on
-/// nothing (ADR-0004 rule 2). The span it lends holds the granted channels of each frame, interleaved, and the source says how many
+/// nothing (ADR-0004 rule 2), but that a device that plays ahead may be made to wait while it has sound to spare (ADR-0023 rule 4). The span it lends holds the granted channels of each frame, interleaved, and the source says how many
 /// whole frames it wrote; the format function runs after it (ADR-0016 rule 3).
 /// </remarks>
 type IFrameSource =
@@ -118,6 +118,14 @@ type IDevice =
     /// <returns>The events; each is delivered once.</returns>
     /// <remarks>The one stateful read of the port: what it returns it forgets. The cell behind it is the backend's, at the effect boundary.</remarks>
     abstract TakeEvents: unit -> DeviceEvent list
+    /// <summary>What the device holds of the sound it was handed, now.</summary>
+    /// <returns>That it plays as it asks, or what has been heard, what waits, how long it lasts and how often it ran out.</returns>
+    /// <remarks>Read from any thread; it allocates nothing and waits for nothing.</remarks>
+    abstract Ahead: unit -> Ahead
+    /// <summary>The means of the device's platform to run a thread that makes sound for it ahead of ordinary threads.</summary>
+    /// <param name="frames">The frames the thread makes in a turn, at the granted rate.</param>
+    /// <returns>The means, for one thread; one that does nothing where the platform has none.</returns>
+    abstract Urgency: frames: int -> Urgency
     /// <summary>What the system reports of the latency of this device now.</summary>
     /// <returns>The latency; never reported while the device waits for a gesture.</returns>
     abstract Latency: unit -> LatencyAnswer

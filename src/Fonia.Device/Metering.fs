@@ -20,7 +20,7 @@ type ChannelLevel =
     }
 
 /// <summary>
-/// The levels of an output's channels over the last fifty milliseconds handed to its device.
+/// The levels of an output's channels over the last fifty milliseconds heard; on a device that asks for sound only as it plays it, the last handed to it.
 /// </summary>
 type OutputLevels =
     {
@@ -62,6 +62,8 @@ module Metering =
 
     let private windowCells = 5
 
+    let private longestLag = slots - 2 * windowCells
+
     /// <summary>
     /// The decibels of full scale of a magnitude, never below the floor.
     /// </summary>
@@ -95,14 +97,17 @@ module Metering =
     /// <summary>
     /// The levels over the last published cells, read again when the writer came round to one of them meanwhile.
     /// </summary>
+    /// <param name="queued">Reads the frames handed to the device and not yet heard.</param>
     /// <param name="cells">The cells.</param>
     /// <returns>The levels; the floor before the first cell.</returns>
     /// <remarks>
+    /// The window ends at what is heard now, held to the newest cells the slots can keep.
     /// The writer writes the slot of a cell only after the count has reached that cell, so a count still below the oldest cell read plus the number of slots proves that no slot read was being written.
     /// </remarks>
     [<TailCall>]
-    let rec private read cells =
-        let published = Volatile.Read(&cells.Published.contents)
+    let rec private read queued cells =
+        let handed = Volatile.Read(&cells.Published.contents)
+        let published = max 0L (handed - int64 (min longestLag (queued () / cells.CellFrames)))
         let oldest = max 0L (published - int64 windowCells)
         let count = int (published - oldest)
         let slot index = int (index % int64 slots) * cells.Channels
@@ -125,7 +130,7 @@ module Metering =
         | true ->
             { ChannelLevels = levels
               EndFrame = endOf cells published }
-        | false -> read cells
+        | false -> read queued cells
 
     /// <summary>
     /// A port that plays as the one given and measures the frames handed to it.
@@ -133,7 +138,7 @@ module Metering =
     /// <param name="device">The port whose frames are measured, at the point where they have the device's own channels.</param>
     /// <returns>The port to start, and the function that reads the levels from any thread.</returns>
     /// <remarks>
-    /// The observer changes no sample and its source allocates nothing, takes no lock and waits for nothing. A reading is the last five whole cells of ten milliseconds, so it follows the stream by at most ten milliseconds. It reads the floor on every channel while the port's state is not Started: before the start, after the stop or the close, and while the device is gone, interrupted, waiting for a gesture or faulted. The reader takes no clock, so a device that stops asking while it still says it is started keeps the last reading. Start the returned port once.
+    /// The observer changes no sample and its source allocates nothing, takes no lock and waits for nothing. A reading is the last five whole cells of ten milliseconds, so it follows the stream by at most ten milliseconds; on a device that plays ahead the five are those heard now, not those handed over last. It reads the floor on every channel while the port's state is not Started: before the start, after the stop or the close, and while the device is gone, interrupted, waiting for a gesture or faulted. The reader takes no clock, so a device that stops asking while it still says it is started keeps the last reading. Start the returned port once.
     /// </remarks>
     let observed (device: IDevice) =
         let channels = device.Granted.GrantedChannels
@@ -145,9 +150,14 @@ module Metering =
               Squares = Array.zeroCreate (slots * channels)
               Published = ref 0L }
 
+        let queued () =
+            match device.Ahead() with
+            | PlaysAsAsked -> 0
+            | PlaysAhead(_, waiting, _, _) -> waiting
+
         let levels () =
             match device.State() with
-            | Started -> read cells
+            | Started -> read queued cells
             | Stopped
             | Gone
             | WaitingForGesture
@@ -214,6 +224,13 @@ module Metering =
             /// <summary>The events of the port behind.</summary>
             /// <returns>The events.</returns>
             member _.TakeEvents() = device.TakeEvents()
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = device.Ahead()
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency frames = device.Urgency frames
             /// <summary>The latency of the port behind.</summary>
             /// <returns>The answer.</returns>
             member _.Latency() = device.Latency() },

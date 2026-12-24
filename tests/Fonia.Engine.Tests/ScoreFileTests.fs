@@ -25,6 +25,7 @@ let private grantFor channels encoding dither =
             AskedChannels = ChannelsOf channels
             AskedEncoding = EncodingOf encoding
             AskedDither = dither
+            AskedAhead = AheadAutomatic
             SpecificationSeed = 0x5EEDUL
         }
 

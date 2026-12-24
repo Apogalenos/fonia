@@ -84,3 +84,5 @@ src/Fonia.Ui.FuncUI/Attributes.fs 5 the sound parameters of the attribute functi
 tests/Fonia.Ui.Tests/FuncUITests.fs 1 the folder walked upwards, which Path.Combine's overloads do not settle
 tests/Fonia.Ui.Tests/SampleTests.fs 3 the folder walked upwards, the folder and the name of the project builder, which Path.Combine and String overloads do not settle
 src/Fonia.Device/Metering.fs 1 the port that is observed, an interface whose members are called before anything settles its type
+src/Fonia.Instruments/Numbers.fs 2 the two factors of a product of vectors of either precision: an operator of the generic Vector256 is not found before the type of its operands is known
+src/Fonia.Device/PatientSource.fs 1 byref-like span: the block lent by the device (nothing before the call can settle a span type)

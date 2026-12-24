@@ -30,6 +30,7 @@
     <Compile Include="FakeAlsa.fs" />
     <Compile Include="AlsaTests.fs" />
     <Compile Include="AlsaEventsTests.fs" />
+    <Compile Include="AheadTests.fs" />
     <Compile Include="LinuxSelectorTests.fs" />
     <Compile Include="LinuxFaultTests.fs" />
     <Compile Include="DescriptionTests.fs" />

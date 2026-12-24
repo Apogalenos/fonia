@@ -151,6 +151,7 @@ let make script =
                     match holds () with
                     | true -> script.LatencyAnswer
                     | false -> Ok StreamReleased
+            Urgency = Urgency.none
         }
 
     let serve =

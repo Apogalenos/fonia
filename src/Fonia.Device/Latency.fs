@@ -3,11 +3,15 @@ namespace Fonia.Device
 /// <summary>
 /// What a figure of latency covers.
 /// </summary>
+/// <remarks>
+/// Queue: the frames handed to the system ahead of time that wait before those the other figures cover.
+/// </remarks>
 type Covers =
     | Buffer
     | Device
     | SafetyOffset
     | Stream
+    | Queue
 
 /// <summary>
 /// An amount of time as the system gives it: in frames, or in seconds.

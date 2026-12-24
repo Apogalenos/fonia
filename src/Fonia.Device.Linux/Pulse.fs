@@ -1,5 +1,6 @@
 namespace Fonia.Device.Linux
 
+open System.Diagnostics
 open System.Threading
 open Fonia.Device
 open Fonia.Output
@@ -184,11 +185,21 @@ module Pulse =
             | Lost _
             | Closed -> false
 
+        let telling = ref ValueNone
+
         let release connection stream =
+            telling.Value |> ValueOption.iter (fun told -> AheadCells.stopped told.Told (Stopwatch.GetTimestamp()))
+
             calls.ClosePlayback connection stream.Stream
             |> Result.mapError (fun failure ->
                 push (StopRefused failure)
                 failure)
+
+        let ranOut () =
+            match Volatile.Read(&phase.contents), telling.Value with
+            | Playing _, ValueSome told -> AheadCells.ranOut told.Told
+            | Playing _, ValueNone
+            | (Idle | Starting | Suspended _ | Stopping | Broken _ | Lost _ | Closed), _ -> ()
 
         let onEvent event =
             push event
@@ -202,7 +213,7 @@ module Pulse =
             | StreamMoved _ -> happen DefaultOutputChanged
             | StreamSuspended -> suspend ()
             | StreamResumed -> resume ()
-            | StreamUnderflow
+            | StreamUnderflow -> ranOut ()
             | StartRefused _
             | StopRefused _ -> ()
 
@@ -235,6 +246,9 @@ module Pulse =
                         StreamChannels = granted.GrantedChannels
                         StreamBuffer = Buffering.ask granted.GrantedRate granted.GrantedChannels buffering
                     }
+
+                let handing = Handing.forBuffer granted.GrantedRate granted.GrantedChannels ask.StreamBuffer
+                telling.Value <- handing
 
                 let matches stream =
                     stream.SpecRate = ask.StreamRate && stream.SpecChannels = ask.StreamChannels
@@ -272,7 +286,16 @@ module Pulse =
                         match swap before Starting with
                         | false -> Error AlreadyStarted
                         | true ->
-                            let pull = Pull.guarded halted silence { PulledSource = source; PulledChannels = granted.GrantedChannels; PulledUnderruns = underruns }
+                            handing |> ValueOption.iter (fun told -> AheadCells.starting told.Told)
+
+                            let pulled = { PulledSource = source; PulledChannels = granted.GrantedChannels; PulledUnderruns = underruns }
+
+                            let told =
+                                match handing with
+                                | ValueNone -> pulled
+                                | ValueSome told -> { pulled with PulledSource = Handing.telling told pulled }
+
+                            let pull = Pull.guarded halted silence told
 
                             match calls.OpenPlayback connection ask pull with
                             | Error { Outcome = Returned status } when PulseStatus.meansFormatRefused status ->
@@ -292,7 +315,9 @@ module Pulse =
                                 release connection stream |> ignore
                                 swap Starting Idle |> ignore
                                 Error(FormatRefused granted)
-                            | Ok stream -> settle stream
+                            | Ok stream ->
+                                handing |> ValueOption.iter (fun told -> Volatile.Write(&told.Kept.contents, stream.StreamGranted.TargetLength / (4 * granted.GrantedChannels)))
+                                settle stream
 
                 let stop () =
                     match Volatile.Read(&phase.contents) with
@@ -413,6 +438,16 @@ module Pulse =
                                 /// <summary>Takes what happened to the device since the last call, oldest first.</summary>
                                 /// <returns>The events, each once.</returns>
                                 member _.TakeEvents() = Mailbox.takeAll happenings
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() =
+                                    match handing with
+                                    | ValueNone -> PlaysAsAsked
+                                    | ValueSome told -> AheadCells.read told.Told (Stopwatch.GetTimestamp())
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency _ = calls.Urgency
                                 /// <summary>Asks the server for the latency of the stream that plays.</summary>
                                 /// <returns>The latency the server reports, not yet known, or not reported.</returns>
                                 member _.Latency() = latency () }

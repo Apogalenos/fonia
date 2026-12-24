@@ -145,7 +145,7 @@ module CoreAudioDescription =
           Delay =
             rate
             |> Option.bind (fun hertz ->
-                match Offer.latency reading with
+                match Offer.latency 0 reading with
                 | LatencyReported latency ->
                     let frames = Latency.frames hertz latency
 

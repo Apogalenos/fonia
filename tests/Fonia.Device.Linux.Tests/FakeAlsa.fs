@@ -3,6 +3,7 @@ module Fonia.Device.Linux.Tests.FakeAlsa
 open System
 open System.Runtime.InteropServices
 open System.Threading
+open Fonia.Device
 open Fonia.Device.Linux
 
 /// <summary>
@@ -54,6 +55,8 @@ type FakeAlsa =
         Heard: unit -> float32[]
         /// The asks of every opening, oldest first.
         Asks: unit -> AlsaAsk list
+        /// The threads that run ahead of others now.
+        Raised: unit -> int
     }
 
 let capabilities =
@@ -98,6 +101,7 @@ let makeAlsa script =
     let asks = ref []
     let channels = ref 2
     let writes = ref 0
+    let raised = ref 0
 
     let note text =
         lock gate (fun () -> log.Value <- text :: log.Value)
@@ -170,6 +174,13 @@ let makeAlsa script =
                 fun _ ->
                     note "close"
                     script.CloseAnswer
+            Urgency =
+                { Urgency.none with
+                    Raise =
+                        fun () ->
+                            Interlocked.Increment(&raised.contents) |> ignore
+                            true
+                    Lower = fun () -> Interlocked.Decrement(&raised.contents) |> ignore }
         }
 
     {
@@ -177,4 +188,5 @@ let makeAlsa script =
         Log = fun () -> lock gate (fun () -> List.rev log.Value)
         Heard = fun () -> lock gate (fun () -> heard.ToArray())
         Asks = fun () -> lock gate (fun () -> List.rev asks.Value)
+        Raised = fun () -> Volatile.Read(&raised.contents)
     }

@@ -9,14 +9,12 @@ open Fonia.Device.CoreAudio.Tests.FakeSystem
 let private calls =
     [
         ReadDefaultOutput, "AudioObjectGetPropertyData", "CoreAudio"
-        NewUnit, "AudioComponentInstanceNew", "AudioToolbox"
-        SetClientFormat, "AudioUnitSetProperty(StreamFormat)", "AudioToolbox"
-        SetRenderCallback, "AudioUnitSetProperty(SetRenderCallback)", "AudioToolbox"
-        InitialiseUnit, "AudioUnitInitialize", "AudioToolbox"
-        StartUnit, "AudioOutputUnitStart", "AudioToolbox"
-        StopUnit, "AudioOutputUnitStop", "AudioToolbox"
-        UninitialiseUnit, "AudioUnitUninitialize", "AudioToolbox"
-        DisposeUnit, "AudioComponentInstanceDispose", "AudioToolbox"
+        NewQueue, "AudioQueueNewOutput", "AudioToolbox"
+        AllocateBuffer, "AudioQueueAllocateBuffer", "AudioToolbox"
+        EnqueueBuffer, "AudioQueueEnqueueBufferWithParameters", "AudioToolbox"
+        StartQueue, "AudioQueueStart", "AudioToolbox"
+        StopQueue, "AudioQueueStop", "AudioToolbox"
+        DisposeQueue, "AudioQueueDispose", "AudioToolbox"
         AddListener, "AudioObjectAddPropertyListener", "CoreAudio"
         RemoveListener, "AudioObjectRemovePropertyListener", "CoreAudio"
     ]
@@ -37,8 +35,8 @@ let ``each call names the function of the system and the framework it goes throu
 /// </summary>
 [<Fact>]
 let ``every status of the headers comes to its fault from every call`` () =
-    let lost = [ BadObject; BadDevice; BadStream; HardwareNotRunning; HardwareNotReady ]
-    let format = [ FormatNotSupported; UnsupportedDeviceFormat ]
+    let lost = [ BadObject; BadDevice; BadStream; HardwareNotRunning; HardwareNotReady; InvalidQueueDevice; QueueInvalidated ]
+    let format = [ FormatNotSupported; UnsupportedDeviceFormat; UnsupportedDataFormat ]
 
     for call, name, _ in calls do
         for code, status in StatusTests.fromHeaders do
@@ -56,20 +54,20 @@ let ``every status of the headers comes to its fault from every call`` () =
 [<Fact>]
 let ``an unnamed status keeps its number and an absent framework is absent by name`` () =
     same
-        (SystemRefused { Call = "AudioOutputUnitStart"; Code = 77 })
-        (CoreAudioDevice.faultOf granted { FailedCall = StartUnit; Outcome = Returned(Unrecognised 77) })
+        (SystemRefused { Call = "AudioQueueStart"; Code = 77 })
+        (CoreAudioDevice.faultOf granted { FailedCall = StartQueue; Outcome = Returned(Unrecognised 77) })
 
     same (SystemAbsent "CoreAudio") (CoreAudioDevice.faultOf granted { FailedCall = ReadDefaultOutput; Outcome = FrameworkAbsent })
-    same (SystemAbsent "AudioToolbox") (CoreAudioDevice.faultOf granted { FailedCall = NewUnit; Outcome = FrameworkAbsent })
+    same (SystemAbsent "AudioToolbox") (CoreAudioDevice.faultOf granted { FailedCall = NewQueue; Outcome = FrameworkAbsent })
 
 /// <summary>
 /// A device that could not be opened comes to a fault of the port too.
 /// </summary>
 [<Fact>]
 let ``a device that could not be opened comes to the fault of the port`` () =
-    let failure = { FailedCall = InitialiseUnit; Outcome = Returned FailedInitialisation }
+    let failure = { FailedCall = AllocateBuffer; Outcome = Returned MemoryFull }
     same (FormatRefused granted) (CoreAudioDevice.faultOfOpening (ClientFormatRefused granted))
-    same (SystemRefused { Call = "AudioUnitInitialize"; Code = -10875 }) (CoreAudioDevice.faultOfOpening (SystemFailed failure))
+    same (SystemRefused { Call = "AudioQueueAllocateBuffer"; Code = -108 }) (CoreAudioDevice.faultOfOpening (SystemFailed failure))
     same DeviceGone (CoreAudioDevice.faultOfOpening (SystemFailed { FailedCall = ReadDefaultOutput; Outcome = Returned BadObject }))
     same DeviceGone (CoreAudioDevice.faultOfOpening DeviceWithoutOutput)
 
@@ -78,8 +76,8 @@ let ``a device that could not be opened comes to the fault of the port`` () =
 /// </summary>
 [<Fact>]
 let ``a call that fails while opening is refused with its call and number`` () =
-    let fake = make [ "Initialise", Returned FailedInitialisation ] builtIn
+    let fake = make [ "Allocate 2048", Returned MemoryFull ] builtIn
 
     match CoreAudioDevice.openWith fake.Calls automatic with
-    | Error fault -> same (SystemRefused { Call = "AudioUnitInitialize"; Code = -10875 }) (CoreAudioDevice.faultOfOpening fault)
+    | Error fault -> same (SystemRefused { Call = "AudioQueueAllocateBuffer"; Code = -108 }) (CoreAudioDevice.faultOfOpening fault)
     | Ok _ -> Assert.Fail "the device opened"

@@ -215,6 +215,8 @@ type SystemCalls =
         DisconnectServer: Connection -> Result<unit, Failure>
         /// Reads the latency of a stream, but only while the function it is given says the device still holds that stream: the answer is made under the main loop's lock, where no release can run, so the stream is never read after it was freed.
         ReadStreamLatency: Connection -> OpenedStream -> (unit -> bool) -> Result<LatencyReading, Failure>
+        /// The means to run the calling thread ahead of ordinary ones.
+        Urgency: Urgency
     }
 
 module DeviceEvent =

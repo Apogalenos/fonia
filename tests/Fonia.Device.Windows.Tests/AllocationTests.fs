@@ -46,6 +46,8 @@ let contextOf wait padding memory source phase =
         WaitMilliseconds = 20
         SilentWaitLimit = Int32.MaxValue
         Post = ignore
+        Handing = ValueNone
+        BeyondFrames = 0
     }
 
 /// <summary>

@@ -71,7 +71,7 @@ type PlacedBackend =
 
 module Backends =
     /// <summary>
-    /// The backend of macOS: Core Audio's default output unit, with one channel spread to every channel of the device.
+    /// The backend of macOS: an audio queue on the default output, with one channel spread to every channel of the device.
     /// </summary>
     /// <param name="level">The factor every sample is multiplied by; one for a user's own play.</param>
     /// <returns>The backend.</returns>
@@ -109,12 +109,12 @@ module Backends =
     /// <param name="level">The factor every sample is multiplied by; one for a user's own play.</param>
     /// <returns>The backend.</returns>
     /// <remarks>
-    /// ALSA is asked for its `default` device; the server is asked for its own buffering. The device keeps no count of the frames it took, so the spread counts the frames the source gave. Releasing closes whichever interface answered.
+    /// ALSA is asked for its `default` device; either is asked to hold as much sound ahead as the request says, and its own buffering when it says nothing. The device keeps no count of the frames it took, so the spread counts the frames the source gave. Releasing closes whichever interface answered.
     /// </remarks>
     let linuxOver pulse alsa preferred level =
         { Open =
             fun request ->
-                Fonia.Device.Linux.Linux.openDevice pulse alsa "default" preferred Fonia.Device.Linux.ServerDefault request
+                Fonia.Device.Linux.Linux.openDevice pulse alsa "default" preferred (Fonia.Device.Linux.Buffering.ofRequest request.AskedAhead) request
                 |> Result.mapError LinuxRefused
                 |> Result.map (fun opened ->
                     let observed, levels = Metering.observed (Fonia.Device.Linux.Linux.port opened)
@@ -147,7 +147,7 @@ module Backends =
     let linuxPlacedOver pulse alsa preferred =
         { OpenPlaced =
             fun request ->
-                Fonia.Device.Linux.Linux.openDevice pulse alsa "default" preferred Fonia.Device.Linux.ServerDefault request
+                Fonia.Device.Linux.Linux.openDevice pulse alsa "default" preferred (Fonia.Device.Linux.Buffering.ofRequest request.AskedAhead) request
                 |> Result.mapError LinuxRefused
                 |> Result.map (fun opened ->
                     { Channels = Fonia.Device.Linux.Linux.port opened

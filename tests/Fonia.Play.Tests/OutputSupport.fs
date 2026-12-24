@@ -115,6 +115,13 @@ let drivenDevice () =
             /// <returns>None.</returns>
             member _.TakeEvents() = []
 
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = PlaysAsAsked
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency _ = Urgency.none
             /// <summary>The driven device reports no latency.</summary>
             /// <returns>LatencyNotReported.</returns>
             member _.Latency() = LatencyNotReported }

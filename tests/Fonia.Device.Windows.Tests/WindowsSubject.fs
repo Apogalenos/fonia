@@ -175,6 +175,13 @@ let subject =
                                 /// <summary>The backend's events of the port.</summary>
                                 /// <returns>The events, oldest first.</returns>
                                 member _.TakeEvents() = opened.Device.TakeEvents()
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = opened.Device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = opened.Device.Urgency frames
                                 /// <summary>The backend's latency.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = opened.Device.Latency() }

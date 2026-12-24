@@ -37,6 +37,27 @@ let fromHeaders =
         -50, ParameterError
         -108, MemoryFull
         -4, Unimplemented
+        -66687, InvalidBuffer
+        -66686, BufferEmpty
+        -66685, DisposalPending
+        -66684, InvalidQueueProperty
+        -66683, InvalidQueuePropertySize
+        -66682, InvalidQueueParameter
+        -66681, CannotStart
+        -66680, InvalidQueueDevice
+        -66679, BufferInQueue
+        -66678, InvalidRunState
+        -66677, InvalidQueueType
+        -66676, QueuePermissions
+        -66675, InvalidQueuePropertyValue
+        -66674, PrimeTimedOut
+        -66673, CodecNotFound
+        -66672, InvalidCodecAccess
+        -66671, QueueInvalidated
+        -66666, BufferEnqueuedTwice
+        -66665, CannotStartYet
+        -66632, EnqueueDuringReset
+        0x666D743F, UnsupportedDataFormat
     ]
 
 /// <summary>
@@ -82,8 +103,8 @@ let ``no two statuses of the table are the same case`` () =
 /// </summary>
 [<Fact>]
 let ``the statuses that mean a lost device and a refused format are the ones named`` () =
-    let lost = [ BadObject; BadDevice; BadStream; HardwareNotRunning; HardwareNotReady ]
-    let format = [ FormatNotSupported; UnsupportedDeviceFormat ]
+    let lost = [ BadObject; BadDevice; BadStream; HardwareNotRunning; HardwareNotReady; InvalidQueueDevice; QueueInvalidated ]
+    let format = [ FormatNotSupported; UnsupportedDeviceFormat; UnsupportedDataFormat ]
 
     for _, status in fromHeaders do
         same (List.contains status lost) (Status.meansDeviceLost status)

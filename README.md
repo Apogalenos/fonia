@@ -51,7 +51,7 @@ dotnet add package Fonia.Ui.FuncUI --prerelease
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-beta.2" />
+<PackageReference Include="Fonia" Version="1.0.0-beta.3" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
@@ -268,9 +268,9 @@ var hall = Audio.play(Reverb.hall(Reverb.small, Strength.strong(SystemSound.alar
 
 ## Instruments
 
-`Fonia.Instruments` brings two banks of instruments, ready to play: eleven acoustic and electric ones, and twenty-seven
-synths. Every note is computed as you ask for it, from strings, wood, air and circuits, so there are no recordings to
-ship and each instrument answers to how hard you play it.
+`Fonia.Instruments` brings instruments that are ready to play: twelve acoustic and electric ones, three drums, and
+twenty-seven synths. Every note is computed as you ask for it, from strings, wood, air and circuits, so there are no
+recordings to ship and each instrument answers to how hard you play it.
 
 An instrument's note is an ordinary sound: play it, or send it through any of Fonia's effects. `Instrument.phrase`
 takes several notes, each with its time, and the two grand pianos have a sustaining pedal.
@@ -333,9 +333,21 @@ var snare = Audio.play(InstrumentModule.hit(Synths.snare));
 | Marimba | `Acoustic.marimba` |
 | Nylon Guitar | `Acoustic.acousticGuitarNylon` |
 | Steel Guitar | `Acoustic.acousticGuitarSteel` |
+| Electric Bass, fingered | `Acoustic.electricBassFinger` |
 | Cello | `Acoustic.cello` |
 | Clarinet | `Acoustic.clarinet` |
 | Flute | `Acoustic.flute` |
+
+</details>
+
+<details open>
+<summary><b>Drums</b></summary>
+
+| Drum | Name |
+|---|---|
+| Bass Drum | `Drums.bassDrum` |
+| Snare | `Drums.snare` |
+| Closed Hi-Hat | `Drums.closedHiHat` |
 
 </details>
 
@@ -827,7 +839,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-beta.2" />
+    <PackageReference Include="Fonia" Version="1.0.0-beta.3" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />

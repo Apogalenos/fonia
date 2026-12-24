@@ -1,6 +1,7 @@
 namespace Fonia.Device.Linux
 
 open System
+open System.Diagnostics
 open System.Runtime.InteropServices
 open Microsoft.FSharp.NativeInterop
 open System.Threading
@@ -122,6 +123,11 @@ module Alsa =
                     BufferAsked = buffer
                 }
 
+            let handing =
+                match buffer with
+                | None -> ValueNone
+                | Some _ -> ValueSome(AheadCells.make granted.GrantedRate)
+
             let swap before after =
                 obj.ReferenceEquals(Interlocked.CompareExchange(&phase.contents, after, before), before)
 
@@ -203,13 +209,28 @@ module Alsa =
 
                             match suspended with
                             | true -> resume ()
-                            | false -> ()
+                            | false -> handing |> ValueOption.iter AheadCells.ranOut
 
                             writeFrom pcm block frames written
                         | Some unrecovered -> Failed unrecovered
                     | GiveUp -> Failed status
 
+            let tell opened given frames left =
+                match handing with
+                | ValueNone -> ()
+                | ValueSome cells ->
+                    let now = Stopwatch.GetTimestamp()
+                    AheadCells.handed cells given frames
+
+                    match AheadCells.read cells now with
+                    | PlaysAhead(_, queued, Int32.MaxValue, _) when queued < opened.BufferGiven - opened.PeriodGiven -> ()
+                    | PlaysAsAsked
+                    | PlaysAhead _ when left < 0 -> ()
+                    | PlaysAsAsked
+                    | PlaysAhead _ -> AheadCells.lasts cells now left
+
             let finish running =
+                handing |> ValueOption.iter (fun cells -> AheadCells.stopped cells (Stopwatch.GetTimestamp()))
                 Volatile.Write(&running.Pumped.Ending.contents, true)
                 running.Work.Wait()
 
@@ -269,20 +290,28 @@ module Alsa =
                                 | true -> ()
                                 | false ->
                                     let frames = opened.PeriodGiven
-                                    pull.Fill(Span<float32>(block, frames * channels)) |> ignore
+                                    let given = pull.Fill(Span<float32>(block, frames * channels))
 
                                     match writeFrom opened.Pcm loop.Block frames 0 with
                                     | Whole ->
-                                        Volatile.Write(&delay.contents, calls.Delay opened.Pcm)
+                                        let left = calls.Delay opened.Pcm
+                                        Volatile.Write(&delay.contents, left)
+                                        tell opened given frames left
                                         pump ()
                                     | Failed status ->
                                         push (PcmLost status)
                                         markLost ()
 
-                            let work = new Task<unit>(Func<unit>(pump), TaskCreationOptions.LongRunning)
+                            let urged () =
+                                let hurry = Urgency.enter calls.Urgency
+                                pump ()
+                                Urgency.leave calls.Urgency hurry
+
+                            let work = new Task<unit>(Func<unit>(urged), TaskCreationOptions.LongRunning)
                             let running = { Pumped = loop; Work = work }
 
                             Volatile.Write(&delay.contents, Latencies.noDelayYet)
+                            handing |> ValueOption.iter AheadCells.starting
 
                             match swap Starting (Playing running) with
                             | true ->
@@ -385,6 +414,16 @@ module Alsa =
                             /// <summary>Takes what happened to the device since the last call, oldest first.</summary>
                             /// <returns>The events, each once.</returns>
                             member _.TakeEvents() = Mailbox.takeAll happenings
+                            /// <summary>What the device holds of the sound it was handed.</summary>
+                            /// <returns>The reading.</returns>
+                            member _.Ahead() =
+                                match handing with
+                                | ValueNone -> PlaysAsAsked
+                                | ValueSome cells -> AheadCells.read cells (Stopwatch.GetTimestamp())
+                            /// <summary>The platform's means to run a thread ahead of others.</summary>
+                            /// <param name="frames">The frames of a turn.</param>
+                            /// <returns>The means.</returns>
+                            member _.Urgency _ = calls.Urgency
                             /// <summary>The delay the loop read after the last period it wrote.</summary>
                             /// <returns>The latency, not yet known before the first period was written, or not reported.</returns>
                             member _.Latency() = latency () }

@@ -380,6 +380,13 @@ let deviceWrapping (device: IDevice) wrap =
         /// <summary>Its events.</summary>
         /// <returns>The events.</returns>
         member _.TakeEvents() = device.TakeEvents()
+        /// <summary>What the device holds of the sound it was handed.</summary>
+        /// <returns>The reading.</returns>
+        member _.Ahead() = device.Ahead()
+        /// <summary>The platform's means to run a thread ahead of others.</summary>
+        /// <param name="frames">The frames of a turn.</param>
+        /// <returns>The means.</returns>
+        member _.Urgency frames = device.Urgency frames
         /// <summary>Its latency.</summary>
         /// <returns>The answer.</returns>
         member _.Latency() = device.Latency() }
@@ -428,6 +435,13 @@ let drivenStereoDevice () =
             /// <returns>An empty list.</returns>
             member _.TakeEvents() = []
 
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = PlaysAsAsked
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency _ = Urgency.none
             /// <summary>The latency: not reported.</summary>
             /// <returns>That it is not reported.</returns>
             member _.Latency() = LatencyNotReported }

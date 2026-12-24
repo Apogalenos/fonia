@@ -103,17 +103,19 @@ let declaredFigures subject =
 /// The figure a system that reports one thing in one unit says for the contract's plans, and the frames it comes to at 48 000 hertz as worked by hand.
 /// </summary>
 /// <param name="reported">What is reported and in which unit.</param>
-/// <returns>The figure, and its frames: a buffer of 512 frames or 0.01 seconds (480 frames), a device of 16 frames or 0.003 seconds (144), a safety offset of 93 frames or 0.002 seconds (96), a stream of 700 frames or 0.005 seconds (240).</returns>
+/// <returns>The figure, and its frames: a buffer of 512 frames or 0.01 seconds (480 frames), a device of 16 frames or 0.003 seconds (144), a safety offset of 93 frames or 0.002 seconds (96), a stream of 700 frames or 0.005 seconds (240), a queue of 2000 frames or 0.05 seconds (2400).</returns>
 let private figureOf reported =
     match reported with
     | ReportedInFrames Buffer -> { Covers = Buffer; Amount = InFrames 512 }, 512
     | ReportedInFrames Device -> { Covers = Device; Amount = InFrames 16 }, 16
     | ReportedInFrames SafetyOffset -> { Covers = SafetyOffset; Amount = InFrames 93 }, 93
     | ReportedInFrames Stream -> { Covers = Stream; Amount = InFrames 700 }, 700
+    | ReportedInFrames Queue -> { Covers = Queue; Amount = InFrames 2000 }, 2000
     | ReportedInSeconds Buffer -> { Covers = Buffer; Amount = InSeconds 0.01 }, 480
     | ReportedInSeconds Device -> { Covers = Device; Amount = InSeconds 0.003 }, 144
     | ReportedInSeconds SafetyOffset -> { Covers = SafetyOffset; Amount = InSeconds 0.002 }, 96
     | ReportedInSeconds Stream -> { Covers = Stream; Amount = InSeconds 0.005 }, 240
+    | ReportedInSeconds Queue -> { Covers = Queue; Amount = InSeconds 0.05 }, 2400
 
 /// <summary>
 /// Whether a figure is positive and finite in its own unit.

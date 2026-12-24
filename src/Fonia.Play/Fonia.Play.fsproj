@@ -23,6 +23,7 @@
     <Compile Include="ReplaySource.fs" />
     <Compile Include="Backend.fs" />
     <Compile Include="Describing.fs" />
+    <Compile Include="Depth.fs" />
     <Compile Include="Playing.fs" />
     <Compile Include="Firing.fs" />
     <Compile Include="Output.fs" />

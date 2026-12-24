@@ -1,5 +1,7 @@
 namespace Fonia.Device.Linux
 
+open Fonia.Device
+
 /// <summary>
 /// The calls the ALSA backend makes of the library, named for the failure that reports them.
 /// </summary>
@@ -105,4 +107,6 @@ type AlsaCalls =
         Drop: nativeint -> Result<unit, AlsaFailure>
         /// Closes the device.
         Close: nativeint -> Result<unit, AlsaFailure>
+        /// The means to run the calling thread ahead of ordinary ones.
+        Urgency: Urgency
     }

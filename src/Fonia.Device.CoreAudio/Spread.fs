@@ -90,6 +90,13 @@ module Spread =
             /// <returns>The events.</returns>
             member _.TakeEvents() = spreading.Behind.TakeEvents()
 
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = spreading.Behind.Ahead()
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency frames = spreading.Behind.Urgency frames
             /// <summary>The inner device's latency.</summary>
             /// <returns>The answer.</returns>
             member _.Latency() = spreading.Behind.Latency() }

@@ -44,7 +44,7 @@ let private failingFor plan channels =
     let format =
         match plan.Acceptance with
         | AcceptsFormat -> []
-        | RefusesFormat -> [ $"SetFormat {plan.Offer.NaturalRate} {channels}", Returned FormatNotSupported ]
+        | RefusesFormat -> [ $"New {plan.Offer.NaturalRate} {channels}", Returned FormatNotSupported ]
 
     let admission =
         match plan.Admission with
@@ -56,7 +56,7 @@ let private failingFor plan channels =
     format @ admission
 
 /// <summary>
-/// The device the contract rules are asked of, over a fake of the seam whose device is the plan's offer: the fake asks the plan's blocks of the callback on the caller's thread while Start runs, and records what the callback left.
+/// The device the contract rules are asked of, over a fake of the seam whose device is the plan's offer: the fake gives back a buffer for each of the plan's blocks on the caller's thread while Start runs, and records what it is handed again.
 /// </summary>
 /// <param name="plan">What the system does in this run.</param>
 /// <param name="request">What is asked of the device.</param>
@@ -76,7 +76,7 @@ let private openOver plan request =
     match List.tryFind (fun frames -> frames < 0) plan.Blocks with
     | Some frames -> Error(BlockLengthNegative frames)
     | None ->
-        match CoreAudioDevice.openWith fake.Calls request with
+        match openBare fake request with
         | Error fault -> Error(CoreAudioDevice.faultOfOpening fault)
         | Ok opened ->
             let granted = opened.Port.Granted
@@ -84,26 +84,27 @@ let private openOver plan request =
             let width = granted.GrantedChannels
             let room = 3 * 512 + 8
             let data = Marshal.AllocHGlobal(room * width * 4)
-            let list = Marshal.AllocHGlobal 48
-            let flags = Marshal.AllocHGlobal 8
+            let buffer = Marshal.AllocHGlobal 40
 
-            for index in 0..11 do
-                Marshal.WriteInt32(list, index * 4, 0)
+            for index in 0..9 do
+                Marshal.WriteInt32(buffer, index * 4, 0)
 
-            Marshal.WriteInt32(list, 0, 1)
-            Marshal.WriteInt32(list, 8, width)
-            Marshal.WriteInt32(list, 12, room * width * 4)
-            Marshal.WriteIntPtr(list, 16, data)
-            Marshal.WriteInt32(flags, 0, 0)
+            Marshal.WriteIntPtr(buffer, 8, data)
             let callback = fake.Callback()
 
             let ask frames =
-                callback.Invoke(0n, flags, 0n, 0u, uint32 frames, list) |> ignore
+                Marshal.WriteInt32(buffer, 0, frames * width * 4)
+                Marshal.WriteInt32(buffer, 32, 0)
+                callback.Invoke(0n, 7n, buffer)
 
             let hear frames =
                 ask frames
                 let bytes = Array.zeroCreate<byte> (frames * width * 4)
-                Marshal.Copy(data, bytes, 0, bytes.Length)
+
+                match Marshal.ReadInt32(buffer, 32) with
+                | 1 -> Marshal.Copy(data, bytes, 0, bytes.Length)
+                | _ -> ()
+
                 heard.Value <- Array.append heard.Value bytes
 
             let driven =
@@ -156,6 +157,13 @@ let private openOver plan request =
                     /// <summary>The device's events.</summary>
                     /// <returns>The events.</returns>
                     member _.TakeEvents() = opened.Port.TakeEvents()
+                    /// <summary>What the device holds of the sound it was handed.</summary>
+                    /// <returns>The reading.</returns>
+                    member _.Ahead() = opened.Port.Ahead()
+                    /// <summary>The platform's means to run a thread ahead of others.</summary>
+                    /// <param name="frames">The frames of a turn.</param>
+                    /// <returns>The means.</returns>
+                    member _.Urgency frames = opened.Port.Urgency frames
                     /// <summary>The device's latency.</summary>
                     /// <returns>The answer.</returns>
                     member _.Latency() = opened.Port.Latency() }
@@ -174,7 +182,7 @@ let private subject =
         Name = "the macOS backend over its fake seam"
         Period = 512
         Encodings = [ FloatingPoint32 ]
-        Shapes = [ RefusesWithStatus; StopsFaultingSource; ReportsLatencyInFrames; MayReportNothing ]
+        Shapes = [ RefusesStartWith { Call = "AudioQueueStart"; Code = -10851 }; StopsFaultingSource; ReportsLatencyInFrames; MayReportNothing ]
         Open = openOver
     }
 

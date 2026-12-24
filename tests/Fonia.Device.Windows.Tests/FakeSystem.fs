@@ -88,6 +88,8 @@ type Fake =
         AwaitGiven: int -> bool
         /// Sets what entering a thread answers.
         OnEnter: Result<ThreadScope, Failure> -> unit
+        /// The lengths of buffer asked at each initialisation, oldest first, in units of a hundred nanoseconds.
+        Durations: unit -> int64 list
         /// Frees the native memory of the fake.
         Free: unit -> unit
     }
@@ -109,6 +111,7 @@ let make failing bufferFrames reading =
     let giving = ref (fun () -> 0)
     let given = ref []
     let entering = ref None
+    let durations = ref []
     let channels = reading.Mix.Channels
     let memory = Marshal.AllocHGlobal(max 16 (bufferFrames * channels * 4))
 
@@ -164,7 +167,10 @@ let make failing bufferFrames reading =
                     | Error failure -> Error failure
             Activate = fun () -> attempt "Activate" (fun () -> 11n)
             Supports = fun _ _ -> attempt "Supports" ignore
-            Initialise = fun _ _ _ -> attempt "Initialise" ignore
+            Initialise =
+                fun _ _ duration ->
+                    durations.Value <- duration :: durations.Value
+                    attempt "Initialise" ignore
             MakeEvent = fun () -> attempt "MakeEvent" (fun () -> 13n)
             BindEvent = fun _ _ -> attempt "BindEvent" ignore
             BufferFrames = fun _ -> attempt "BufferFrames" (fun () -> bufferFrames)
@@ -207,6 +213,7 @@ let make failing bufferFrames reading =
         Given = fun () -> lock given (fun () -> List.rev given.Value)
         AwaitGiven = fun count -> SpinWait.SpinUntil((fun () -> lock given (fun () -> List.length given.Value) >= count), 5000)
         OnEnter = fun scripted -> entering.Value <- Some scripted
+        Durations = fun () -> List.rev durations.Value
         Free = fun () -> Marshal.FreeHGlobal memory
     }
 

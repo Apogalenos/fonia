@@ -75,15 +75,16 @@ let ``the callback answers silence and does not ask the source when the device i
     same 2 (device.Counts()).Silenced
 
 /// <summary>
-/// Lists of buffers of a shape the backend did not ask for are made silent and never crash it: no list, two buffers, other channels, a buffer smaller than the frames asked for, no data, a size of zero.
+/// Lists of buffers, as a unit of iOS lends them, of a shape the backend did not ask for are made silent and never crash it: no list, two buffers, other channels, a buffer smaller than the frames asked for, no data, a size of zero.
 /// </summary>
 [<Fact>]
 let ``a list of buffers of another shape is made silent and the source is not asked`` () =
-    let fake = make [] builtIn
-    let device = opened fake automatic
+    let shared = Callback.make 2
     let source, calls = counting 1000 2
-    same (Ok()) (device.Port.Start source)
-    same 0 (fake.Callback().Invoke(0n, 0n, 0n, 0u, 64u, 0n))
+    Volatile.Write(&shared.SourceCell.contents, source)
+    Volatile.Write(&shared.PhaseCell.contents, Running)
+    let invoke flags list = Callback.guarded shared (fun _ _ -> ()) flags 64 list
+    same 0 (invoke 0n 0n)
 
     let shapes =
         [
@@ -104,13 +105,39 @@ let ``a list of buffers of another shape is made silent and the source is not as
     for _, damage, silenced in shapes do
         withList 2 64 (fun list data flags ->
             damage list data
-            let status = fake.Callback().Invoke(0n, flags, 0n, 0u, 64u, list)
+            let status = invoke flags list
             same 0 status
             same true ((Marshal.ReadInt32 flags &&& 16) <> 0)
             same (List.replicate silenced 0.0f) (List.ofArray (samplesAt data silenced)))
 
     same 0 (calls ())
-    same 7 (device.Counts()).Silenced
+    same 7 (Callback.counts shared).Silenced
+
+/// <summary>
+/// Buffers of a queue that are not there, have no data or hold less than a frame are left alone and never crash the backend: they are not handed over and the source is not asked.
+/// </summary>
+[<Fact>]
+let ``a damaged buffer of the queue is left alone and the source is not asked`` () =
+    let fake = make [] builtIn
+    let device = opened fake automatic
+    let source, calls = counting 1000 2
+    same (Ok()) (device.Port.Start source)
+    fake.Callback().Invoke(0n, 7n, 0n)
+
+    let damages =
+        [ (fun buffer -> Marshal.WriteIntPtr(buffer, 8, 0n))
+          (fun buffer -> Marshal.WriteInt32(buffer, 0, 0))
+          (fun buffer -> Marshal.WriteInt32(buffer, 0, 7))
+          (fun buffer -> Marshal.WriteInt32(buffer, 0, -8)) ]
+
+    for damage in damages do
+        withBuffer 2 64 (fun buffer _ ->
+            damage buffer
+            fake.Callback().Invoke(0n, 7n, buffer)
+            same 0 (Marshal.ReadInt32(buffer, 32)))
+
+    same 0 (calls ())
+    same 5 (device.Counts()).Silenced
 
 /// <summary>
 /// A source that gives a negative count or more than was asked is clamped: nothing is written beyond the lent block.
@@ -153,9 +180,9 @@ let ``the source is not called after the stop has returned`` () =
 
         let driver =
             Thread(fun () ->
-                withList 2 256 (fun list _ flags ->
+                withBuffer 2 256 (fun buffer _ ->
                     while not (Volatile.Read(&halt.contents)) do
-                        fake.Callback().Invoke(0n, flags, 0n, 0u, 256u, list) |> ignore))
+                        fake.Callback().Invoke(0n, 7n, buffer)))
 
         driver.Start()
         Thread.Sleep(round % 5)
@@ -195,9 +222,9 @@ let ``a stop waits for the call that is inside the source`` () =
 
     let driver =
         Thread(fun () ->
-            withList 2 64 (fun list _ flags ->
+            withBuffer 2 64 (fun buffer _ ->
                 for _ in 1..3 do
-                    fake.Callback().Invoke(0n, flags, 0n, 0u, 64u, list) |> ignore))
+                    fake.Callback().Invoke(0n, 7n, buffer)))
 
     let stopper =
         Thread(fun () ->
@@ -219,7 +246,7 @@ let ``a stop waits for the call that is inside the source`` () =
 /// The delegate the system holds a pointer to is kept alive by the backend for as long as the device is open: with the fake's own reference gone and the collector run three times, it is still alive and still answers; the interop probes of P13.S01 saw a dropped delegate collected and its pointer dangle.
 /// </summary>
 [<Fact>]
-let ``the render callback stays alive while the device is open`` () =
+let ``the function given to the queue stays alive while the device is open`` () =
     let fake = make [] builtIn
     let device = opened fake automatic
     let source, _ = counting 100 2

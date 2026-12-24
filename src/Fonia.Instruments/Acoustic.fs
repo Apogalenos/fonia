@@ -8,6 +8,8 @@ open Fonia.Instruments.Electric
 open Fonia.Instruments.Timbres
 open Fonia.Instruments.Guitar
 open Fonia.Instruments.Hands
+open Fonia.Instruments.Drumkit
+open Fonia.Instruments.Fingerstyle
 
 module Acoustic =
 
@@ -149,6 +151,29 @@ module Acoustic =
         | _ -> sounds (List.map fst notes) |> levelled level
 
     /// <summary>
+    /// The electric bass: the plucked synth bass for its depth, and over it a string under a finger.
+    /// </summary>
+    /// <param name="notes">The strokes with their slides.</param>
+    /// <returns>The one channel.</returns>
+    /// <remarks>The lowest string is an E, so the string plays the four notes under it an octave higher.</remarks>
+    let private basslined _ _ notes =
+        match notes with
+        | [] -> [| [||] |]
+        | _ ->
+            let strokes = notes |> List.map fst
+            let deep = strokes |> List.map (fun stroke -> { stroke with Strength = min 1.0 (stroke.Strength / 0.77) }, ValueNone)
+
+            let finger =
+                strokes
+                |> List.map (fun stroke -> { stroke with Midi = (match stroke.Midi < 28.0 with | true -> stroke.Midi + 12.0 | false -> stroke.Midi) })
+                |> fingerLine fingeredBass
+                |> highPass 150.0
+                |> highPass 150.0
+                |> louder 0.5
+
+            Synths.pluckedBass.Perform false [] deep |> Array.map (together finger >> louder -0.3999) |> belowFullScale
+
+    /// <summary>
     /// An acoustic instrument at middle C.
     /// </summary>
     /// <param name="title">The name in words.</param>
@@ -188,6 +213,11 @@ module Acoustic =
     let acousticGuitarSteel =
         instrument "Acoustic Guitar (steel)" 40 83 (fun _ _ notes -> guitarPlayed [] { Notes = fingered (List.map fst notes); Quiet = [] })
 
+    let electricBassFinger =
+        { instrument "Electric Bass (finger)" 24 63 basslined with
+            Home = 33
+            Touch = 0.77 }
+
     let cello = instrument "Cello" 36 81 (sustained 0.3241972690628266 celloBody celloVoice)
 
     let clarinet = instrument "Clarinet" 50 91 (sustained 0.3296392849205707 clarinetBody clarinetVoice)
@@ -203,6 +233,7 @@ module Acoustic =
           marimba
           acousticGuitarNylon
           acousticGuitarSteel
+          electricBassFinger
           cello
           clarinet
           flute ]

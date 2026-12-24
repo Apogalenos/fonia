@@ -32,6 +32,13 @@ let private devised rig start stop state =
         /// <summary>The wrapped device's events.</summary>
         /// <returns>The events.</returns>
         member _.TakeEvents() = rig.Device.TakeEvents()
+        /// <summary>What the device holds of the sound it was handed.</summary>
+        /// <returns>The reading.</returns>
+        member _.Ahead() = rig.Device.Ahead()
+        /// <summary>The platform's means to run a thread ahead of others.</summary>
+        /// <param name="frames">The frames of a turn.</param>
+        /// <returns>The means.</returns>
+        member _.Urgency frames = rig.Device.Urgency frames
         /// <summary>The wrapped device's latency.</summary>
         /// <returns>The answer.</returns>
         member _.Latency() = rig.Device.Latency() }
@@ -159,6 +166,13 @@ let grantIsAnother good =
                                 /// <summary>The events.</summary>
                                 /// <returns>The events.</returns>
                                 member _.TakeEvents() = device.TakeEvents()
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = device.Urgency frames
                                 /// <summary>The latency.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = device.Latency() } }) }
@@ -321,6 +335,13 @@ let private retold good start state events latency =
                                 /// <summary>The events, retold.</summary>
                                 /// <returns>The events.</returns>
                                 member _.TakeEvents() = events (device.TakeEvents())
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = device.Urgency frames
                                 /// <summary>The latency, retold.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = latency (device.Latency()) } }) }
@@ -409,6 +430,13 @@ let eventsRepeat good =
                                 member _.TakeEvents() =
                                     kept.Value <- kept.Value @ device.TakeEvents()
                                     kept.Value
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = device.Urgency frames
                                 /// <summary>The latency.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = device.Latency() } }) }
@@ -463,6 +491,13 @@ let private granting good grant =
                                 /// <summary>The events.</summary>
                                 /// <returns>The events.</returns>
                                 member _.TakeEvents() = device.TakeEvents()
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = device.Urgency frames
                                 /// <summary>The latency.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = device.Latency() } }) }
@@ -779,6 +814,13 @@ let grantsOnlyItsOwnRate good =
                                     /// <summary>The events.</summary>
                                     /// <returns>The events.</returns>
                                     member _.TakeEvents() = device.TakeEvents()
+                                    /// <summary>What the device holds of the sound it was handed.</summary>
+                                    /// <returns>The reading.</returns>
+                                    member _.Ahead() = device.Ahead()
+                                    /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                    /// <param name="frames">The frames of a turn.</param>
+                                    /// <returns>The means.</returns>
+                                    member _.Urgency frames = device.Urgency frames
                                     /// <summary>The latency.</summary>
                                     /// <returns>The answer.</returns>
                                     member _.Latency() = device.Latency() } }
@@ -818,6 +860,13 @@ let reportsOneRateOfARange good =
                                 /// <summary>The events.</summary>
                                 /// <returns>The events.</returns>
                                 member _.TakeEvents() = device.TakeEvents()
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = device.Ahead()
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency frames = device.Urgency frames
                                 /// <summary>The latency.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() = device.Latency() } }) }
@@ -908,6 +957,13 @@ let latencyKnownOnceStarted good =
                                 /// <summary>The events.</summary>
                                 /// <returns>The events.</returns>
                                 member _.TakeEvents() = rig.Device.TakeEvents()
+                                /// <summary>What the device holds of the sound it was handed.</summary>
+                                /// <returns>The reading.</returns>
+                                member _.Ahead() = PlaysAsAsked
+                                /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                /// <param name="frames">The frames of a turn.</param>
+                                /// <returns>The means.</returns>
+                                member _.Urgency _ = Urgency.none
                                 /// <summary>The latency: not yet known before a start, the good device's after.</summary>
                                 /// <returns>The answer.</returns>
                                 member _.Latency() =

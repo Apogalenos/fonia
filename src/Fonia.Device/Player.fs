@@ -146,6 +146,8 @@ type Player =
             Rendering: Thread
             /// <summary>The device the frames go to.</summary>
             Device: IDevice
+            /// <summary>The engine's clock when the device was started.</summary>
+            First: int64
             /// <summary>The count of starved blocks.</summary>
             Count: unit -> int
             /// <summary>The count of blocks a placing stage gave up on a refusal; zero for a player over a ring.</summary>
@@ -280,6 +282,13 @@ module Player =
           AdmitReserve = Reserve.make (Engine.definitionKeys engine) room }
 
     /// <summary>
+    /// The frames a device that plays ahead must still have for its source to wait for more: five milliseconds.
+    /// </summary>
+    /// <param name="rate">The rate in hertz.</param>
+    /// <returns>The frames.</returns>
+    let private reserveOf rate = rate / 200
+
+    /// <summary>
     /// The reader of where a player is, for an engine at a clock.
     /// </summary>
     /// <param name="engine">The engine at the start, whose clock is where rendering and taking both begin and whose rate is the player's.</param>
@@ -328,7 +337,7 @@ module Player =
                 let source = RingSource.make stage reader
                 let renderSettings = { Largest = settings.LargestBlock; RoomSeen = settings.RoomSeen }
                 let rendered = FrameCell.make (int64 (Engine.clock engine))
-                let work = RenderThread.startReporting rendered renderSettings lent writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
+                let work = RenderThread.startUrgently (device.Urgency settings.LargestBlock) rendered renderSettings lent writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
                 let rendering = { Halt = halt; Work = RingWork work }
 
                 let rec primed () =
@@ -345,13 +354,23 @@ module Player =
                 match primed () with
                 | Error fault -> Error fault
                 | Ok() ->
-                    match guarded (fun () -> device.Start source.Source) with
+                    let waiting =
+                        { Ready = fun () -> Ring.available reader
+                          Ended = fun () -> work.IsCompleted
+                          Holds = device.Ahead
+                          Reserve = reserveOf device.Granted.GrantedRate
+                          Portion = max 1 (min settings.LargestBlock (settings.RingFrames / 2))
+                          Behind = source.Source
+                          WaitingChannels = Engine.channels engine }
+
+                    match guarded (fun () -> device.Start(PatientSource.over RenderThread.pause waiting)) with
                     | Ok() ->
                         Ok
                             { Inbox = inbox
                               Outbox = outbox
                               Rendering = rendering
                               Device = device
+                              First = int64 (Engine.clock engine)
                               Count = source.Starved
                               Gave = (fun () -> 0)
                               Placing = None
@@ -427,7 +446,7 @@ module Player =
                 let source = QueueSource.make stage device.Granted.GrantedChannels
                 let renderSettings = { Largest = settings.PlacedLargest; RoomSeen = id }
                 let rendered = FrameCell.make (int64 (Engine.clock engine))
-                let work = RenderThread.startQueuedReporting rendered renderSettings lent bedStore writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
+                let work = RenderThread.startQueuedUrgently (device.Urgency settings.PlacedLargest) rendered renderSettings lent bedStore writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
                 let rendering = { Halt = halt; Work = QueueWork work }
 
                 let rec primed () =
@@ -444,13 +463,28 @@ module Player =
                 match primed () with
                 | Error fault -> Error fault
                 | Ok() ->
-                    match guarded (fun () -> device.Start source.Source) with
+                    let ready () =
+                        match BlockQueue.available reader >= settings.QueueBlocks with
+                        | true -> Int32.MaxValue
+                        | false -> int (FrameCell.read rendered - PlayedFrames.read placing.PlacingLinks.LinkPlayed)
+
+                    let waiting =
+                        { Ready = ready
+                          Ended = fun () -> work.IsCompleted
+                          Holds = device.Ahead
+                          Reserve = reserveOf device.Granted.GrantedRate
+                          Portion = max 1 settings.PlacedLargest
+                          Behind = source.Source
+                          WaitingChannels = device.Granted.GrantedChannels }
+
+                    match guarded (fun () -> device.Start(PatientSource.over RenderThread.pause waiting)) with
                     | Ok() ->
                         Ok
                             { Inbox = inbox
                               Outbox = outbox
                               Rendering = rendering
                               Device = device
+                              First = int64 (Engine.clock engine)
                               Count = source.Underruns
                               Gave = source.Refusals
                               Placing = Some placing
@@ -528,6 +562,24 @@ module Player =
     let clock player = player.Where ()
 
     /// <summary>
+    /// The first sample not yet heard, now: what a program that draws in time with the sound follows.
+    /// </summary>
+    /// <param name="player">The player.</param>
+    /// <returns>The sample: on a device that plays ahead, what has left its queue; on any other, what the device has taken less the latency the system reports, or what it has taken when it reports none. It never passes the clock's ClockTaken, which is ahead of it by the sound handed to the system and not yet heard.</returns>
+    /// <remarks>Read it from any thread, as often as wanted: on a device that plays ahead it allocates nothing, moves on between two blocks and never goes back.</remarks>
+    let heard player =
+        let clock = player.Where ()
+
+        match player.Device.Ahead() with
+        | PlaysAhead(heard, _, _, _) -> min clock.ClockTaken ((player.First + heard) * 1L<sample>)
+        | PlaysAsAsked ->
+            match player.Device.Latency() with
+            | LatencyReported latency ->
+                max (player.First * 1L<sample>) (clock.ClockTaken - int64 (Latency.frames clock.ClockHertz latency) * 1L<sample>)
+            | LatencyNotReported
+            | LatencyNotYetKnown -> clock.ClockTaken
+
+    /// <summary>
     /// Takes the journal of everything recorded since the last take.
     /// </summary>
     /// <param name="player">The player.</param>
@@ -541,11 +593,14 @@ module Player =
         { Entries = Mailbox.takeAll player.Outbox |> List.collect _.Entries }
 
     /// <summary>
-    /// The blocks the device asked for that the ring could not fill.
+    /// The gaps in the sound: the blocks the device asked for that the ring could not fill, and the times the system itself ran out because the program was held up.
     /// </summary>
     /// <param name="player">The player.</param>
-    /// <returns>The count, which saturates at the largest 32-bit integer.</returns>
-    let underruns player = player.Count ()
+    /// <returns>The count, which saturates at the largest 32-bit integer; it allocates nothing.</returns>
+    let underruns player =
+        match player.Device.Ahead() with
+        | PlaysAsAsked -> player.Count ()
+        | PlaysAhead(_, _, _, dry) -> int (min (int64 Int32.MaxValue) (int64 (player.Count ()) + int64 dry))
 
     /// <summary>
     /// Stops the device and the render thread, which are both gone when this returns.

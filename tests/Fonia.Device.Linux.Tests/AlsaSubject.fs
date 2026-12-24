@@ -224,6 +224,13 @@ let private rigOf plan control fake opened =
             /// <summary>The backend's events.</summary>
             /// <returns>The events taken.</returns>
             member _.TakeEvents() = port.TakeEvents()
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = port.Ahead()
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency frames = port.Urgency frames
             /// <summary>The backend's latency.</summary>
             /// <returns>The latency.</returns>
             member _.Latency() = port.Latency() }

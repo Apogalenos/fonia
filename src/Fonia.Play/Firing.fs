@@ -25,6 +25,8 @@ type OutputSettings =
         RingFrames: int
         /// The largest block the render thread makes.
         LargestBlock: int
+        /// The seconds of sound handed to the system ahead of time, which it plays on while the program is held up; a new sound is heard later by as much. On a system that takes none ahead, the ring is longer by as much.
+        AheadSeconds: float
         /// How many instances may sound at once; beyond it the engine steals the oldest.
         Voices: int
         /// The seconds a stolen instance fades over.
@@ -38,8 +40,9 @@ type OutputSettings =
 module OutputSettings =
 
     let standard =
-        { RingFrames = 1024
+        { RingFrames = 512
           LargestBlock = 256
+          AheadSeconds = 0.05
           Voices = 32
           StealSeconds = 0.005
           HoldSeconds = 2.0<s>
@@ -287,17 +290,17 @@ module Firing =
     let private overMeasured settings release levels device =
         let layout = StandardLayout.mono |> Result.defaultWith (fun _ -> failwith "the mono layout was refused")
 
-        let playerSettings =
-            { Player.settings layout settings.RingFrames settings.LargestBlock with
-                Admissible = settings.Admissible }
-
-        let start engine = Player.start playerSettings (LateStage.identity ()) engine device
+        let start playerSettings engine = Player.start playerSettings (LateStage.identity ()) engine device
         let rate = device.Granted.GrantedRate
+
+        let playerSettings =
+            { Player.settings layout (Depth.ring settings.AheadSeconds settings.RingFrames rate (device.Ahead())) settings.LargestBlock with
+                Admissible = settings.Admissible }
 
         Engine.create rate settings.Voices settings.StealSeconds Definitions.empty
         |> Result.mapError (EngineNotMade >> OfflineFault.EngineRefused >> PlayFault.NotPrepared)
         |> Result.bind (fun engine ->
-            start engine
+            start playerSettings engine
             |> Result.mapError PlayerRefused
             |> Result.map (fun player ->
                 { Player = player
@@ -327,7 +330,7 @@ module Firing =
     /// <param name="backend">How the device is opened.</param>
     /// <returns>The output, or why not.</returns>
     let openWith settings backend =
-        match backend.Open(Request.automatic 7UL) with
+        match backend.Open(Depth.request settings.AheadSeconds) with
         | Error fault -> Error(NoDevice fault)
         | Ok opened ->
             match overMeasured settings opened.Release opened.Levels opened.Playing with
@@ -462,7 +465,7 @@ module Firing =
                         |> Result.bind (fun madeListener ->
                             Player.startPlaced
                                 { PlacedLayout = layout
-                                  QueueBlocks = max 2 (settings.RingFrames / settings.LargestBlock)
+                                  QueueBlocks = max 2 (Depth.ring settings.AheadSeconds settings.RingFrames rate (device.Ahead()) / settings.LargestBlock)
                                   PlacedLargest = settings.LargestBlock
                                   TurnBlocks = 8
                                   PlacedModel = madeModel
@@ -489,7 +492,7 @@ module Firing =
     /// <param name="backend">How the device is opened.</param>
     /// <returns>The output, or why not.</returns>
     let openPlacedWith settings layout backend =
-        match backend.OpenPlaced (Request.automatic 7UL) with
+        match backend.OpenPlaced (Depth.request settings.AheadSeconds) with
         | Error fault -> Error(NoDevice fault)
         | Ok opened ->
             let channels = opened.Channels.Granted.GrantedChannels

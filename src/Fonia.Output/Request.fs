@@ -33,6 +33,36 @@ type DitherRequest =
     | DitherTriangular
 
 /// <summary>
+/// What a caller asks for as the sound handed to the system before it is heard: the destination's choice, or a number of seconds.
+/// </summary>
+/// <remarks>
+/// More of it lets the program be held up for longer without a gap; less of it lets a sound be heard sooner after it is asked for.
+/// </remarks>
+type AheadRequest =
+    | AheadAutomatic
+    | AheadOf of seconds: float
+
+module AheadRequest =
+
+    [<Literal>]
+    let least = 0.02
+
+    [<Literal>]
+    let most = 0.5
+
+    /// <summary>
+    /// The seconds a destination keeps ahead for what was asked.
+    /// </summary>
+    /// <param name="natural">The destination's own choice, in seconds.</param>
+    /// <param name="asked">What the caller asks.</param>
+    /// <returns>The destination's choice when none is asked or what is asked is not a number; otherwise the seconds asked, held between the least and the most.</returns>
+    let seconds natural asked =
+        match asked with
+        | AheadAutomatic -> natural
+        | AheadOf wanted when System.Double.IsNaN wanted -> natural
+        | AheadOf wanted -> max least (min most wanted)
+
+/// <summary>
 /// A request for an output format: what a caller asks, never how a backend does it.
 /// </summary>
 type Request =
@@ -45,6 +75,8 @@ type Request =
         AskedEncoding: EncodingRequest
         /// The dither, or the default of the granted encoding.
         AskedDither: DitherRequest
+        /// The sound handed to the system before it is heard, or the destination's own; a file has none and ignores it.
+        AskedAhead: AheadRequest
         /// The seed of the render specification, from which every channel's dither key is made.
         SpecificationSeed: uint64
     }
@@ -146,6 +178,7 @@ module Request =
             AskedChannels = ChannelsAutomatic
             AskedEncoding = EncodingAutomatic
             AskedDither = DitherAutomatic
+            AskedAhead = AheadAutomatic
             SpecificationSeed = seed
         }
 

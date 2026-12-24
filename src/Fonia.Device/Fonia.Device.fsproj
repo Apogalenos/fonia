@@ -12,6 +12,8 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Latency.fs" />
+    <Compile Include="Ahead.fs" />
+    <Compile Include="Urgency.fs" />
     <Compile Include="Device.fs" />
     <Compile Include="PlayerClock.fs" />
     <Compile Include="Tap.fs" />
@@ -32,6 +34,7 @@
     <Compile Include="BlockStage.fs" />
     <Compile Include="HeadStage.fs" />
     <Compile Include="RingSource.fs" />
+    <Compile Include="PatientSource.fs" />
     <Compile Include="RenderThread.fs" />
     <Compile Include="Player.fs" />
   </ItemGroup>

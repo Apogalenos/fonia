@@ -34,6 +34,8 @@ type PlaySettings =
         RingFrames: int
         /// The largest block the render thread makes.
         LargestBlock: int
+        /// The seconds of sound handed to the system ahead of time, which it plays on while the program is held up; on a system that takes none ahead, the ring is longer by as much.
+        AheadSeconds: float
         /// The seconds a sound with no length is held before it is released: a default chosen for Audio.play, the surface not saying (ADR-0019 rule 11).
         HoldSeconds: float<s>
         /// The seconds played after the last sound of a phrase has ended, and after a sound that holds is released, for an echo or a hall; a sound that ends by itself carries its own tail.
@@ -47,8 +49,9 @@ type PlaySettings =
 module PlaySettings =
 
     let standard =
-        { RingFrames = 16384
+        { RingFrames = 4096
           LargestBlock = 1024
+          AheadSeconds = 0.2
           HoldSeconds = 2.0<s>
           TailSeconds = 0.25<s>
           PatienceSeconds = 5.0
@@ -71,7 +74,17 @@ module Playing =
         | Interrupted -> false
 
     /// <summary>
-    /// Waits until the device has taken a number of frames, or the time is up, or the device has ended.
+    /// The frames of sound that have been heard, on a device that says so, and otherwise those the device has taken.
+    /// </summary>
+    /// <param name="opened">The device.</param>
+    /// <returns>The frames.</returns>
+    let private heard opened =
+        match opened.Playing.Ahead() with
+        | PlaysAhead(frames, _, _, _) -> frames
+        | PlaysAsAsked -> opened.FramesPlayed()
+
+    /// <summary>
+    /// Waits until a number of frames has been heard, or the time is up, or the device has ended.
     /// </summary>
     /// <param name="started">The timestamp taken when the wait began.</param>
     /// <param name="limit">The milliseconds to wait at most.</param>
@@ -85,7 +98,7 @@ module Playing =
     /// </remarks>
     [<TailCall>]
     let rec private waitFor started limit every polled wanted opened =
-        let played = opened.FramesPlayed()
+        let played = heard opened
 
         match played >= int64 wanted || Stopwatch.GetElapsedTime(started).TotalMilliseconds > limit || ended (opened.Playing.State()) with
         | true -> played
@@ -109,7 +122,7 @@ module Playing =
     /// It blocks. The engine is made for the rate the device granted, so nothing is resampled. The device is closed on every path.
     /// </remarks>
     let run backend settings prepare =
-        match backend.Open(Request.automatic 7UL) with
+        match backend.Open(Depth.request settings.AheadSeconds) with
         | Error fault -> Error(NoDevice fault)
         | Ok opened ->
             let granted = opened.Playing.Granted
@@ -121,7 +134,7 @@ module Playing =
             | Ok(engine, length) ->
                 let layout = StandardLayout.mono |> Result.defaultWith (fun _ -> failwith "the mono layout was refused")
 
-                match Player.start (Player.settings layout settings.RingFrames settings.LargestBlock) (LateStage.identity ()) engine opened.Playing with
+                match Player.start (Player.settings layout (Depth.ring settings.AheadSeconds settings.RingFrames granted.GrantedRate (opened.Playing.Ahead())) settings.LargestBlock) (LateStage.identity ()) engine opened.Playing with
                 | Error fault ->
                     opened.Release()
                     Error(PlayerRefused fault)
@@ -229,7 +242,7 @@ module Playing =
     /// It blocks. The conversion is made after the device is opened, because the rate is the device's grant, and before it starts, so the device's thread only copies (`Replay`). The port a backend gives plays one channel, spread to the device's by the backend, so a recording of several channels is averaged to it today. The device is closed on every path.
     /// </remarks>
     let recording backend settings recording =
-        match backend.Open(Request.automatic 7UL) with
+        match backend.Open(Depth.request settings.AheadSeconds) with
         | Error fault -> Error(NoDevice fault)
         | Ok opened ->
             let granted = opened.Playing.Granted

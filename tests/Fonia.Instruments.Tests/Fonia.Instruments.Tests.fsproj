@@ -18,10 +18,13 @@
     <Compile Include="../SoundRenderSupport/RenderSound.fs" Link="RenderSound.fs" />
     <Compile Include="../Fonia.Play.Tests/PacedDevice.fs" Link="PacedDevice.fs" />
     <Compile Include="InstrumentTests.fs" />
+    <Compile Include="DrumTests.fs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Vectors.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Phrases.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Strokes.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="FingerLine.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Shading.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

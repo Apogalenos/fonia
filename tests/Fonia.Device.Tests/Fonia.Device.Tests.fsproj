@@ -65,6 +65,7 @@
     <Compile Include="LayoutChangePlayerTests.fs" />
     <Compile Include="ProtocolFaultTests.fs" />
     <Compile Include="PlayerConcurrencyTests.fs" />
+    <Compile Include="AheadTests.fs" />
     <Compile Include="PlayerFaultTests.fs" />
     <Compile Include="PlayerAllocationTests.fs" />
   </ItemGroup>

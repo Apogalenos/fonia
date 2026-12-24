@@ -62,6 +62,7 @@ let private asking rate channels encoding dither =
         AskedChannels = channels
         AskedEncoding = encoding
         AskedDither = dither
+        AskedAhead = AheadAutomatic
         SpecificationSeed = seed
     }
 
@@ -306,3 +307,17 @@ let ``the dither's seed is the specification's seed`` () =
 let ``a block of five 16-bit frames takes ten bytes in one channel and twenty in two`` () =
     same 10L (Frames.byteCount { nothingDiffers with GrantedChannels = 1; GrantedEncoding = Integer16 } 5)
     same 20L (Frames.byteCount { nothingDiffers with GrantedChannels = 2; GrantedEncoding = Integer16 } 5)
+
+/// <summary>
+/// The seconds held ahead are the destination's own when none are asked or what is asked is not a number, and otherwise those asked, from a fiftieth to half a second.
+/// </summary>
+[<Fact>]
+let ``the seconds held ahead are those asked within a fiftieth and a half of a second`` () =
+    same 0.2 (AheadRequest.seconds 0.2 AheadAutomatic)
+    same 0.2 (AheadRequest.seconds 0.2 (AheadOf nan))
+    same 0.06 (AheadRequest.seconds 0.2 (AheadOf 0.06))
+    same 0.02 (AheadRequest.seconds 0.2 (AheadOf 0.02))
+    same 0.02 (AheadRequest.seconds 0.2 (AheadOf -1.0))
+    same 0.5 (AheadRequest.seconds 0.2 (AheadOf 0.5))
+    same 0.5 (AheadRequest.seconds 0.2 (AheadOf infinity))
+    same AheadAutomatic (Request.automatic 7UL).AskedAhead

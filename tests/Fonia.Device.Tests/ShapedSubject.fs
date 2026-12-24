@@ -162,6 +162,13 @@ let subject =
                                         /// <summary>Takes the events, oldest first.</summary>
                                         /// <returns>The events.</returns>
                                         member _.TakeEvents() = change (fun now -> { now with Raised = [] }, List.rev now.Raised)
+                                        /// <summary>What the device holds of the sound it was handed.</summary>
+                                        /// <returns>The reading.</returns>
+                                        member _.Ahead() = PlaysAsAsked
+                                        /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                        /// <param name="frames">The frames of a turn.</param>
+                                        /// <returns>The means.</returns>
+                                        member _.Urgency _ = Urgency.none
                                         /// <summary>The latency the plan reports, unknown while waiting.</summary>
                                         /// <returns>The answer.</returns>
                                         member _.Latency() =

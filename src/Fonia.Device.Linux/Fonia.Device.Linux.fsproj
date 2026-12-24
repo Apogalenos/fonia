@@ -17,7 +17,9 @@
     <Compile Include="Offer.fs" />
     <Compile Include="Buffering.fs" />
     <Compile Include="Pull.fs" />
+    <Compile Include="Handing.fs" />
     <Compile Include="Pulse.fs" />
+    <Compile Include="UrgencySystem.fs" />
     <Compile Include="PulseSystem.fs" />
     <Compile Include="Alsa.fs" />
     <Compile Include="AlsaSystem.fs" />

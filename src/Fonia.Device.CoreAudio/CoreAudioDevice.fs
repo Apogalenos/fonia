@@ -1,6 +1,7 @@
 namespace Fonia.Device.CoreAudio
 
 open System
+open System.Diagnostics
 open System.Runtime.InteropServices
 open System.Threading
 open Fonia.Output
@@ -28,7 +29,7 @@ type Opened =
         TakeEvents: unit -> SystemEvent list
         /// The counts the callback keeps.
         Counts: unit -> Counts
-        /// Closes the device: stops it if it runs, removes the listeners, uninitialises and disposes the unit. Total and idempotent; the second call does nothing.
+        /// Closes the device: stops it if it runs, removes the listeners and disposes the queue. Total and idempotent; the second call does nothing.
         Close: unit -> Failure list
     }
 
@@ -99,6 +100,24 @@ module CoreAudioDevice =
                 Error failure
 
     /// <summary>
+    /// Makes buffers of a queue, at the most the number given.
+    /// </summary>
+    /// <param name="calls">The system's calls.</param>
+    /// <param name="queue">The queue.</param>
+    /// <param name="bytes">The bytes of each.</param>
+    /// <param name="left">The buffers left to make.</param>
+    /// <param name="made">Those made.</param>
+    /// <returns>The buffers, or the first failure; the queue disposes of those made.</returns>
+    [<TailCall>]
+    let rec private allocated calls queue bytes left made =
+        match left with
+        | 0 -> Ok(List.rev made)
+        | _ ->
+            match calls.Allocate queue bytes with
+            | Error failure -> Error failure
+            | Ok buffer -> allocated calls queue bytes (left - 1) (buffer :: made)
+
+    /// <summary>
     /// Waits, off the audio thread, until no callback is inside the source, for at most a second.
     /// </summary>
     /// <param name="shared">What is shared.</param>
@@ -114,21 +133,24 @@ module CoreAudioDevice =
             awaitQuiet shared (left - 1)
 
     /// <summary>
-    /// Opens the default output device through a set of system calls.
+    /// Opens the default output device through a set of system calls, with a queue of a stated shape.
     /// </summary>
+    /// <param name="shapeOf">The buffers of the queue, for the rate granted and the frames of the device's own buffer.</param>
     /// <param name="calls">The system's calls: the real ones, or a fake.</param>
     /// <param name="request">What the caller asks for.</param>
     /// <returns>The opened device, or why not; a failure leaves nothing acquired.</returns>
     /// <remarks>
-    /// The device offers its own nominal rate, up to its output channels and float32; the grant is the pure grant of that offer. The unit is handed float32 interleaved in the granted channels at the granted rate, which is the device's, so the system converts nothing of ours. The callback is one delegate made here and kept alive by a handle until the device is closed; the listeners are a second. A change of the default device, of the device's rate or of its being alive makes the device gone, posts the event, and from then on the callback answers silence.
+    /// The device offers its own nominal rate, up to its output channels and float32; the grant is the pure grant of that offer. The queue is handed float32 interleaved in the granted channels at the granted rate, which is the device's, so the system converts nothing of ours. The sound is handed over ahead of time and played by the system's own thread, which runs none of our code: while the program is held up, by a pause of the collector or a busy processor, the queue plays on (ADR-0023). The function given the empty buffers is one delegate made here and kept alive by a handle until the device is closed; the listeners are a second. A change of the default device, of the device's rate or of its being alive makes the device gone, posts the event, and from then on no buffer is refilled.
     /// </remarks>
-    let openWith calls request =
+    let openShaped shapeOf calls request =
         match calls.Read() with
         | Error failure -> Error(SystemFailed failure)
         | Ok reading when reading.OutputChannels < 1 -> Error DeviceWithoutOutput
         | Ok reading ->
             let granted = Request.grant request (Offer.destination reading)
+            let shape = shapeOf granted.GrantedRate reading.BufferFrames
             let shared = Callback.make granted.GrantedChannels
+            let cells = AheadCells.make granted.GrantedRate
             let events = Mailbox.make ()
             let portEvents = Mailbox.make ()
 
@@ -152,7 +174,33 @@ module CoreAudioDevice =
                 post (Ok reading) (SystemEvent.CallbackFaulted(kind, message))
                 Lifecycle.becomeBroken shared kind message
 
-            let callback = RenderCallback(fun _ flags _ _ frames list -> Callback.guarded shared fault flags (int frames) list)
+            let refused failure =
+                match Volatile.Read(&shared.PhaseCell.contents) with
+                | Running ->
+                    post (Ok reading) (HandingRefused failure)
+                    Lifecycle.becomeLost shared
+                | Idle
+                | Suspended
+                | Lost
+                | LostRunning
+                | Broken _
+                | BrokenRunning _
+                | Closed -> ()
+
+            let leadAtFirst = float (2 * reading.BufferFrames + reading.SafetyOffsetFrames)
+
+            let refilling =
+                { Shared = shared
+                  System = calls
+                  Cells = cells
+                  DeviceFrames = reading.BufferFrames
+                  BeyondFrames = reading.LatencyFrames
+                  LeadMost = float (4 * reading.BufferFrames + reading.SafetyOffsetFrames + reading.LatencyFrames)
+                  Ends = ref 0.0
+                  Lead = ref leadAtFirst
+                  OnRefused = refused }
+
+            let returned = BufferReturned(fun _ queue buffer -> Refill.returned refilling fault queue buffer)
 
             let listener =
                 PropertyListener(fun _ _ _ _ ->
@@ -161,35 +209,34 @@ module CoreAudioDevice =
 
             let watches = [ WatchDefaultOutput; WatchAlive reading.DeviceId; WatchRate reading.DeviceId ]
 
-            let stepsOn handle =
-                [ { Perform = fun () -> calls.SetFormat handle (float granted.GrantedRate) granted.GrantedChannels
-                    Undo = ignore }
-                  { Perform = fun () -> calls.SetCallback handle callback
-                    Undo = ignore }
-                  { Perform = fun () -> calls.Initialise handle
-                    Undo = fun () -> calls.Uninitialise handle |> ignore } ]
-                @ (watches
-                   |> List.map (fun watch ->
-                       { Perform = fun () -> calls.Listen watch listener
-                         Undo = fun () -> calls.Unlisten watch listener |> ignore }))
+            let steps =
+                watches
+                |> List.map (fun watch ->
+                    { Perform = fun () -> calls.Listen watch listener
+                      Undo = fun () -> calls.Unlisten watch listener |> ignore })
 
-            match calls.New() with
-            | Error failure -> Error(SystemFailed failure)
+            match calls.New (float granted.GrantedRate) granted.GrantedChannels returned with
+            | Error failure ->
+                match failure.Outcome with
+                | Returned status when Status.meansFormatRefused status -> Error(ClientFormatRefused granted)
+                | Returned _
+                | FrameworkAbsent -> Error(SystemFailed failure)
             | Ok handle ->
-                match run (stepsOn handle) [] with
+                let made =
+                    allocated calls handle (shape.FramesEach * granted.GrantedChannels * 4) shape.Buffers []
+                    |> Result.bind (fun buffers -> run steps [] |> Result.map (fun () -> buffers))
+
+                match made with
                 | Error failure ->
                     calls.Dispose handle |> ignore
-
-                    match failure.Outcome with
-                    | Returned status when failure.FailedCall = SetClientFormat && Status.meansFormatRefused status ->
-                        Error(ClientFormatRefused granted)
-                    | Returned _
-                    | FrameworkAbsent -> Error(SystemFailed failure)
-                | Ok() ->
-                    let keepCallback = GCHandle.Alloc callback
+                    Error(SystemFailed failure)
+                | Ok buffers ->
+                    let keepCallback = GCHandle.Alloc returned
                     let keepListener = GCHandle.Alloc listener
 
                     let stopUnit () =
+                        AheadCells.stopped cells (Stopwatch.GetTimestamp())
+
                         let stopped =
                             match calls.Stop handle with
                             | Ok() -> []
@@ -202,6 +249,13 @@ module CoreAudioDevice =
                         | false -> post (Ok reading) CallbackStillInside
 
                         stopped
+
+                    let begun () =
+                        AheadCells.starting cells
+                        refilling.Ends.Value <- 0.0
+                        refilling.Lead.Value <- leadAtFirst
+                        buffers |> List.iter (fun buffer -> Marshal.WriteInt64(buffer, 24, 0L))
+                        Refill.prime refilling fault handle buffers |> Result.bind (fun () -> calls.Start handle)
 
                     let rec start source =
                         match Volatile.Read(&shared.PhaseCell.contents) with
@@ -218,9 +272,11 @@ module CoreAudioDevice =
                             match Lifecycle.swap shared seen Running with
                             | false -> start source
                             | true ->
-                                match calls.Start handle with
+                                match begun () with
                                 | Ok() -> Ok()
                                 | Error failure ->
+                                    AheadCells.stopped cells (Stopwatch.GetTimestamp())
+                                    calls.Stop handle |> ignore
                                     post (Ok reading) (StartRefused failure)
                                     Lifecycle.swap shared Running Idle |> ignore
                                     Error(faultOf granted failure)
@@ -269,7 +325,6 @@ module CoreAudioDevice =
                     let release stopped =
                         let released =
                             [ yield! watches |> List.map (fun watch -> calls.Unlisten watch listener)
-                              yield calls.Uninitialise handle
                               yield calls.Dispose handle ]
                             |> List.choose (function
                                 | Ok() -> None
@@ -312,14 +367,34 @@ module CoreAudioDevice =
                                     /// <summary>The port's events since the last call, oldest first, each once.</summary>
                                     /// <returns>The events.</returns>
                                     member _.TakeEvents() = Mailbox.takeAll portEvents
+                                    /// <summary>What the device holds of the sound it was handed.</summary>
+                                    /// <returns>The reading.</returns>
+                                    member _.Ahead() = AheadCells.read cells (Stopwatch.GetTimestamp())
+                                    /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                    /// <param name="frames">The frames of a turn.</param>
+                                    /// <returns>The means.</returns>
+                                    member _.Urgency frames = calls.Urgency(1000.0 * float frames / float granted.GrantedRate)
                                     /// <summary>What the system reports of the latency of the device.</summary>
-                                    /// <returns>The figures the system gave when the device was opened.</returns>
-                                    member _.Latency() = Offer.latency reading }
+                                    /// <returns>The figures the system gave when the device was opened, and the sound that waits in the queue now.</returns>
+                                    member _.Latency() =
+                                        match AheadCells.read cells (Stopwatch.GetTimestamp()) with
+                                        | PlaysAsAsked
+                                        | PlaysAhead(_, _, Int32.MaxValue, _) -> Offer.latency 0 reading
+                                        | PlaysAhead(_, queued, _, _) -> Offer.latency queued reading }
                             Reading = reading
                             TakeEvents = fun () -> Mailbox.takeAll events
                             Counts = fun () -> Callback.counts shared
                             Close = close
                         }
+
+    /// <summary>
+    /// Opens the default output device through a set of system calls.
+    /// </summary>
+    /// <param name="calls">The system's calls: the real ones, or a fake.</param>
+    /// <param name="request">What the caller asks for, the sound to be held ahead among it; a fifth of a second when it leaves that to the device.</param>
+    /// <returns>The opened device, or why not; a failure leaves nothing acquired.</returns>
+    let openWith calls request =
+        openShaped (fun rate deviceFrames -> QueueShape.holding rate deviceFrames request.AskedAhead) calls request
 
     /// <summary>
     /// Opens the default output device of this Mac through the real frameworks.

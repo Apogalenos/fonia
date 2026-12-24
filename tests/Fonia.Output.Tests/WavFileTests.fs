@@ -204,6 +204,7 @@ let private storedFile channels encoding =
             AskedChannels = ChannelsOf channels
             AskedEncoding = EncodingOf encoding
             AskedDither = DitherAutomatic
+            AskedAhead = AheadAutomatic
             SpecificationSeed = 0x1234UL
         }
 

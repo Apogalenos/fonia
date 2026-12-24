@@ -12,3 +12,5 @@ libc android gettid and setpriority, to raise the writing thread to the system's
 absent_audio_library android a name that is not a library, imported on purpose by the Android probe to see which exception the runtime raises for an absent library (P13.A1); never called by the backend
 /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation macos the strings and numbers the system's properties come as, read and released when the output is described (P22.S02)
 /System/Library/Frameworks/IOKit.framework/IOKit macos the registry of the computer, read once for the codec of the built-in output, which Core Audio does not name (P22.S02)
+/usr/lib/libSystem.B.dylib macos the scheduling policy of the thread that makes sound, best effort (thread_policy_set, P26.S01)
+libc.so.6 linux the scheduling policy of the thread that makes sound, best effort (sched_setscheduler, P26.S01); absent on a system of another C library, which leaves the thread as it was

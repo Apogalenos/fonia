@@ -1,5 +1,7 @@
 namespace Fonia.Device.Linux
 
+open Fonia.Output
+
 /// <summary>
 /// How much the server is asked to buffer.
 /// </summary>
@@ -8,6 +10,16 @@ type Buffering =
     | TargetMilliseconds of milliseconds: int
 
 module Buffering =
+
+    /// <summary>
+    /// How much a request asks to buffer.
+    /// </summary>
+    /// <param name="asked">The sound to be held ahead.</param>
+    /// <returns>The server's or the device's own when the request leaves it to the device, and otherwise the length asked, in milliseconds.</returns>
+    let ofRequest asked =
+        match asked with
+        | AheadAutomatic -> ServerDefault
+        | AheadOf _ -> TargetMilliseconds(int (ceil (1000.0 * AheadRequest.seconds 0.0 asked)))
 
     /// <summary>
     /// The buffer attributes to ask for a stream.

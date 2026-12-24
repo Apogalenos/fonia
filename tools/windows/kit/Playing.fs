@@ -163,6 +163,13 @@ let monoOver channels gain fills inner =
         /// <summary>The inner device's events of the port.</summary>
         /// <returns>The events, oldest first.</returns>
         member _.TakeEvents() = inner.Device.TakeEvents()
+        /// <summary>What the device holds of the sound it was handed.</summary>
+        /// <returns>The reading.</returns>
+        member _.Ahead() = inner.Device.Ahead()
+        /// <summary>The platform's means to run a thread ahead of others.</summary>
+        /// <param name="frames">The frames of a turn.</param>
+        /// <returns>The means.</returns>
+        member _.Urgency frames = inner.Device.Urgency frames
         /// <summary>The inner device's latency.</summary>
         /// <returns>The answer.</returns>
         member _.Latency() = inner.Device.Latency() }

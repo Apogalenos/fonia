@@ -1,7 +1,10 @@
 module Fonia.Play.Tests.PlayTests
 
+open System.Threading
 open Xunit
 open Fonia
+open Fonia.Device
+open Fonia.Output
 open Fonia.Music
 open Fonia.Play.Tests.PacedDevice
 
@@ -154,3 +157,91 @@ let ``a recording plays at its pitch and length whatever the rate of the device`
         match Playing.preparedSound settings sound rate with
         | Ok(_, length) -> same frames length
         | Error fault -> failwith $"%A{fault}"
+
+/// <summary>
+/// The backend of a paced device that holds what it took for a number of frames before it is heard, and notes the frames taken when it is released.
+/// </summary>
+/// <param name="held">The frames held.</param>
+/// <param name="pacing">The paced device.</param>
+/// <param name="atRelease">Where the frames taken at the release are noted.</param>
+/// <param name="asked">Where the request is noted.</param>
+/// <returns>The backend.</returns>
+let private holding held pacing atRelease asked =
+    { Open =
+        fun request ->
+            asked.contents <- request.AskedAhead
+
+            pacing.Backend.Open request
+            |> Result.map (fun opened ->
+                let device = opened.Playing
+
+                let playing =
+                    { new IDevice with
+                        /// <summary>The device's offer.</summary>
+                        member _.Offered = device.Offered
+                        /// <summary>The device's grant.</summary>
+                        member _.Granted = device.Granted
+                        /// <summary>The device's state.</summary>
+                        /// <returns>The state.</returns>
+                        member _.State() = device.State()
+                        /// <summary>Starts the device.</summary>
+                        /// <param name="source">The source.</param>
+                        /// <returns>The answer.</returns>
+                        member _.Start source = device.Start source
+                        /// <summary>Stops the device.</summary>
+                        /// <returns>The answer.</returns>
+                        member _.Stop() = device.Stop()
+                        /// <summary>The device's events.</summary>
+                        /// <returns>The events.</returns>
+                        member _.TakeEvents() = device.TakeEvents()
+                        /// <summary>What was taken less what is held is heard.</summary>
+                        /// <returns>The reading.</returns>
+                        member _.Ahead() = PlaysAhead(max 0L (opened.FramesPlayed() - held), int held, int held, 0)
+                        /// <summary>No means.</summary>
+                        /// <param name="frames">The frames of a turn.</param>
+                        /// <returns>The means that do nothing.</returns>
+                        member _.Urgency _ = Urgency.none
+                        /// <summary>The device's latency.</summary>
+                        /// <returns>The answer.</returns>
+                        member _.Latency() = device.Latency() }
+
+                { opened with
+                    Playing = playing
+                    Release =
+                        fun () ->
+                            Volatile.Write(&atRelease.contents, opened.FramesPlayed())
+                            opened.Release() }) }
+
+/// <summary>
+/// Playing asks the device to hold the seconds the settings state, and ends when the sound was heard, not when it was handed over: a device that holds 4800 frames has taken at least that many beyond the length when it is released, and the samples are the offline render's.
+/// </summary>
+[<Fact>]
+let ``playing ends when the sound was heard and not when it was handed over`` () =
+    let pacing = paced 48000 true
+    let atRelease = ref 0L
+    let asked = ref AheadAutomatic
+    same (Ok()) (Playing.score (holding 4800L pacing atRelease asked) settings song)
+    same (AheadOf 0.2) asked.Value
+
+    match Score.compile 48000<Hz> song |> Result.mapError ignore |> Result.bind (fun compiled -> Score.render settings.TailSeconds compiled |> Result.mapError ignore) with
+    | Error() -> Assert.Fail "the offline render was refused"
+    | Ok expected ->
+        same true (atRelease.Value >= int64 expected.Length + 4800L)
+        same (patternsOf expected) (patternsOf (Array.sub (pacing.Heard()) 0 expected.Length))
+
+/// <summary>
+/// The standard depths: fifty milliseconds ahead of one-shot sounds and a fifth of a second ahead of songs; the ring is the settings' own on a device that takes sound ahead and longer by the same sound on one that takes none.
+/// </summary>
+[<Fact>]
+let ``the sound held ready is as long on every device`` () =
+    same (512, 256, 0.05) (OutputSettings.standard.RingFrames, OutputSettings.standard.LargestBlock, OutputSettings.standard.AheadSeconds)
+    same (4096, 1024, 0.2) (PlaySettings.standard.RingFrames, PlaySettings.standard.LargestBlock, PlaySettings.standard.AheadSeconds)
+    let pacing = paced 48000 true
+    let bare = pacing.Backend.Open(Request.automatic 7UL)
+    let ahead = (holding 10L pacing (ref 0L) (ref AheadAutomatic)).Open(Request.automatic 7UL)
+
+    match bare, ahead with
+    | Ok bare, Ok ahead ->
+        same 2912 (Depth.ring 0.05 512 48000 (bare.Playing.Ahead()))
+        same 512 (Depth.ring 0.05 512 48000 (ahead.Playing.Ahead()))
+    | _ -> Assert.Fail "the paced device was refused"

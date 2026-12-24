@@ -250,6 +250,13 @@ module AaudioDevice =
                                     /// <summary>The port's events: the removal of the stream and a source's failure with its type and message; the backend's own are in Opened.TakeEvents.</summary>
                                     /// <returns>The events since the last call, oldest first.</returns>
                                     member _.TakeEvents() = Mailbox.takeAll portEvents
+                                    /// <summary>What the device holds of the sound it was handed.</summary>
+                                    /// <returns>The reading.</returns>
+                                    member _.Ahead() = PlaysAsAsked
+                                    /// <summary>The platform's means to run a thread ahead of others.</summary>
+                                    /// <param name="frames">The frames of a turn.</param>
+                                    /// <returns>The means.</returns>
+                                    member _.Urgency _ = Urgency.none
                                     /// <summary>The port's latency: the buffer in use and the burst, in frames.</summary>
                                     /// <returns>The figures while the stream is whole; nothing reported once it is lost, faulted or closed.</returns>
                                     member _.Latency() =

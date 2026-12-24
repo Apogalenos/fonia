@@ -336,6 +336,13 @@ module Lifecycle =
             /// <summary>The port's events since the last call, oldest first, each once.</summary>
             /// <returns>The events.</returns>
             member _.TakeEvents() = control.TakeEvents()
+            /// <summary>What the device holds of the sound it was handed.</summary>
+            /// <returns>The reading.</returns>
+            member _.Ahead() = PlaysAsAsked
+            /// <summary>The platform's means to run a thread ahead of others.</summary>
+            /// <param name="frames">The frames of a turn.</param>
+            /// <returns>The means.</returns>
+            member _.Urgency _ = Urgency.none
             /// <summary>What the system says of the latency.</summary>
             /// <returns>The answer.</returns>
             member _.Latency() = control.Latency() },

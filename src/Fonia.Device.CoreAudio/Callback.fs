@@ -3,6 +3,7 @@ namespace Fonia.Device.CoreAudio
 open System
 open System.Runtime.InteropServices
 open System.Threading
+open Microsoft.FSharp.NativeInterop
 open Fonia.Device
 
 /// <summary>
@@ -107,6 +108,40 @@ module Callback =
         | false -> now + 1
 
     /// <summary>
+    /// Counts one call of the callback.
+    /// </summary>
+    /// <param name="shared">What is shared.</param>
+    let countCall shared =
+        Volatile.Write(&shared.CallCount.contents, next (Volatile.Read(&shared.CallCount.contents)))
+
+    /// <summary>
+    /// Counts one call answered without asking the source.
+    /// </summary>
+    /// <param name="shared">What is shared.</param>
+    let countSilenced shared =
+        Volatile.Write(&shared.SilencedCount.contents, next (Volatile.Read(&shared.SilencedCount.contents)))
+
+    /// <summary>
+    /// Fills lent memory from the source, makes the rest of it silent and counts what the source gave.
+    /// </summary>
+    /// <param name="shared">What is shared.</param>
+    /// <param name="address">The address of the first sample.</param>
+    /// <param name="asked">The frames the memory holds.</param>
+    /// <returns>The frames the source gave, from none to the frames asked: its answer is clamped.</returns>
+    let give shared address asked =
+        let channels = shared.Channels
+        let target = Span<float32>(NativePtr.toVoidPtr (NativePtr.ofNativeInt<float32> address), asked * channels)
+        let given = max 0 (min asked (Volatile.Read(&shared.SourceCell.contents).Fill target))
+        target.Slice(given * channels).Clear()
+        Volatile.Write(&shared.GivenCount.contents, Volatile.Read(&shared.GivenCount.contents) + int64 given)
+
+        match given < asked with
+        | true -> Volatile.Write(&shared.ShortCount.contents, next (Volatile.Read(&shared.ShortCount.contents)))
+        | false -> ()
+
+        given
+
+    /// <summary>
     /// Makes the lent buffer silent, in the one buffer of an interleaved list or in each buffer of another shape.
     /// </summary>
     /// <param name="list">The address of the list of buffers.</param>
@@ -144,12 +179,12 @@ module Callback =
     /// </remarks>
     let render shared flags asked list =
         Interlocked.Increment(&shared.Inside.contents) |> ignore
-        Volatile.Write(&shared.CallCount.contents, next (Volatile.Read(&shared.CallCount.contents)))
+        countCall shared
 
         let channels = shared.Channels
 
         match list = 0n with
-        | true -> Volatile.Write(&shared.SilencedCount.contents, next (Volatile.Read(&shared.SilencedCount.contents)))
+        | true -> countSilenced shared
         | false ->
             let buffers = Marshal.ReadInt32(list, 0)
             let width = Marshal.ReadInt32(list, 8)
@@ -160,22 +195,13 @@ module Callback =
 
             match fitting, Volatile.Read(&shared.PhaseCell.contents) with
             | true, Running ->
-                let target = Span<float32>(address.ToPointer(), asked * channels)
-                let given = max 0 (min asked (Volatile.Read(&shared.SourceCell.contents).Fill target))
-                target.Slice(given * channels).Clear()
-                Volatile.Write(&shared.GivenCount.contents, Volatile.Read(&shared.GivenCount.contents) + int64 given)
-
-                match given < asked with
-                | true -> Volatile.Write(&shared.ShortCount.contents, next (Volatile.Read(&shared.ShortCount.contents)))
-                | false -> ()
-
-                match given = 0 with
+                match give shared address asked = 0 with
                 | true -> markSilent flags
                 | false -> ()
             | true, (Idle | Suspended | Lost | LostRunning | Broken _ | BrokenRunning _ | Closed)
             | false, _ ->
                 silenceAll list
-                Volatile.Write(&shared.SilencedCount.contents, next (Volatile.Read(&shared.SilencedCount.contents)))
+                countSilenced shared
                 markSilent flags
 
         Interlocked.Decrement(&shared.Inside.contents) |> ignore

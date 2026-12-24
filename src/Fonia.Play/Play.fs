@@ -39,7 +39,7 @@ module Audio =
     /// </summary>
     /// <returns>The output, or why no device was opened.</returns>
     /// <remarks>
-    /// Provisional name. The output plays on the device's own channels where it has a standard layout, and on headphones only when the program states them with `openOutputWith Headphones`; a device of a count with no standard layout falls back to the one-channel output. The ring is small (1024 frames, 21 milliseconds at 48 000 hertz) and the output has 32 voices. With the environment variable FONIA_DEVICE set to simulated: and a rate, nothing is heard.
+    /// Provisional name. The output plays on the device's own channels where it has a standard layout, and on headphones only when the program states them with `openOutputWith Headphones`; a device of a count with no standard layout falls back to the one-channel output. A sound fired is heard about eighty milliseconds later: fifty milliseconds of sound are handed to the system ahead of time, so that the sound goes on while the program is held up for a moment, and the rest is the ring and the system's own buffers; `OutputSettings` states both. The output has 32 voices. With the environment variable FONIA_DEVICE set to simulated: and a rate, nothing is heard.
     /// </remarks>
     /// <example>
     /// <code>

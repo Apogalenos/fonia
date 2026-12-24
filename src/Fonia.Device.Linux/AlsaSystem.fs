@@ -301,4 +301,5 @@ module AlsaSystem =
             Delay = delay
             Drop = drop
             Close = close
+            Urgency = UrgencySystem.urgency
         }

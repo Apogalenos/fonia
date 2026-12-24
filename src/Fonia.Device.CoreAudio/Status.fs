@@ -4,7 +4,7 @@ namespace Fonia.Device.CoreAudio
 /// What a call of AudioToolbox or CoreAudio answered when it did not succeed, as a case of its own.
 /// </summary>
 /// <remarks>
-/// The names and the values are those of the system's headers (AUComponent.h, AudioHardwareBase.h and AudioHardware.h, CoreAudioBaseTypes.h of the macOS SDK); the status of a call is a signed 32-bit number of an open set, so the last case holds a number the headers of this SDK do not name, as a value, never as a wildcard.
+/// The names and the values are those of the system's headers (AUComponent.h, AudioHardwareBase.h and AudioHardware.h, CoreAudioBaseTypes.h, AudioQueue.h and AudioFormat.h of the macOS SDK); the status of a call is a signed 32-bit number of an open set, so the last case holds a number the headers of this SDK do not name, as a value, never as a wildcard.
 /// </remarks>
 type Status =
     | InvalidProperty
@@ -38,6 +38,27 @@ type Status =
     | ParameterError
     | MemoryFull
     | Unimplemented
+    | InvalidBuffer
+    | BufferEmpty
+    | DisposalPending
+    | InvalidQueueProperty
+    | InvalidQueuePropertySize
+    | InvalidQueueParameter
+    | CannotStart
+    | InvalidQueueDevice
+    | BufferInQueue
+    | InvalidRunState
+    | InvalidQueueType
+    | QueuePermissions
+    | InvalidQueuePropertyValue
+    | PrimeTimedOut
+    | CodecNotFound
+    | InvalidCodecAccess
+    | QueueInvalidated
+    | BufferEnqueuedTwice
+    | CannotStartYet
+    | EnqueueDuringReset
+    | UnsupportedDataFormat
     | Unrecognised of code: int
 
 module Status =
@@ -81,6 +102,27 @@ module Status =
         | -50 -> Some ParameterError
         | -108 -> Some MemoryFull
         | -4 -> Some Unimplemented
+        | -66687 -> Some InvalidBuffer
+        | -66686 -> Some BufferEmpty
+        | -66685 -> Some DisposalPending
+        | -66684 -> Some InvalidQueueProperty
+        | -66683 -> Some InvalidQueuePropertySize
+        | -66682 -> Some InvalidQueueParameter
+        | -66681 -> Some CannotStart
+        | -66680 -> Some InvalidQueueDevice
+        | -66679 -> Some BufferInQueue
+        | -66678 -> Some InvalidRunState
+        | -66677 -> Some InvalidQueueType
+        | -66676 -> Some QueuePermissions
+        | -66675 -> Some InvalidQueuePropertyValue
+        | -66674 -> Some PrimeTimedOut
+        | -66673 -> Some CodecNotFound
+        | -66672 -> Some InvalidCodecAccess
+        | -66671 -> Some QueueInvalidated
+        | -66666 -> Some BufferEnqueuedTwice
+        | -66665 -> Some CannotStartYet
+        | -66632 -> Some EnqueueDuringReset
+        | 1718449215 -> Some UnsupportedDataFormat
         | other -> Some(Unrecognised other)
 
     /// <summary>
@@ -124,20 +166,43 @@ module Status =
         | ParameterError -> -50
         | MemoryFull -> -108
         | Unimplemented -> -4
+        | InvalidBuffer -> -66687
+        | BufferEmpty -> -66686
+        | DisposalPending -> -66685
+        | InvalidQueueProperty -> -66684
+        | InvalidQueuePropertySize -> -66683
+        | InvalidQueueParameter -> -66682
+        | CannotStart -> -66681
+        | InvalidQueueDevice -> -66680
+        | BufferInQueue -> -66679
+        | InvalidRunState -> -66678
+        | InvalidQueueType -> -66677
+        | QueuePermissions -> -66676
+        | InvalidQueuePropertyValue -> -66675
+        | PrimeTimedOut -> -66674
+        | CodecNotFound -> -66673
+        | InvalidCodecAccess -> -66672
+        | QueueInvalidated -> -66671
+        | BufferEnqueuedTwice -> -66666
+        | CannotStartYet -> -66665
+        | EnqueueDuringReset -> -66632
+        | UnsupportedDataFormat -> 1718449215
         | Unrecognised other -> other
 
     /// <summary>
     /// Whether a status says that the device the call was made on is no longer there or no longer usable.
     /// </summary>
     /// <param name="status">The status.</param>
-    /// <returns>True for a bad object, device or stream, and for a hardware that is not running or not ready.</returns>
+    /// <returns>True for a bad object, device or stream, for a hardware that is not running or not ready, and for an audio queue whose device or server is gone.</returns>
     let meansDeviceLost status =
         match status with
         | BadObject
         | BadDevice
         | BadStream
         | HardwareNotRunning
-        | HardwareNotReady -> true
+        | HardwareNotReady
+        | InvalidQueueDevice
+        | QueueInvalidated -> true
         | InvalidProperty
         | InvalidParameter
         | InvalidElement
@@ -164,17 +229,37 @@ module Status =
         | ParameterError
         | MemoryFull
         | Unimplemented
+        | InvalidBuffer
+        | BufferEmpty
+        | DisposalPending
+        | InvalidQueueProperty
+        | InvalidQueuePropertySize
+        | InvalidQueueParameter
+        | CannotStart
+        | BufferInQueue
+        | InvalidRunState
+        | InvalidQueueType
+        | QueuePermissions
+        | InvalidQueuePropertyValue
+        | PrimeTimedOut
+        | CodecNotFound
+        | InvalidCodecAccess
+        | BufferEnqueuedTwice
+        | CannotStartYet
+        | EnqueueDuringReset
+        | UnsupportedDataFormat
         | Unrecognised _ -> false
 
     /// <summary>
     /// Whether a status says that the format asked for is not one the system takes.
     /// </summary>
     /// <param name="status">The status.</param>
-    /// <returns>True for the two statuses that name a format.</returns>
+    /// <returns>True for the three statuses that name a format.</returns>
     let meansFormatRefused status =
         match status with
         | FormatNotSupported
-        | UnsupportedDeviceFormat -> true
+        | UnsupportedDeviceFormat
+        | UnsupportedDataFormat -> true
         | InvalidProperty
         | InvalidParameter
         | InvalidElement
@@ -204,4 +289,24 @@ module Status =
         | ParameterError
         | MemoryFull
         | Unimplemented
+        | InvalidBuffer
+        | BufferEmpty
+        | DisposalPending
+        | InvalidQueueProperty
+        | InvalidQueuePropertySize
+        | InvalidQueueParameter
+        | CannotStart
+        | InvalidQueueDevice
+        | BufferInQueue
+        | InvalidRunState
+        | InvalidQueueType
+        | QueuePermissions
+        | InvalidQueuePropertyValue
+        | PrimeTimedOut
+        | CodecNotFound
+        | InvalidCodecAccess
+        | QueueInvalidated
+        | BufferEnqueuedTwice
+        | CannotStartYet
+        | EnqueueDuringReset
         | Unrecognised _ -> false

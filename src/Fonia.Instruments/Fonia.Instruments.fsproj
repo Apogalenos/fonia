@@ -2,7 +2,7 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackageId>Fonia.Instruments</PackageId>
-    <Description>Instruments for Fonia, computed from formulae with no recordings: grand, bright and electric pianos, guitars, marimba, cello, clarinet, flute, and a bank of synth basses, leads, pads, plucks, keys, drums and effects. Play a note or a phrase in one line.</Description>
+    <Description>Instruments for Fonia, computed from formulae with no recordings: grand, bright and electric pianos, guitars, electric bass, marimba, cello, clarinet, flute, a bass drum, snare and closed hi-hat, and a bank of synth basses, leads, pads, plucks, keys, drums and effects. Play a note or a phrase in one line.</Description>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../Fonia/Fonia.fsproj" />
@@ -36,8 +36,17 @@
     <Compile Include="Waves.fs" />
     <Compile Include="Synthesis.fs" />
     <Compile Include="Circuits.fs" />
+    <Compile Include="Numbers.fs" />
+    <Compile Include="Membrane.fs" />
+    <Compile Include="StruckDrum.fs" />
+    <Compile Include="Cymbals.fs" />
+    <Compile Include="Knocking.fs" />
+    <Compile Include="SmallRoom.fs" />
+    <Compile Include="Drumkit.fs" />
+    <Compile Include="Fingerstyle.fs" />
     <Compile Include="Instrument.fs" />
-    <Compile Include="Acoustic.fs" />
     <Compile Include="Synths.fs" />
+    <Compile Include="Drums.fs" />
+    <Compile Include="Acoustic.fs" />
   </ItemGroup>
 </Project>
