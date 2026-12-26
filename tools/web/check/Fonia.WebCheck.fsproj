@@ -7,6 +7,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Output/Fonia.Output.fsproj" />
     <ProjectReference Include="../../../src/Fonia.Engine/Fonia.Engine.fsproj" />
     <ProjectReference Include="../../../src/Fonia.Patch/Fonia.Patch.fsproj" />
     <ProjectReference Include="../../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />

@@ -68,6 +68,8 @@ export function createContext() {
   return new Constructor();
 }
 
+const gestures = ['pointerdown', 'pointerup', 'touchend', 'keydown'];
+
 export async function attach(context, frames, channels, shared) {
   const make = (bytes) => (shared ? new SharedArrayBuffer(bytes) : new ArrayBuffer(bytes));
   const header = make(32);
@@ -94,6 +96,10 @@ export async function attach(context, frames, channels, shared) {
   }
   node.onprocessorerror = () => { link.failed = true; };
   node.connect(context.destination);
+  link.wake = () => {
+    if (context.state !== 'running' && context.state !== 'closed') context.resume().catch(() => {});
+  };
+  for (const kind of gestures) globalThis.addEventListener(kind, link.wake, { capture: true, passive: true });
   return link;
 }
 
@@ -143,6 +149,7 @@ export function resume(context) {
 }
 
 export function release(link) {
+  for (const kind of gestures) globalThis.removeEventListener(kind, link.wake, { capture: true });
   link.node.disconnect();
 }
 

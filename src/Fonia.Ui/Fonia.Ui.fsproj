@@ -8,6 +8,7 @@
   <ItemGroup>
     <ProjectReference Include="../Fonia/Fonia.fsproj" />
     <ProjectReference Include="../Fonia.SystemSounds/Fonia.SystemSounds.fsproj" />
+    <ProjectReference Include="../Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
     <ProjectReference Include="../Fonia.Interface/Fonia.Interface.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Play/Fonia.Play.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Surface/Fonia.Surface.fsproj" PrivateAssets="all" />

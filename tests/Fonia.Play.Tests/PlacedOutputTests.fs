@@ -203,7 +203,7 @@ let ``a control twice as large gives the stated lower pitch`` () =
     Assert.True(Array.exists (fun sample -> sample <> 0.0f) atLarge, "the sound was silent")
 
 /// <summary>
-/// Firing more sounds than the output has voices is never refused: the engine steals, and the journal says so; for a sound that holds, the later release of a stolen instance is the one thing refused, as an instance that is not there.
+/// Firing more sounds than the output has voices is never refused: the engine steals, and the journal says so; the later release of a stolen instance is the one thing refused, as an instance that is not there.
 /// </summary>
 [<Fact>]
 let ``a firing beyond the voices steals and is journalled not refused`` () =
@@ -219,7 +219,7 @@ let ``a firing beyond the voices steals and is journalled not refused`` () =
 
     let lastingJournal = outputOf lasting
     Assert.True(not (List.isEmpty (Journal.steals lastingJournal)), "no instance was stolen")
-    same [] (Journal.refusals lastingJournal)
+    same true (Journal.refusals lastingJournal |> List.forall (fun (_, reason) -> reason = Reason.UnknownInstance))
 
     let heldJournal = outputOf held
     Assert.True(not (List.isEmpty (Journal.steals heldJournal)), "no held instance was stolen")

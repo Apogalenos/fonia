@@ -143,3 +143,23 @@ let ``every system sound is heard from a wide button`` () =
         energyOf 2 0 heard = 0.0
 
     same [] (System.Enum.GetValues<SystemSoundName>() |> List.ofArray |> List.filter isSilent)
+
+/// <summary>
+/// An output that opens after the window was made, as in a browser, sounds at the click, and the sound of the control was made ready without a click.
+/// </summary>
+[<AvaloniaFact>]
+let ``a control made before the output was opened sounds once there is one`` () =
+    Application.Current.Resources.Remove Sound.OutputKey |> ignore
+    let window, button = windowWith 368.0 268.0 64.0 64.0 (fun each -> Fonia.Ui.Sound.SetOnClick(each, SystemSoundName.Tap))
+    button.RaiseEvent(RoutedEventArgs(Button.ClickEvent))
+    let output, source = applicationOutput ()
+    global.Avalonia.Threading.Dispatcher.UIThread.RunJobs()
+    let silent = pulledChannels source 2 [ 128 ] frames
+    same true (silent |> Array.forall (fun sample -> sample = 0.0f))
+    same true (clicked button source |> Array.exists (fun sample -> sample <> 0.0f))
+
+    match Firing.close output with
+    | Ok journal -> same true (Fonia.Engine.Journal.admissions journal |> List.isEmpty |> not)
+    | Error fault -> failwith $"%A{fault}"
+
+    window.Close()

@@ -87,11 +87,12 @@ type StandardHeadFault =
     | EarsOutsideRange of fault: EarFault
 
 /// <summary>
-/// The task of a render thread, by what it writes to: the ring or the block queue.
+/// What renders, by what it writes to: a thread's task over the ring or the block queue, or the device's own pull, which holds the engine it has reached.
 /// </summary>
 type private Work =
     | RingWork of System.Threading.Tasks.Task<Result<Engine, AdvanceFault>>
     | QueueWork of System.Threading.Tasks.Task<Result<Engine, QueuedFault>>
+    | PullWork of reached: (unit -> Result<Engine, QueuedFault>)
 
 /// <summary>
 /// The render thread as the player holds it: the means to stop it and the task that ends with its result.
@@ -205,6 +206,7 @@ module Player =
             match thread.Work with
             | RingWork task -> task.Result |> Result.mapError RenderThreadFailed
             | QueueWork task -> task.Result |> Result.mapError PlacedRenderFailed
+            | PullWork reached -> reached () |> Result.mapError PlacedRenderFailed
         with :? AggregateException as failure ->
             let cause = failure.GetBaseException()
             Error(RenderThreadThrew(cause.GetType().FullName, cause.Message))
@@ -419,14 +421,15 @@ module Player =
                         | Headphones -> ValueNone }
 
     /// <summary>
-    /// What a placing player does whatever the layout: the queue, the buffers and the render thread are made, the queue is filled, then the device is started with a source over the stage the layout chose.
+    /// What a placing player does whatever the layout: the queue and the buffers are made, the render thread is started and the queue filled where a thread renders, then the device is started with a source over the stage the layout chose.
     /// </summary>
+    /// <param name="by">Who renders: a thread of the player's own, or the device's pull.</param>
     /// <param name="settings">The settings.</param>
     /// <param name="engine">The engine at the start, of either delivery.</param>
     /// <param name="device">The device.</param>
     /// <param name="stageOf">Makes the stage from the queue's reader end and the number of slots, or says why not.</param>
     /// <returns>The player, or why not; a refusal leaves no thread behind.</returns>
-    let private placing<'S when 'S: struct and 'S :> IBlockStage<'S>> settings engine (device: IDevice) (stageOf: BlockQueueReader -> int -> StageLinks -> Result<'S, PlayerFault>) =
+    let private placing<'S when 'S: struct and 'S :> IBlockStage<'S>> by settings engine (device: IDevice) (stageOf: BlockQueueReader -> int -> StageLinks -> Result<'S, PlayerFault>) =
         let slots = VoiceTable.slotCount (Engine.table engine)
 
         match BlockQueue.make settings.QueueBlocks slots settings.PlacedLargest, Lent.make settings.PlacedLargest settings.TurnBlocks engine, DryStore.make slots settings.PlacedLargest with
@@ -444,81 +447,102 @@ module Player =
                 let outbox = Mailbox.make ()
                 let halt = new CancellationTokenSource()
                 let source = QueueSource.make stage device.Granted.GrantedChannels
-                let renderSettings = { Largest = settings.PlacedLargest; RoomSeen = id }
                 let rendered = FrameCell.make (int64 (Engine.clock engine))
-                let work = RenderThread.startQueuedUrgently (device.Urgency settings.PlacedLargest) rendered renderSettings lent bedStore writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
-                let rendering = { Halt = halt; Work = QueueWork work }
+                let ready () = int (FrameCell.read rendered - PlayedFrames.read placing.PlacingLinks.LinkPlayed)
 
-                let rec primed () =
-                    match BlockQueue.available reader >= settings.QueueBlocks, work.IsCompleted with
-                    | true, _ -> Ok()
-                    | false, true ->
-                        match stoppedThread rendering with
-                        | Error fault -> Error fault
-                        | Ok _ -> Error RenderThreadEnded
-                    | false, false ->
-                        RenderThread.pause ()
-                        primed ()
+                let playing rendering =
+                    { Inbox = inbox
+                      Outbox = outbox
+                      Rendering = rendering
+                      Device = device
+                      First = int64 (Engine.clock engine)
+                      Count = source.Underruns
+                      Gave = source.Refusals
+                      Placing = Some placing
+                      Where =
+                        positionReader engine (settings.QueueBlocks * settings.PlacedLargest) rendered (fun () ->
+                            PlayedFrames.read placing.PlacingLinks.LinkPlayed - int64 (Engine.clock engine))
+                      Admitting = admittingOf engine settings.PlacedLargest settings.PlacedAdmissible }
 
-                match primed () with
-                | Error fault -> Error fault
-                | Ok() ->
-                    let ready () =
-                        match BlockQueue.available reader >= settings.QueueBlocks with
-                        | true -> Int32.MaxValue
-                        | false -> int (FrameCell.read rendered - PlayedFrames.read placing.PlacingLinks.LinkPlayed)
+                match by with
+                | DevicePull ->
+                    let pull = RenderPull.make rendered settings.PlacedLargest lent bedStore writer inbox outbox engine
+                    let pulled = RenderPull.source pull.Turn ready settings.PlacedLargest device.Granted.GrantedChannels source.Source
 
-                    let waiting =
-                        { Ready = ready
-                          Ended = fun () -> work.IsCompleted
-                          Holds = device.Ahead
-                          Reserve = reserveOf device.Granted.GrantedRate
-                          Portion = max 1 settings.PlacedLargest
-                          Behind = source.Source
-                          WaitingChannels = device.Granted.GrantedChannels }
+                    guarded (fun () -> device.Start pulled)
+                    |> Result.map (fun () -> playing { Halt = halt; Work = PullWork pull.Reached })
+                | OwnThread ->
+                    let renderSettings = { Largest = settings.PlacedLargest; RoomSeen = id }
+                    let work = RenderThread.startQueuedUrgently (device.Urgency settings.PlacedLargest) rendered renderSettings lent bedStore writer inbox outbox (fun () -> halt.IsCancellationRequested) engine
+                    let rendering = { Halt = halt; Work = QueueWork work }
 
-                    match guarded (fun () -> device.Start(PatientSource.over RenderThread.pause waiting)) with
+                    let rec primed () =
+                        match BlockQueue.available reader >= settings.QueueBlocks, work.IsCompleted with
+                        | true, _ -> Ok()
+                        | false, true ->
+                            match stoppedThread rendering with
+                            | Error fault -> Error fault
+                            | Ok _ -> Error RenderThreadEnded
+                        | false, false ->
+                            RenderThread.pause ()
+                            primed ()
+
+                    match primed () with
+                    | Error fault -> Error fault
                     | Ok() ->
-                        Ok
-                            { Inbox = inbox
-                              Outbox = outbox
-                              Rendering = rendering
-                              Device = device
-                              First = int64 (Engine.clock engine)
-                              Count = source.Underruns
-                              Gave = source.Refusals
-                              Placing = Some placing
-                              Where =
-                                positionReader engine (settings.QueueBlocks * settings.PlacedLargest) rendered (fun () ->
-                                    PlayedFrames.read placing.PlacingLinks.LinkPlayed - int64 (Engine.clock engine))
-                              Admitting = admittingOf engine settings.PlacedLargest settings.PlacedAdmissible }
-                    | Error fault ->
-                        stoppedThread rendering |> ignore
-                        Error fault
+                        let waiting =
+                            { Ready =
+                                fun () ->
+                                    match BlockQueue.available reader >= settings.QueueBlocks with
+                                    | true -> Int32.MaxValue
+                                    | false -> ready ()
+                              Ended = fun () -> work.IsCompleted
+                              Holds = device.Ahead
+                              Reserve = reserveOf device.Granted.GrantedRate
+                              Portion = max 1 settings.PlacedLargest
+                              Behind = source.Source
+                              WaitingChannels = device.Granted.GrantedChannels }
+
+                        match guarded (fun () -> device.Start(PatientSource.over RenderThread.pause waiting)) with
+                        | Ok() -> Ok(playing rendering)
+                        | Error fault ->
+                            stoppedThread rendering |> ignore
+                            Error fault
 
     /// <summary>
-    /// Starts the player of placed sound: the queue, the buffers and the render thread are made, then the device is started with a source over the queue and the stage of the layout.
+    /// Starts the player of placed sound: the queue, the buffers and what renders are made, then the device is started with a source over the queue and the stage of the layout.
     /// </summary>
+    /// <param name="by">Who renders: a thread of the player's own, or the device's pull, for a program that has one thread only.</param>
     /// <param name="settings">The settings.</param>
     /// <param name="engine">The engine at the start, of either delivery.</param>
     /// <param name="device">The device; it is started with the player's frame source.</param>
     /// <returns>The player, or why not; a refusal leaves no thread behind.</returns>
     /// <remarks>
-    /// The engine's rate must be the device's, as for start, and the layout's channel count the device's. An engine of one channel that delivers only the mix plays on any layout: its output is the bed (rule S39). The layout is matched ONCE here: loudspeakers make a SpeakerStage and headphones a HeadStage, and the source is made over that type, so the device's callback never asks which it is.
+    /// The engine's rate must be the device's, as for start, and the layout's channel count the device's. An engine of one channel that delivers only the mix plays on any layout: its output is the bed (rule S39). The layout is matched ONCE here: loudspeakers make a SpeakerStage and headphones a HeadStage, and the source is made over that type, so the device's callback never asks which it is. Rendered by the device's pull, the samples are the same, no thread is started and nothing waits.
     /// </remarks>
-    let startPlaced settings engine device =
+    let startPlacedBy by settings engine device =
         match rateRefusal engine device, layoutRefusal settings.PlacedLayout device.Granted.GrantedChannels with
         | Some fault, _ -> Error fault
         | None, Some fault -> Error fault
         | None, None ->
             match settings.PlacedLayout with
             | Headphones ->
-                placing settings engine device (fun reader slots links ->
+                placing by settings engine device (fun reader slots links ->
                     HeadStage.make reader settings.PlacedHead slots settings.PlacedLargest links
                     |> Result.mapError HeadStageRefused)
             | Loudspeakers arrangement ->
-                placing settings engine device (fun reader _ links ->
+                placing by settings engine device (fun reader _ links ->
                     Ok(SpeakerStage.make reader (SpeakerRenderer.start settings.PlacedModel arrangement) links))
+
+    /// <summary>
+    /// Starts the player of placed sound with a render thread of its own.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="engine">The engine at the start, of either delivery.</param>
+    /// <param name="device">The device; it is started with the player's frame source.</param>
+    /// <returns>The player, or why not; a refusal leaves no thread behind.</returns>
+    let startPlaced settings engine device =
+        startPlacedBy OwnThread settings engine device
 
     /// <summary>
     /// Hands scheduled events to the render thread, from any thread.

@@ -358,3 +358,27 @@ let ``the gains of a ring's seats carry the whole power`` layout =
         let backward = [ for channel in channels - 1 .. -1 .. 0 -> Projection.aimGain arrangement aim channel ] |> List.rev
         same (forward |> List.map BitConverter.SingleToInt32Bits) (backward |> List.map BitConverter.SingleToInt32Bits)
         same true (abs (float (forward |> List.sumBy (fun gain -> gain * gain)) - 1.0) < 1e-5)
+
+/// <summary>
+/// The slots of a store of which only some are voiced, and a bed: with voices in the first, in the last and in no slot, over a bed of zeros, of negative zeros and of one sample that sounds, the render equals the oracle that visits every slot and adds every bed, bit for bit.
+/// </summary>
+[<Fact>]
+let ``a render that passes over empty slots and a silent bed equals the oracle bit for bit`` () =
+    let count = 60
+    let voiced slot = [ 0..5 ] |> List.map (fun each -> if List.contains each slot then (edgeSlots 0 count)[5] else Silent)
+    let beds = [ Array.zeroCreate<float32> count; Array.create count -0.0f; Array.init count (fun frame -> if frame = 59 then 0.25f else 0.0f) ]
+
+    for layout in [ "stereo"; "mono"; "seven-one-windows" ] do
+        for slots in [ []; [ 0 ]; [ 5 ]; [ 0; 4 ] ] do
+            for bed in beds do
+                let store = madeStore 6 256
+                fillStore 0L count (voiced slots) bed store
+                same (match slots with | [] -> 0 | _ -> List.max slots + 1) (DryStore.voicedSlots store)
+                let trajectory = listenerOver [ 0L, 0.25, 0.0, -0.5 ] 0L (int64 count)
+                let output = Array.create (count * channelCountOf (standard layout)) 99.0f
+
+                match SpeakerRenderer.renderStore (speakerStarted (standard layout)) store trajectory (Span<float32>(output)) with
+                | Rendered next ->
+                    same (ValueSome(int64 count)) (SpeakerRenderer.next next)
+                    sameBlock $"{layout} with the slots %A{slots}" (oldOutput (standard layout) Settled store trajectory) output
+                | Refused fault -> failwith $"refused: %A{fault}"

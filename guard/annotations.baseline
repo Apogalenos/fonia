@@ -86,3 +86,4 @@ tests/Fonia.Ui.Tests/SampleTests.fs 3 the folder walked upwards, the folder and 
 src/Fonia.Device/Metering.fs 1 the port that is observed, an interface whose members are called before anything settles its type
 src/Fonia.Instruments/Numbers.fs 2 the two factors of a product of vectors of either precision: an operator of the generic Vector256 is not found before the type of its operands is known
 src/Fonia.Device/PatientSource.fs 1 byref-like span: the block lent by the device (nothing before the call can settle a span type)
+src/Fonia.Device/RenderPull.fs 2 the source behind, an interface whose member is called before anything settles its type, and the byref-like block lent by the device (nothing before the call can settle a span type)

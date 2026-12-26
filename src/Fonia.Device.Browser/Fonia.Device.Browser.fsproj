@@ -9,6 +9,7 @@
     <ProjectReference Include="../Fonia.Device/Fonia.Device.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Engine/Fonia.Engine.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Output/Fonia.Output.fsproj" PrivateAssets="all" />
+    <ProjectReference Include="../Fonia.Play/Fonia.Play.fsproj" PrivateAssets="all" />
     <ProjectReference Include="../Fonia.Patch/Fonia.Patch.fsproj" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
@@ -23,6 +24,7 @@
     <Compile Include="EnginePull.fs" />
     <Compile Include="BrowserDevice.fs" />
     <Compile Include="BrowserSystem.fs" />
+    <Compile Include="BrowserAudio.fs" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="js/fonia-web-audio.js" LogicalName="fonia-web-audio.js" />

@@ -172,7 +172,17 @@ let writtenOf number sound =
     Fonia.Engine.Score.definition number 1 release patch
 
 /// <summary>
-/// The events of one fired sound, written by hand: its start, and for a sound that holds its release after the hold.
+/// The frames after its start at which a fired sound is released: its length when it ends by itself, otherwise the hold of the settings.
+/// </summary>
+/// <param name="sound">The sound.</param>
+/// <returns>The frames at 48 kHz.</returns>
+let releaseAfter sound =
+    match Sound.length sound with
+    | SoundLength.Lasts seconds -> int64 (ceil (seconds / 1.0<s> * 48000.0))
+    | SoundLength.Holds -> int64 (ceil (settings.HoldSeconds / 1.0<s> * 48000.0))
+
+/// <summary>
+/// The events of one fired sound, written by hand: its start and its release.
 /// </summary>
 /// <param name="definition">The identity the output gave the sound.</param>
 /// <param name="instance">The number of the firing, from one.</param>
@@ -185,15 +195,10 @@ let eventsOf definition instance frame sound =
           Sequence = int64 instance
           Event = StartInstance(DefinitionId(int64 definition), InstanceId(int64 instance), Map.empty) }
 
-    match Sound.length sound with
-    | SoundLength.Lasts _ -> [ start ]
-    | SoundLength.Holds ->
-        let hold = int64 (ceil (settings.HoldSeconds / 1.0<s> * 48000.0))
-
-        [ start
-          { At = (frame + hold) * 1L<sample>
-            Sequence = int64 instance
-            Event = ReleaseInstance(InstanceId(int64 instance)) } ]
+    [ start
+      { At = (frame + releaseAfter sound) * 1L<sample>
+        Sequence = int64 instance
+        Event = ReleaseInstance(InstanceId(int64 instance)) } ]
 
 /// <summary>
 /// What the sounds fired at the given frames give when the engine is given every event at once and rendered offline.

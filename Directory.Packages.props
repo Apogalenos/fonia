@@ -4,6 +4,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="Avalonia" Version="11.3.13" />
+    <PackageVersion Include="Avalonia.Browser" Version="11.3.13" />
+    <PackageVersion Include="Avalonia.Themes.Simple" Version="11.3.13" />
     <PackageVersion Include="Avalonia.FuncUI" Version="1.6.0" />
     <PackageVersion Include="Avalonia.Headless" Version="11.3.13" />
     <PackageVersion Include="Avalonia.Headless.XUnit" Version="11.3.13" />

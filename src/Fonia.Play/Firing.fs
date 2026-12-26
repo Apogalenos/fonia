@@ -169,7 +169,7 @@ module Firing =
         | None -> admitted ()
 
     /// <summary>
-    /// The scheduled events of one start: its start event and, for a sound that holds, its release after the hold.
+    /// The scheduled events of one start: its start event and its release, at the end of a sound that ends by itself and after the hold of one that does not.
     /// </summary>
     /// <param name="frame">The sample it starts at.</param>
     /// <param name="rate">The rate in hertz.</param>
@@ -178,24 +178,25 @@ module Firing =
     /// <param name="instance">The number of the firing, from one.</param>
     /// <param name="start">The start event.</param>
     /// <returns>The scheduled events, whose sequence number is the instance's.</returns>
+    /// <remarks>The engine keeps a voice until it is released, also one that has fallen silent: without a release every sound fired would go on being rendered, up to the output's voices.</remarks>
     let private startAndRelease frame rate settings sound instance start =
         let scheduled =
             { At = frame * 1L<sample>
               Sequence = instance
               Event = start }
 
-        match Sound.length sound with
-        | SoundLength.Lasts _ -> [ scheduled ]
-        | SoundLength.Holds ->
-            let hold = int64 (ceil (settings.HoldSeconds / 1.0<s> * float rate))
+        let seconds =
+            match Sound.length sound with
+            | SoundLength.Lasts lasting -> lasting
+            | SoundLength.Holds -> settings.HoldSeconds
 
-            [ scheduled
-              { At = (frame + hold) * 1L<sample>
-                Sequence = instance
-                Event = ReleaseInstance(InstanceId instance) } ]
+        [ scheduled
+          { At = (frame + int64 (ceil (seconds / 1.0<s> * float rate))) * 1L<sample>
+            Sequence = instance
+            Event = ReleaseInstance(InstanceId instance) } ]
 
     /// <summary>
-    /// The scheduled events of one firing of a prepared sound: its start and, for a sound that holds, its release after the hold.
+    /// The scheduled events of one firing of a prepared sound: its start and its release.
     /// </summary>
     /// <param name="definition">The number of the sound's definition.</param>
     /// <param name="instance">The number of the firing, from one.</param>
@@ -402,6 +403,88 @@ module Firing =
         | _ -> None
 
     /// <summary>
+    /// Makes an output that places sound over a device of its own channels, laid out as stated.
+    /// </summary>
+    /// <param name="by">Who renders.</param>
+    /// <param name="blocks">The blocks of the queue between the engine and the device.</param>
+    /// <param name="settings">The settings.</param>
+    /// <param name="layout">The layout of the device's channels, whose count is the device's.</param>
+    /// <param name="release">What releases the device when the output is closed.</param>
+    /// <param name="device">The device.</param>
+    /// <returns>The output, or why not.</returns>
+    let private overPlacedBy by blocks settings layout release device =
+        let observed, levels = Metering.observed device
+        let rate = observed.Granted.GrantedRate
+
+        let model =
+            InverseAttenuation.create 1.0f<metre> 1.0f
+            |> Result.map InverseModel
+            |> Result.mapError (LateStageFault.DistanceRefused >> refusedPlaced)
+
+        let head model =
+            Player.standardHead (float rate) model
+            |> Result.mapError (function
+                | StandardHeadFault.HeadOutsideRange fault -> LateStageFault.HeadModelRefused fault
+                | StandardHeadFault.EarsOutsideRange fault -> LateStageFault.EarFilterRefused fault)
+            |> Result.mapError refusedPlaced
+
+        let listener =
+            TrackerClock.create "fonia-samples" (int64 rate)
+            |> Result.mapError (LateStageFault.ListenerClockRefused >> refusedPlaced)
+            |> Result.bind (fun clock ->
+                ClockAnchor.create 0L 0L
+                |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
+                |> Result.bind (fun first ->
+                    ClockAnchor.create (int64 rate) (int64 rate)
+                    |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
+                    |> Result.map (fun second ->
+                        { ListenerClock = clock
+                          ListenerSpan = MapSpan.standard
+                          ListenerHorizonSeconds = 0.05
+                          ListenerPoses =
+                            [ { SamplePose = Pose.upright (Point.saturated 0.0 0.0 0.0)
+                                SampleClock = clock
+                                SampleTicks = 0L
+                                SampleKind = Measured
+                                SampleLinear = None
+                                SampleAngular = None } ]
+                          ListenerAnchors = [ first; second ]
+                          ListenerKeep = 64
+                          ListenerKeepVersions = 1024
+                          ListenerRecord = 1024 })))
+
+        Engine.createDelivering WithVoices rate settings.Voices settings.StealSeconds Definitions.empty
+        |> Result.mapError (EngineNotMade >> OfflineFault.EngineRefused >> PlayFault.NotPrepared)
+        |> Result.bind (fun engine ->
+            model
+            |> Result.bind (fun madeModel ->
+                head madeModel
+                |> Result.bind (fun madeHead ->
+                    listener
+                    |> Result.bind (fun madeListener ->
+                        Player.startPlacedBy
+                            by
+                            { PlacedLayout = layout
+                              QueueBlocks = blocks
+                              PlacedLargest = settings.LargestBlock
+                              TurnBlocks = 8
+                              PlacedModel = madeModel
+                              PlacedHead = madeHead
+                              PlacedListener = madeListener
+                              PlacedAdmissible = settings.Admissible }
+                            engine
+                            observed
+                        |> Result.mapError PlayerRefused
+                        |> Result.map (fun player ->
+                            { Player = player
+                              Rate = rate
+                              Settings = settings
+                              Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
+                              Placing = placingOf layout
+                              Levels = levels
+                              Release = release })))))
+
+    /// <summary>
     /// Makes an output over a device of its own channels, laid out as stated.
     /// </summary>
     /// <param name="settings">The settings.</param>
@@ -413,76 +496,22 @@ module Firing =
         match Layout.channelCount layout with
         | 1 -> over settings release device
         | _ ->
-            let rate = device.Granted.GrantedRate
+            let ring = Depth.ring settings.AheadSeconds settings.RingFrames device.Granted.GrantedRate (device.Ahead())
+            overPlacedBy OwnThread (max 2 (ring / settings.LargestBlock)) settings layout release device
 
-            let model =
-                InverseAttenuation.create 1.0f<metre> 1.0f
-                |> Result.map InverseModel
-                |> Result.mapError (LateStageFault.DistanceRefused >> refusedPlaced)
+    /// <summary>
+    /// Makes an output that renders when its device asks for sound and starts no thread, for a program that has one thread only, such as a page of a browser.
+    /// </summary>
+    /// <param name="settings">The settings.</param>
+    /// <param name="opened">The device opened, with its layout where the system tells it, and what releases it when the output is closed.</param>
+    /// <returns>The output, or why not; a refusal releases nothing.</returns>
+    /// <remarks>The samples are those of an output with a thread. What is held ready is the device's own buffer: the queue holds two blocks, so that a sound fired is not kept waiting behind sound made too early.</remarks>
+    let overPulled settings opened =
+        let channels = opened.Channels.Granted.GrantedChannels
 
-            let head model =
-                Player.standardHead (float rate) model
-                |> Result.mapError (function
-                    | StandardHeadFault.HeadOutsideRange fault -> LateStageFault.HeadModelRefused fault
-                    | StandardHeadFault.EarsOutsideRange fault -> LateStageFault.EarFilterRefused fault)
-                |> Result.mapError refusedPlaced
-
-            let listener =
-                TrackerClock.create "fonia-samples" (int64 rate)
-                |> Result.mapError (LateStageFault.ListenerClockRefused >> refusedPlaced)
-                |> Result.bind (fun clock ->
-                    ClockAnchor.create 0L 0L
-                    |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
-                    |> Result.bind (fun first ->
-                        ClockAnchor.create (int64 rate) (int64 rate)
-                        |> Result.mapError (LateStageFault.ListenerAnchorRefused >> refusedPlaced)
-                        |> Result.map (fun second ->
-                            { ListenerClock = clock
-                              ListenerSpan = MapSpan.standard
-                              ListenerHorizonSeconds = 0.05
-                              ListenerPoses =
-                                [ { SamplePose = Pose.upright (Point.saturated 0.0 0.0 0.0)
-                                    SampleClock = clock
-                                    SampleTicks = 0L
-                                    SampleKind = Measured
-                                    SampleLinear = None
-                                    SampleAngular = None } ]
-                              ListenerAnchors = [ first; second ]
-                              ListenerKeep = 64
-                              ListenerKeepVersions = 1024
-                              ListenerRecord = 1024 })))
-
-            let observed, levels = Metering.observed device
-
-            Engine.createDelivering WithVoices rate settings.Voices settings.StealSeconds Definitions.empty
-            |> Result.mapError (EngineNotMade >> OfflineFault.EngineRefused >> PlayFault.NotPrepared)
-            |> Result.bind (fun engine ->
-                model
-                |> Result.bind (fun madeModel ->
-                    head madeModel
-                    |> Result.bind (fun madeHead ->
-                        listener
-                        |> Result.bind (fun madeListener ->
-                            Player.startPlaced
-                                { PlacedLayout = layout
-                                  QueueBlocks = max 2 (Depth.ring settings.AheadSeconds settings.RingFrames rate (device.Ahead()) / settings.LargestBlock)
-                                  PlacedLargest = settings.LargestBlock
-                                  TurnBlocks = 8
-                                  PlacedModel = madeModel
-                                  PlacedHead = madeHead
-                                  PlacedListener = madeListener
-                                  PlacedAdmissible = settings.Admissible }
-                                engine
-                                observed
-                            |> Result.mapError PlayerRefused
-                            |> Result.map (fun player ->
-                                { Player = player
-                                  Rate = rate
-                                  Settings = settings
-                                  Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
-                                  Placing = placingOf layout
-                                  Levels = levels
-                                  Release = release })))))
+        match opened.Stated |> Option.orElse (standardLayoutOf channels) with
+        | None -> Error(NoStandardLayout channels)
+        | Some layout -> overPlacedBy DevicePull 2 settings layout opened.Free opened.Channels
 
     /// <summary>
     /// Opens the device of a placed backend and makes an output over its own channels.

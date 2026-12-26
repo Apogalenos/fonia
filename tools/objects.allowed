@@ -4,3 +4,4 @@ tools/ios/play/Program.fs the application delegate class that iOS demands to sta
 tools/android/probe/MainActivity.fs .NET for Android starts an application through an Activity class that the platform instantiates and calls back: the smallest one, whose one override starts the probe's function on a thread
 tools/android/probe/Callbacks.fs the delegate types and the one marker type the probe compares as routes for a native callback into managed code (the question the probe exists to answer); nothing else
 tools/android/play/MainActivity.fs .NET for Android starts an application through an Activity class that the platform instantiates and calls back: the smallest one, whose one override starts the play function on a thread
+tools/web/avalonia/Program.fs the Application class that Avalonia instantiates and calls back to start a program: the smallest one, whose two overrides add the theme and show one button

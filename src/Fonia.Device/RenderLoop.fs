@@ -190,7 +190,7 @@ module RenderLoop =
     /// <param name="engine">The engine before the turn.</param>
     /// <returns>The turn, with the number of blocks copied into the queue, or why it stopped.</returns>
     /// <remarks>
-    /// The arrived events are entered first, so they are kept even when nothing is rendered. The call is bounded by the queue's free blocks: the stores lent are limited to that number (Lent.limited) and Advance.framesWithin cuts the call where the next range would have no store, so every range the call fills has a free block to be copied into and nothing is ever dropped. A queue with no free block gives a turn that renders nothing: the engine returned is the one with the events entered and its clock where it was, so the engine is always the state after exactly the blocks that were queued. An engine that delivers only the mix has no ranges: the turn renders up to the largest block and publishes one block whose bed is that output and whose slots are all unvoiced (rule S39: the bed of a layout), or none when the queue is full. A turn allocates what Advance.advance allocates, the limited buffers' record and array of stores, and the result.
+    /// The arrived events are entered first, so they are kept even when nothing is rendered. The call is bounded by the queue's free blocks: the stores lent are limited to that number (Lent.limited) and Advance.framesWithin cuts the call where the next range would have no store, so every range the call fills has a free block to be copied into and nothing is ever dropped. A queue with no free block gives a turn that renders nothing and plans nothing, for a thread that waits asks a thousand times a second: the engine returned is the one with the events entered and its clock where it was, so the engine is always the state after exactly the blocks that were queued. An engine that delivers only the mix has no ranges: the turn renders up to the largest block and publishes one block whose bed is that output and whose slots are all unvoiced (rule S39: the bed of a layout), or none when the queue is full. A turn allocates what Advance.advance allocates, the limited buffers' record and array of stores, and the result.
     /// </remarks>
     let turnQueued lent bedStore largest block writer arrived engine =
         let entered =
@@ -203,7 +203,7 @@ module RenderLoop =
         match Engine.delivery entered with
         | WithVoices ->
             let limited = Lent.limited free lent
-            let room = max 0 (min largest (Lent.callCapacity lent))
+            let room = match free with | 0 -> 0 | _ -> max 0 (min largest (Lent.callCapacity lent))
 
             match Advance.framesWithin limited entered room with
             | Error fault -> Error(Advanced fault)

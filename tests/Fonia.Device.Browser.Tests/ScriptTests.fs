@@ -47,3 +47,13 @@ let ``the slots the script reads and writes are the slots of the protocol`` () =
     same true (text.Contains "Atomics.store(link.header, 1, write)")
     same true (text.Contains "Atomics.load(link.header, 2)")
     same true (text.Contains "Atomics.load(link.header, 3)")
+
+/// <summary>
+/// The script resumes a context that waits at the user's first click, touch or key, and stops listening when the node is released.
+/// </summary>
+[<Fact>]
+let ``the script listens for the user's first gesture and stops when it is released`` () =
+    let text = File.ReadAllText(file "fonia-web-audio.js")
+    same true (text.Contains "const gestures = ['pointerdown', 'pointerup', 'touchend', 'keydown'];")
+    same true (text.Contains "globalThis.addEventListener(kind, link.wake, { capture: true, passive: true })")
+    same true (text.Contains "globalThis.removeEventListener(kind, link.wake, { capture: true })")

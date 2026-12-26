@@ -3,9 +3,12 @@ namespace Fonia.Ui
 open System
 open System.Runtime.CompilerServices
 open Fonia
+open Fonia.Device.Browser
 open global.Avalonia
 open global.Avalonia.Controls
 open global.Avalonia.Interactivity
+open global.Avalonia.Logging
+open global.Avalonia.Threading
 
 /// <summary>
 /// The attached properties by which a control of a window plays a sound when it is clicked.
@@ -154,10 +157,10 @@ type Sound private () =
         | _ -> ()
 
     /// <summary>
-    /// Makes the sound of a control ready on the application's output and listens for its click, once.
+    /// Makes the sound of a control ready on the application's output, where it has one.
     /// </summary>
     /// <param name="control">The control.</param>
-    static member Attach(control: Control) =
+    static member private Prepare control =
         match Sound.OutputOf(), Sound.SoundOf control with
         | None, _ -> ()
         | Some ready, Some sound ->
@@ -168,10 +171,30 @@ type Sound private () =
             | Error _ -> ()
         | _ -> ()
 
-        match control.GetValue handled with
-        | true -> ()
-        | false ->
+    /// <summary>
+    /// Makes the sound of a control ready on the application's output and listens for its click, once.
+    /// </summary>
+    /// <param name="control">The control.</param>
+    /// <remarks>Where the output opens after the control is made, as in a browser, the sound is made ready then, one control at a time between the window's other work.</remarks>
+    static member Attach(control: Control) =
+        Sound.Prepare control
+
+        match control.GetValue handled, Sound.OutputOf() with
+        | true, _ -> ()
+        | false, output ->
             control.SetValue(handled, true) |> ignore
+
+            match output with
+            | Some _ -> ()
+            | None ->
+                control
+                    .GetResourceObservable(outputKey)
+                    .Subscribe(fun _ ->
+                        match Sound.OutputOf() with
+                        | Some _ -> Dispatcher.UIThread.Post((fun () -> Sound.Prepare control), DispatcherPriority.Background)
+                        | None -> ())
+                |> ignore
+
             control.AddHandler(Button.ClickEvent, EventHandler<RoutedEventArgs>(fun sender _ -> Sound.Play(sender :?> Control)))
 
 /// <summary>
@@ -186,14 +209,34 @@ type AppBuilderExtensions =
     /// <param name="builder">The application builder.</param>
     /// <returns>The builder.</returns>
     /// <remarks>
-    /// With no device the application goes on without sound: nothing is thrown at its start.
+    /// With no device the application goes on without sound: nothing is thrown at its start, and the reason is written to Avalonia's log or, where the program keeps none, to the error stream. In a browser the output is opened while the application starts, and the browser lets it sound from the user's first click or key.
     /// </remarks>
     [<Extension>]
     static member UseFonia(builder: AppBuilder) =
         builder.AfterSetup(fun _ ->
-            match Audio.openOutput () with
-            | Ok output -> AppBuilderExtensions.Keep output
-            | Error _ -> ())
+            match OperatingSystem.IsBrowser() with
+            | true ->
+                task {
+                    let! opened = BrowserAudio.openOutput ()
+                    AppBuilderExtensions.KeepOpened opened
+                }
+                |> ignore
+            | false -> Audio.openOutput () |> AppBuilderExtensions.KeepOpened)
+
+    /// <summary>
+    /// Keeps an output that was opened, or tells why none was.
+    /// </summary>
+    /// <param name="opened">The output, or why no device was opened.</param>
+    static member private KeepOpened opened =
+        match opened with
+        | Ok output -> AppBuilderExtensions.Keep output
+        | Error fault ->
+            let told = "Fonia opened no sound output: " + Placement.reasonOf fault
+            let logger = Logger.TryGet(LogEventLevel.Error, "Fonia")
+
+            match logger.HasValue with
+            | true -> logger.Value.Log(null, told)
+            | false -> Console.Error.WriteLine told
 
     /// <summary>
     /// Uses an output the program has opened itself for the application, and closes it when the process ends.

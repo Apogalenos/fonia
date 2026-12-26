@@ -134,15 +134,10 @@ let placedEventsOf definition instance firing =
             | Some point -> StartPlaced(identity, InstanceId(int64 instance), firing.Arguments, point)
             | None -> StartInstance(identity, InstanceId(int64 instance), firing.Arguments) }
 
-    match Sound.length firing.Sound with
-    | SoundLength.Lasts _ -> [ start ]
-    | SoundLength.Holds ->
-        let hold = int64 (ceil (settings.HoldSeconds / 1.0<s> * 48000.0))
-
-        [ start
-          { At = (firing.Frame + hold) * 1L<sample>
-            Sequence = int64 instance
-            Event = ReleaseInstance(InstanceId(int64 instance)) } ]
+    [ start
+      { At = (firing.Frame + releaseAfter firing.Sound) * 1L<sample>
+        Sequence = int64 instance
+        Event = ReleaseInstance(InstanceId(int64 instance)) } ]
 
 /// <summary>
 /// What the firings give when the engine that delivers voices is given every event at once, and the placed voices are composed offline onto loudspeakers.

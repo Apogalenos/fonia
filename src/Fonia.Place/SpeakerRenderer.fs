@@ -228,12 +228,16 @@ module private SpeakerBodies =
             VoicesStore: DryStore
             /// The frame of the store the window begins at.
             VoicesOffset: int
+            /// The slots that hold all the store's voices.
+            VoicesUntil: int
+            /// Whether a sample of the window's bed is not zero.
+            VoicesBedSounds: bool
         }
 
         interface IDryVoices with
-            /// <summary>The number of slots of the store.</summary>
+            /// <summary>The slots of the store up to and with the last voiced one.</summary>
             /// <returns>The count.</returns>
-            member voices.SlotCount = DryStore.slotCount voices.VoicesStore
+            member voices.SlotCount = voices.VoicesUntil
 
             /// <summary>The slot's one ramp: it holds over every frame of the block.</summary>
             /// <param name="slot">The slot.</param>
@@ -246,9 +250,9 @@ module private SpeakerBodies =
             /// <returns>The sample.</returns>
             member voices.DryAt(slot, frame) = DryStore.dryAt slot (voices.VoicesOffset + frame) voices.VoicesStore
 
-            /// <summary>Whether a bed was given.</summary>
-            /// <returns>True: a store always has one, of silence when nothing was written.</returns>
-            member voices.HasBed = true
+            /// <summary>Whether the window has a bed to add: one of zeros changes no sample.</summary>
+            /// <returns>True when a sample of it is not zero.</returns>
+            member voices.HasBed = voices.VoicesBedSounds
 
             /// <summary>The bed's sample at the frame.</summary>
             /// <param name="frame">The frame in the block.</param>
@@ -502,6 +506,14 @@ module private SpeakerBodies =
             addBed body.BodyArrangement body.BodyChannels frame.FrameOrigin frame.FrameBlend bed aimed 0 target
 
     /// <summary>
+    /// Writes silence for the frames of a block without a voice and without a bed.
+    /// </summary>
+    /// <param name="body">The block.</param>
+    /// <param name="target">The lent output.</param>
+    let clearFrames body target =
+        clearChannels 0 (body.BodyFrames * body.BodyChannels) 0 target
+
+    /// <summary>
     /// Writes the frames of a block into the lent output, from the first frame.
     /// </summary>
     /// <param name="body">The block.</param>
@@ -723,7 +735,9 @@ module SpeakerRenderer =
               BodyPieces = pieces
               BodyAiming = aiming }
 
-        writeFrames body 0 target
+        match body.BodyVoices.SlotCount, body.BodyVoices.HasBed with
+        | 0, false -> clearFrames body target
+        | _ -> writeFrames body 0 target
 
         Rendered
             { state with
@@ -783,7 +797,14 @@ module SpeakerRenderer =
 
                 match refusal state count first pieces (lengthOf output) ValueNone with
                 | ValueSome fault -> Refused fault
-                | ValueNone -> rendered state aiming { VoicesStore = store; VoicesOffset = offset } count first pieces output
+                | ValueNone ->
+                    let voices =
+                        { VoicesStore = store
+                          VoicesOffset = offset
+                          VoicesUntil = DryStore.voicedSlots store
+                          VoicesBedSounds = MemoryExtensions.IndexOfAnyExcept((DryStore.bed store).Slice(offset, count), 0.0f) >= 0 }
+
+                    rendered state aiming voices count first pieces output
 
     /// <summary>
     /// Renders a window of a DryStore, a run of its frames from one inside it, against the listener's trajectory into the channels of the layout in use and gives the next state: the entry a device's callback calls when its block ends inside a store.

@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <WasmDebugLevel>0</WasmDebugLevel>
+    <Description>The check of an Avalonia application in a browser without threads: a window with one button, UseFonia and nothing else, whose click must be heard.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/Fonia.Ui/Fonia.Ui.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Play/Fonia.Play.fsproj" />
+    <ProjectReference Include="../../../src/Fonia.Interface/Fonia.Interface.fsproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" />
+    <PackageReference Include="Avalonia.Themes.Simple" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.fs" />
+  </ItemGroup>
+</Project>

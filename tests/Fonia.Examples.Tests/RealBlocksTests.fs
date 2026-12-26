@@ -192,7 +192,7 @@ let ``the blocks of the README together use every definition and keep the layout
 /// </summary>
 /// <returns>The text of the project file.</returns>
 let private csharpProject () =
-    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-beta.3\" />"
+    let packageLine = "<PackageReference Include=\"Fonia\" Version=\"1.0.0-beta.4\" />"
 
     let shown =
         fencesIn "xml" (repositoryText "README.md")

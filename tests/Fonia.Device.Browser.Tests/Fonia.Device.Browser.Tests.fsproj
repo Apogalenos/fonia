@@ -8,6 +8,9 @@
     <ProjectReference Include="../../src/Fonia.Device.Browser/Fonia.Device.Browser.fsproj" />
     <ProjectReference Include="../Fonia.Device.Contract/Fonia.Device.Contract.fsproj" />
     <ProjectReference Include="../../src/Fonia.Device/Fonia.Device.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Play/Fonia.Play.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Surface/Fonia.Surface.fsproj" />
+    <ProjectReference Include="../../src/Fonia.Music/Fonia.Music.fsproj" />
     <ProjectReference Include="../../src/Fonia.Engine/Fonia.Engine.fsproj" />
     <ProjectReference Include="../../src/Fonia.Output/Fonia.Output.fsproj" />
     <ProjectReference Include="../../src/Fonia.Primitives/Fonia.Primitives.fsproj" />
@@ -31,6 +34,7 @@
     <Compile Include="EnginePullTests.fs" />
     <Compile Include="BrowserDeviceTests.fs" />
     <Compile Include="PumpAllocationTests.fs" />
+    <Compile Include="BrowserAudioTests.fs" />
     <Compile Include="ScriptTests.fs" />
     <Compile Include="SystemTests.fs" />
     <Compile Include="ContractTests.fs" />

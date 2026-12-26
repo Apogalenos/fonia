@@ -45,3 +45,26 @@ module Placement =
               Top = top
               Width = width
               Height = height } }
+
+    /// <summary>
+    /// Why no output was opened, in words.
+    /// </summary>
+    /// <param name="fault">The fault.</param>
+    /// <returns>The reason.</returns>
+    let reasonOf fault =
+        match fault with
+        | NoDevice(NoBackendForThisSystem system) -> $"no output for this system ({system})"
+        | NoDevice(PlatformRefused(platform, reason)) -> $"{platform}: {reason}"
+        | NoDevice(CoreAudioRefused _)
+        | NoDevice(LinuxRefused _)
+        | NoDevice(WindowsRefused _) -> "the system's default output could not be opened"
+        | NoStandardLayout channels -> $"the output has {channels} channels, which is no standard layout"
+        | DeviceRefused refused -> "the device refused: " + Fonia.Device.DeviceFault.describe refused
+        | SongRefused _
+        | SoundRefused _
+        | NotPrepared _
+        | PlayerRefused _
+        | PlaybackStalled _
+        | DeviceEndedPlaying _
+        | PlayerNotStopped _
+        | RecordingRefused _ -> "the player did not start"

@@ -178,3 +178,27 @@ let ``stages that resume after refused windows allocate nothing`` () =
 
     same 0L (measure speakers)
     same 0L (measure heads)
+
+/// <summary>
+/// A turn that finds the queue full does not go through the events that are due: a waiting thread asks again every millisecond, and the notes waiting to begin cost it nothing.
+/// </summary>
+[<Fact>]
+let ``a turn with a full queue costs no more when notes are due than when none is`` () =
+    let script = read keyOfLabel "placed-chord"
+    let idle = engineForScript script
+    let due = Engine.enter (delivered script) idle
+    let lent = lentWith 256 8 idle
+    let slots = VoiceTable.slotCount (Engine.table idle)
+    let writer, _ = match BlockQueue.make 1 slots 256 with | Ok ends -> ends | Error fault -> failwith $"refused: %A{fault}"
+    let bedStore = match DryStore.make slots 256 with | Ok made -> made | Error fault -> failwith $"refused: %A{fault}"
+    let block = Memory<float32>(Array.zeroCreate<float32> 256)
+    let turn engine = RenderLoop.turnQueued lent bedStore 256 block writer [] engine
+
+    match turn idle with
+    | Ok made -> same 1 made.Published
+    | Error fault -> failwith $"a turn was refused: %A{fault}"
+
+    let costOf engine = bytesOf (fun () -> turn engine |> ignore)
+    costOf idle |> ignore
+    costOf due |> ignore
+    same (costOf idle) (costOf due)

@@ -32,6 +32,7 @@
     <Compile Include="OutputTests.fs" />
     <Compile Include="PlacedOutputSupport.fs" />
     <Compile Include="PlacedOutputTests.fs" />
+    <Compile Include="PulledOutputTests.fs" />
     <Compile Include="LevelsTests.fs" />
     <Compile Include="OutputModuleTests.fs" />
     <Compile Include="FaultTests.fs" />

@@ -36,6 +36,7 @@
     <Compile Include="RingSource.fs" />
     <Compile Include="PatientSource.fs" />
     <Compile Include="RenderThread.fs" />
+    <Compile Include="RenderPull.fs" />
     <Compile Include="Player.fs" />
   </ItemGroup>
 </Project>

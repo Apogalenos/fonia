@@ -132,6 +132,26 @@ module DryStore =
         Span<float32>(store.StoreBed, 0, frames store)
 
     /// <summary>
+    /// The number of the last voiced slot below a slot, plus one.
+    /// </summary>
+    /// <param name="slot">The slot below which to look.</param>
+    /// <param name="store">The store.</param>
+    /// <returns>The slots up to and with the last voiced one, or zero when none is voiced.</returns>
+    [<TailCall>]
+    let rec private voicedBelow slot store =
+        match slot with
+        | 0 -> 0
+        | _ when store.StoreVoiced[slot - 1] -> slot
+        | _ -> voicedBelow (slot - 1) store
+
+    /// <summary>
+    /// The slots that hold all the voices of the block: up to and with the last voiced one.
+    /// </summary>
+    /// <param name="store">The store.</param>
+    /// <returns>The count, zero for a block without a voice.</returns>
+    let voicedSlots store = voicedBelow (slotCount store) store
+
+    /// <summary>
     /// The bed of the block.
     /// </summary>
     /// <param name="store">The store.</param>
