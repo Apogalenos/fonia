@@ -35,6 +35,8 @@ type OutputSettings =
         HoldSeconds: float<s>
         /// How many different sounds may be prepared over the life of the output.
         Admissible: int
+        /// The seconds of sound an output with no thread of its own keeps: a sound that ends by itself is made once and then replayed, until so much is kept; what comes after it is made each time it is fired.
+        KeptSeconds: float<s>
     }
 
 module OutputSettings =
@@ -46,7 +48,8 @@ module OutputSettings =
           Voices = 32
           StealSeconds = 0.005
           HoldSeconds = 2.0<s>
-          Admissible = 1024 }
+          Admissible = 1024
+          KeptSeconds = 60.0<s> }
 
 /// <summary>
 /// The definitions an output holds and the numbers it gives to what comes next.
@@ -60,6 +63,10 @@ type private Table =
         NextInstance: int64
         /// <summary>The prepared sounds, by the hash of each sound, with the definition number each was given.</summary>
         Prepared: Map<int, (Sound * int64) list>
+        /// <summary>What is kept of the sounds fired, by the number of the definition and the arguments they were started with.</summary>
+        Kept: Map<int64 * Map<ParameterName, float32>, Kept>
+        /// <summary>The samples kept or in the making.</summary>
+        KeptFrames: int64
     }
 
 /// <summary>
@@ -89,11 +96,38 @@ type AudioOutput =
             Release: unit -> unit
             /// <summary>Whether the output places a sound, and how.</summary>
             Placing: Placing
+            /// <summary>Who renders: with no thread of its own the output keeps the sounds it has fired.</summary>
+            RenderedBy: RenderedBy
             /// <summary>Reads the level of every channel of the device.</summary>
             Levels: unit -> OutputLevels
         }
 
 module Firing =
+    let private emptyTable =
+        { NextDefinition = 1L
+          NextInstance = 1L
+          Prepared = Map.empty
+          Kept = Map.empty
+          KeptFrames = 0L }
+
+    /// <summary>
+    /// The seconds over which a sound fades once it is released.
+    /// </summary>
+    /// <param name="sound">The sound.</param>
+    /// <returns>The seconds.</returns>
+    let private releaseOf sound =
+        match Sound.release sound with
+        | Some seconds -> seconds / 1.0<s>
+        | None -> Score.defaultRelease / 1.0<s>
+
+    /// <summary>
+    /// The samples after which a sound that ends by itself is released.
+    /// </summary>
+    /// <param name="rate">The rate in hertz.</param>
+    /// <param name="seconds">The seconds of the sound.</param>
+    /// <returns>The samples.</returns>
+    let private lastingFrames rate seconds = int64 (ceil (seconds / 1.0<s> * float rate))
+
     /// <summary>
     /// The number of the definition of a sound, preparing and admitting it when the output does not hold it yet.
     /// </summary>
@@ -135,12 +169,7 @@ module Firing =
                     Sound.toPatch sound
                     |> Result.mapError SoundNotCompiled
                     |> Result.bind (fun patch ->
-                        let release =
-                            match Sound.release sound with
-                            | Some seconds -> seconds / 1.0<s>
-                            | None -> Score.defaultRelease / 1.0<s>
-
-                        Score.definitions rate [ Score.definition (int number) 1 release patch ]
+                        Score.definitions rate [ Score.definition (int number) 1 (releaseOf sound) patch ]
                         |> Result.mapError (DefinitionsNotMade >> OfflineFault.EngineRefused >> DefinitionNotMade)
                         |> Result.bind (fun made ->
                             Player.admit (Definitions.toList made) player
@@ -169,6 +198,100 @@ module Firing =
         | None -> admitted ()
 
     /// <summary>
+    /// What an output starts for a firing: the sound itself, or its replay when it is kept.
+    /// </summary>
+    /// <param name="sound">The sound.</param>
+    /// <param name="arguments">The arguments the firing starts with.</param>
+    /// <param name="definition">The number of the sound's definition.</param>
+    /// <param name="output">The output.</param>
+    /// <returns>The number of the definition to start and the arguments it is started with.</returns>
+    /// <remarks>The first firing of a sound that ends by itself also begins its making. What is kept is the voice before its place, so each firing is placed anew.</remarks>
+    let private startedFor sound arguments definition output =
+        let key = definition, arguments
+        let table = LatestValue.read output.Table
+
+        match output.RenderedBy, Map.tryFind key table.Kept, Sound.length sound with
+        | OwnThread, _, _
+        | DevicePull, _, SoundLength.Holds
+        | DevicePull, Some(InTheMaking _), _
+        | DevicePull, Some AlwaysLive, _ -> definition, arguments
+        | DevicePull, Some(Replayed replay), _ -> replay, Map.empty
+        | DevicePull, None, SoundLength.Lasts seconds ->
+            let release = releaseOf sound * 1.0<s>
+            let frames = lastingFrames output.Rate seconds + lastingFrames output.Rate release
+
+            let begun =
+                match table.KeptFrames + frames <= lastingFrames output.Rate output.Settings.KeptSeconds with
+                | false -> None
+                | true ->
+                    Sound.toPatch sound
+                    |> Result.toOption
+                    |> Option.bind (Keeping.start output.Rate (releaseOf sound) arguments (int frames))
+
+            let kept, held =
+                match begun with
+                | Some making -> InTheMaking making, frames
+                | None -> AlwaysLive, 0L
+
+            LatestValue.update output.Table (fun current ->
+                Ok
+                    { current with
+                        Kept = Map.add key kept current.Kept
+                        KeptFrames = current.KeptFrames + held })
+            |> ignore<Result<Table, unit>>
+
+            definition, arguments
+
+    /// <summary>
+    /// Admits the replay of a sound that has been made.
+    /// </summary>
+    /// <param name="rate">The rate in hertz.</param>
+    /// <param name="player">The player.</param>
+    /// <param name="cell">The output's table.</param>
+    /// <param name="making">The making, with nothing left to make.</param>
+    /// <returns>What is kept: the replay, or that the sound is made each time when the player admits no more.</returns>
+    let private admittedReplay rate player cell making =
+        lock cell (fun () ->
+            let number = (LatestValue.read cell).NextDefinition
+
+            Score.definitions rate [ Score.definition (int number) 1 making.MakingRelease (Keeping.replaying rate making) ]
+            |> Result.toOption
+            |> Option.bind (fun made -> Player.admit (Definitions.toList made) player |> Result.toOption)
+            |> Option.bind (fun () ->
+                LatestValue.update cell (fun current -> Ok { current with NextDefinition = current.NextDefinition + 1L })
+                |> Result.toOption<Table, unit>)
+            |> Option.map (fun _ -> Replayed number)
+            |> Option.defaultValue AlwaysLive)
+
+    /// <summary>
+    /// Goes on with the first sound in the making.
+    /// </summary>
+    /// <param name="rate">The rate in hertz.</param>
+    /// <param name="player">The player.</param>
+    /// <param name="cell">The output's table.</param>
+    /// <param name="wanted">The samples to make at most.</param>
+    let private madeOnward rate player cell wanted =
+        let inTheMaking =
+            (LatestValue.read cell).Kept
+            |> Map.tryPick (fun key kept ->
+                match kept with
+                | InTheMaking making -> Some(key, making)
+                | Replayed _
+                | AlwaysLive -> None)
+
+        match inTheMaking with
+        | None -> ()
+        | Some(key, making) ->
+            let kept =
+                match Keeping.onward wanted making with
+                | None -> AlwaysLive
+                | Some made when made.MakingLeft > 0 -> InTheMaking made
+                | Some made -> admittedReplay rate player cell made
+
+            LatestValue.update cell (fun current -> Ok { current with Kept = Map.add key kept current.Kept })
+            |> ignore<Result<Table, unit>>
+
+    /// <summary>
     /// The scheduled events of one start: its start event and its release, at the end of a sound that ends by itself and after the hold of one that does not.
     /// </summary>
     /// <param name="frame">The sample it starts at.</param>
@@ -191,7 +314,7 @@ module Firing =
             | SoundLength.Holds -> settings.HoldSeconds
 
         [ scheduled
-          { At = (frame + int64 (ceil (seconds / 1.0<s> * float rate))) * 1L<sample>
+          { At = (frame + lastingFrames rate seconds) * 1L<sample>
             Sequence = instance
             Event = ReleaseInstance(InstanceId instance) } ]
 
@@ -199,29 +322,33 @@ module Firing =
     /// The scheduled events of one firing of a prepared sound: its start and its release.
     /// </summary>
     /// <param name="definition">The number of the sound's definition.</param>
+    /// <param name="arguments">The arguments the instance starts with.</param>
     /// <param name="instance">The number of the firing, from one.</param>
     /// <param name="frame">The sample it starts at.</param>
     /// <param name="rate">The rate in hertz.</param>
     /// <param name="settings">The settings.</param>
     /// <param name="sound">The sound.</param>
     /// <returns>The scheduled events, whose sequence number is the instance's.</returns>
-    let private scheduledOf definition instance frame rate settings sound =
-        startAndRelease frame rate settings sound instance (StartInstance(DefinitionId definition, InstanceId instance, Map.empty))
+    let private scheduledOf definition arguments instance frame rate settings sound =
+        startAndRelease frame rate settings sound instance (StartInstance(DefinitionId definition, InstanceId instance, arguments))
 
     /// <summary>
     /// Fires a sound whose start events are a function of its definition and instance numbers, numbering the instance once.
     /// </summary>
-    /// <param name="eventsOf">The start events of a firing, for its definition and instance numbers.</param>
+    /// <param name="eventsOf">The start events of a firing, for its definition, its arguments and its instance number.</param>
+    /// <param name="arguments">The arguments the sound is started with.</param>
     /// <param name="sound">The sound.</param>
     /// <param name="output">The output.</param>
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
-    let private fireEvents eventsOf sound output =
+    let private fireEvents eventsOf arguments sound output =
         definitionFor sound output
         |> Result.bind (fun definition ->
+            let started, given = startedFor sound arguments definition output
+
             LatestValue.update output.Table (fun table -> Ok { table with NextInstance = table.NextInstance + 1L })
             |> Result.map (fun after -> after.NextInstance - 1L)
             |> Result.bind (fun instance ->
-                Player.send (eventsOf definition instance) output.Player
+                Player.send (eventsOf started given instance) output.Player
                 |> Result.mapError NotDelivered))
 
     /// <summary>
@@ -247,14 +374,15 @@ module Firing =
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
     let private firePlacedEvents frame place sound arguments output =
         fireEvents
-            (fun definition instance ->
+            (fun definition given instance ->
                 let start =
                     match output.Placing with
-                    | Unplaced -> StartInstance(DefinitionId definition, InstanceId instance, arguments)
+                    | Unplaced -> StartInstance(DefinitionId definition, InstanceId instance, given)
                     | AcrossOnly
-                    | AcrossAndUp -> StartPlaced(DefinitionId definition, InstanceId instance, arguments, place)
+                    | AcrossAndUp -> StartPlaced(DefinitionId definition, InstanceId instance, given, place)
 
                 startAndRelease frame output.Rate output.Settings sound instance start)
+            arguments
             sound
             output
 
@@ -307,7 +435,8 @@ module Firing =
                 { Player = player
                   Rate = rate
                   Settings = settings
-                  Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
+                  Table = LatestValue.make emptyTable
+                  RenderedBy = OwnThread
                   Placing = Unplaced
                   Levels = levels
                   Release = release }))
@@ -356,7 +485,7 @@ module Firing =
     /// <param name="output">The output.</param>
     /// <returns>Unit when the events were left for the render thread, or why not.</returns>
     let fireAtFrame frame sound output =
-        fireEvents (fun definition instance -> scheduledOf definition instance frame output.Rate output.Settings sound) sound output
+        fireEvents (fun definition given instance -> scheduledOf definition given instance frame output.Rate output.Settings sound) Map.empty sound output
 
     /// <summary>
     /// Fires a sound now.
@@ -412,9 +541,22 @@ module Firing =
     /// <param name="release">What releases the device when the output is closed.</param>
     /// <param name="device">The device.</param>
     /// <returns>The output, or why not.</returns>
+    /// <remarks>With no thread of its own the output makes one frame of what it keeps for every two it plays, inside the device's pull: a sound is ready to be replayed after twice its length, and its making costs half of what playing it does.</remarks>
     let private overPlacedBy by blocks settings layout release device =
-        let observed, levels = Metering.observed device
-        let rate = observed.Granted.GrantedRate
+        let metered, levels = Metering.observed device
+        let rate = metered.Granted.GrantedRate
+        let table = LatestValue.make emptyTable
+        let started = LatestValue.make None
+
+        let observed =
+            match by with
+            | OwnThread -> metered
+            | DevicePull ->
+                metered
+                |> Keeping.besideThePull (fun frames ->
+                    match LatestValue.read started with
+                    | Some player -> madeOnward rate player table ((frames + 1) / 2)
+                    | None -> ())
 
         let model =
             InverseAttenuation.create 1.0f<metre> 1.0f
@@ -476,10 +618,13 @@ module Firing =
                             observed
                         |> Result.mapError PlayerRefused
                         |> Result.map (fun player ->
+                            LatestValue.update started (fun _ -> Ok(Some player)) |> ignore<Result<Player option, unit>>
+
                             { Player = player
                               Rate = rate
                               Settings = settings
-                              Table = LatestValue.make { NextDefinition = 1L; NextInstance = 1L; Prepared = Map.empty }
+                              Table = table
+                              RenderedBy = by
                               Placing = placingOf layout
                               Levels = levels
                               Release = release })))))

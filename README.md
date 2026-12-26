@@ -51,7 +51,7 @@ dotnet add package Fonia.Ui.FuncUI --prerelease
 or, in a project file:
 
 ```xml
-<PackageReference Include="Fonia" Version="1.0.0-beta.4" />
+<PackageReference Include="Fonia" Version="1.0.0-beta.5" />
 ```
 
 One package, `Fonia`, holds the engine, the surface, the player and the desktop device backends (macOS, Linux and
@@ -839,7 +839,7 @@ Fonia is a library for C# as it is. The program below needs the package and six 
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Fonia" Version="1.0.0-beta.4" />
+    <PackageReference Include="Fonia" Version="1.0.0-beta.5" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Fonia.PhraseModule" Alias="Phrases" />

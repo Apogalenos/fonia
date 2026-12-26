@@ -6,6 +6,7 @@ open Xunit
 open Fonia
 open Fonia.Device
 open Fonia.Engine
+open Fonia.Music
 open Fonia.Output
 open Fonia.Place
 open Fonia.Device.Tests.PlayerSupport
@@ -165,3 +166,142 @@ let ``letting a sound go at its end changes nothing that is heard`` () =
         sameSamples kept[.. until - 1] ended[.. until - 1]
         let largest = Array.map2 (fun left right -> abs (left - right)) kept[until..] ended[until..] |> Array.max
         Assert.True(largest <= peak * 1e-4f, $"what is left out reaches {largest} of a peak of {peak}")
+
+/// <summary>
+/// A sound that ends by itself and whose pitch a control's size can change.
+/// </summary>
+/// <returns>The sound.</returns>
+let private struck () =
+    Synth.sineNote E5
+    |> Synth.envelope { Envelope.pluck with Attack = 0.003<s>; Decay = 0.04<s>; Sustain = 0.0 }
+
+let private brief = Sound.toPatch lasting |> made |> Sound.lasting 0.06<s>
+
+let private ringing = Sound.toPatch echoing |> made |> Sound.lasting 0.11<s>
+
+/// <summary>
+/// Pulls exactly a number of frames, in blocks of two sizes by turns.
+/// </summary>
+/// <param name="source">The source the device pulls from.</param>
+/// <param name="first">The frames of one block.</param>
+/// <param name="second">The frames of the next.</param>
+/// <param name="wanted">The frames in all.</param>
+/// <returns>The samples of two channels.</returns>
+let private exactly (source: IFrameSource) first second wanted =
+    (0, (first, second))
+    |> List.unfold (fun (reached, (now, next)) ->
+        match min now (wanted - reached) with
+        | count when count <= 0 -> None
+        | count ->
+            let block = Array.create (2 * count) 99.0f
+            same count (source.Fill(Span<float32>(block)))
+            Some(block, (reached + count, (next, now))))
+    |> Array.concat
+
+/// <summary>
+/// The frames an output needs to have made a sound: a frame is made for every two that are played, up to the end of the sound's release.
+/// </summary>
+/// <param name="sound">The sound.</param>
+/// <returns>The frames, in whole blocks of 512, with some to spare.</returns>
+let private untilMade sound =
+    let release = Sound.release sound |> Option.defaultValue Fonia.Score.defaultRelease
+    let frames = 2L * (releaseAfter sound + int64 (ceil (release / 1.0<s> * 48000.0)))
+    512L * (frames / 512L + 20L)
+
+/// <summary>
+/// The definitions started, in order, as the journal has them.
+/// </summary>
+/// <param name="journal">The journal.</param>
+/// <returns>The numbers of the definitions.</returns>
+let private startedIn journal =
+    Journal.applied journal
+    |> List.choose (fun entry ->
+        match entry.Event with
+        | StartInstance(DefinitionId number, _, _)
+        | StartPlaced(DefinitionId number, _, _, _) -> Some number
+        | _ -> None)
+
+/// <summary>
+/// The same sounds fired four times over, far enough apart that each has been made before it is fired again, at a new place each time.
+/// </summary>
+/// <returns>The firings and the frames that hold them.</returns>
+let private repeated () =
+    let apart = untilMade brief + untilMade ringing
+
+    let firings =
+        [ 0L .. 3L ]
+        |> List.collect (fun turn ->
+            let place across = Some(screenPoint (across * float (turn - 1L) / 4.0) 0.0)
+
+            [ { Sound = brief; Frame = preroll + turn * apart; Place = place 0.9; Arguments = Map.empty }
+              { Sound = ringing; Frame = preroll + turn * apart + 211L; Place = place -0.7; Arguments = Map.empty } ])
+
+    firings, int (preroll + 4L * apart)
+
+/// <summary>
+/// A sound that ends by itself is made once and then replayed, and the replay is the sound, bit for bit, placed anew each time: the samples are the offline render of the same events, each made afresh.
+/// </summary>
+[<Fact>]
+let ``a sound fired again is replayed, placed anew, and not one sample differs`` () =
+    let events, length = repeated ()
+
+    for first, second in [ 480, 480; 100, 37; 4800, 1 ] do
+        let output, source = pulledOn 2 ignore
+        events |> List.iter (fun each -> output |> Firing.prepare each.Sound |> made)
+
+        let heard =
+            events
+            |> List.scan (fun (_, reached) each ->
+                let until = int each.Frame - 480
+                let block = exactly source first second (until - reached)
+                fired each output
+                block, max until reached) ([||], 0)
+
+        let reached = heard |> List.last |> snd
+        let rest = exactly source first second (length - reached)
+        let journal = Firing.close output |> made
+        sameSamples (offlinePlaced events (layoutOf StandardLayout.stereo) length) (Array.append (heard |> List.map fst |> Array.concat) rest)
+        same [ 1L; 2L ] (startedIn journal |> List.take 2)
+        same true (startedIn journal |> List.skip 2 |> List.forall (fun number -> number > 2L))
+        same 4 (startedIn journal |> List.distinct |> List.length)
+
+/// <summary>
+/// A sound fired from controls of two sizes is kept once for each pitch: the second firing from each control gives the samples of the first.
+/// </summary>
+[<Fact>]
+let ``a sound is kept once for each size of control`` () =
+    let window = Region.ofSize 800.0 600.0
+    let output, source = pulledOn 2 ignore
+    let apart = untilMade (struck ())
+
+    let heard =
+        [ 0L, 64.0; 1L, 128.0; 2L, 64.0; 3L, 128.0 ]
+        |> List.map (fun (turn, side) ->
+            output
+            |> Firing.fireFromAtFrame (turn * apart + 2048L) { Window = window; Bounds = Region.ofSize side side } (struck ())
+            |> made
+
+            exactly source 512 512 (int apart))
+
+    let journal = Firing.close output |> made
+    same 4 (startedIn journal |> List.distinct |> List.length)
+    same 4 (startedIn journal |> List.length)
+    same true (heard[0] <> heard[1])
+    sameSamples heard[0] heard[2]
+    sameSamples heard[1] heard[3]
+
+/// <summary>
+/// An output keeps no more than its settings say, and a sound that holds is never kept: both are made each time, and sound.
+/// </summary>
+[<Fact>]
+let ``what is not kept is made each time it is fired`` () =
+    for kept, sound in [ 0.0<s>, brief; 60.0<s>, held ] do
+        let device, source = drivenDeviceOf 2
+        let output = Firing.overPulled { settings with KeptSeconds = kept } { Channels = device; Stated = None; Free = ignore } |> made
+        let apart = 4L * releaseAfter sound + 4800L
+
+        for turn in 0L .. 2L do
+            output |> Firing.fireAtFrame (turn * apart) sound |> made
+            exactly (source ()).Value 480 480 (int apart) |> ignore
+
+        same [ 1L; 1L; 1L ] (startedIn (Firing.close output |> made))

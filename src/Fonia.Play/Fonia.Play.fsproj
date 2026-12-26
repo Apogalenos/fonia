@@ -25,6 +25,7 @@
     <Compile Include="Describing.fs" />
     <Compile Include="Depth.fs" />
     <Compile Include="Playing.fs" />
+    <Compile Include="Keeping.fs" />
     <Compile Include="Firing.fs" />
     <Compile Include="Output.fs" />
     <Compile Include="Play.fs" />

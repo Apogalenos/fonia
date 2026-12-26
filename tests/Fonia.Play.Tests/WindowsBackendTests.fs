@@ -112,13 +112,15 @@ let private pacedFake () =
     fake
 
 /// <summary>
-/// Changes the default endpoint of the fake after a hundred and fifty milliseconds, on a thread of its own.
+/// Changes the default endpoint of the fake once it has been given fifteen blocks in which the song sounds on a thread of its own.
 /// </summary>
 /// <param name="fake">The fake.</param>
 /// <returns>The task that makes the change.</returns>
+/// <remarks>The blocks are counted, not the time: on a busy machine the song may still be in preparation after a stated time.</remarks>
 let private changeEndpointSoon fake =
     Task.Run(fun () ->
-        Thread.Sleep 150
+        let given () = fake.Given() |> List.filter (_.Samples >> Array.exists (fun sample -> sample <> 0.0f)) |> List.length
+        SpinWait.SpinUntil((fun () -> given () >= 15), TimeSpan.FromSeconds 30.0) |> ignore
         fake.Report(Ok { builtIn with EndpointId = "{0.0.0.00000000}.{other}" }))
 
 /// <summary>
